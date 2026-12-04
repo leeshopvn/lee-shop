@@ -146,7 +146,7 @@
     <!-- ==================== 1. MODULE PHONE ==================== -->
     <div id="modulePhone" class="space-y-4 hidden">
       <!-- KPI PHONE -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-sm flex flex-col justify-center">
           <p class="text-xs text-slate-500 font-medium">Đơn đang về (Order)</p>
           <p id="kpiPhoneOrdersCount" class="text-xl font-bold text-blue-600 mt-1">0 máy</p>
@@ -162,6 +162,14 @@
         <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-sm flex flex-col justify-center">
           <p class="text-xs text-slate-500 font-medium">Tổng vốn lưu kho</p>
           <p id="kpiPhoneStockTotal" class="text-xl font-bold text-slate-900 mt-1">0 đ</p>
+        </div>
+        <div class="bg-blue-50/70 p-3.5 rounded-xl border border-blue-200 shadow-sm flex flex-col justify-center">
+          <p class="text-xs text-blue-700 font-semibold">Tổng vốn</p>
+          <p id="kpiPhoneTotalCapital" class="text-xl font-extrabold text-blue-700 mt-1">0 đ</p>
+        </div>
+        <div class="bg-amber-50/70 p-3.5 rounded-xl border border-amber-200 shadow-sm flex flex-col justify-center">
+          <p class="text-xs text-amber-700 font-semibold">Tổng tiền đã bán</p>
+          <p id="kpiPhoneSoldTotal" class="text-xl font-extrabold text-amber-700 mt-1">0 đ</p>
         </div>
       </div>
 
@@ -357,7 +365,12 @@
             <i class="ph ph-magnifying-glass text-slate-400"></i>
             <input type="text" id="searchPhoneStock" placeholder="Tìm theo tên máy, IMEI, kho..." class="text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none w-full sm:w-64 focus:ring-1 focus:ring-blue-500">
           </div>
-          <span class="text-xs text-emerald-600 font-medium">Bấm vào tên Kho để đổi kho và ngày chuyển | Bấm vào ảnh để phóng to</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs text-emerald-600 font-medium">Bấm vào tên Kho để đổi kho | Bấm ảnh để phóng to</span>
+            <button type="button" onclick="openStockWarehouseManager()" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-semibold text-xs transition flex items-center gap-1 cursor-pointer">
+              <i class="ph ph-gear"></i> Quản lý kho
+            </button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs whitespace-nowrap">
@@ -799,7 +812,7 @@
     <!-- ==================== 2. MODULE LAP & MORE ==================== -->
     <div id="moduleLap" class="space-y-4 hidden">
       <!-- KPI LAP & MORE -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-sm flex flex-col justify-center">
           <p class="text-xs text-slate-500 font-medium">Đơn đang mua</p>
           <p id="kpiLapOrdersCount" class="text-xl font-bold text-indigo-600 mt-1">0 máy</p>
@@ -815,6 +828,14 @@
         <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-sm flex flex-col justify-center">
           <p class="text-xs text-slate-500 font-medium">Tổng vốn lưu kho</p>
           <p id="kpiLapStockTotal" class="text-xl font-bold text-slate-900 mt-1">0 đ</p>
+        </div>
+        <div class="bg-indigo-50/70 p-3.5 rounded-xl border border-indigo-200 shadow-sm flex flex-col justify-center">
+          <p class="text-xs text-indigo-700 font-semibold">Tổng vốn</p>
+          <p id="kpiLapTotalCapital" class="text-xl font-extrabold text-indigo-700 mt-1">0 đ</p>
+        </div>
+        <div class="bg-amber-50/70 p-3.5 rounded-xl border border-amber-200 shadow-sm flex flex-col justify-center">
+          <p class="text-xs text-amber-700 font-semibold">Tổng tiền đã bán</p>
+          <p id="kpiLapSoldTotal" class="text-xl font-extrabold text-amber-700 mt-1">0 đ</p>
         </div>
       </div>
 
@@ -899,6 +920,13 @@
 
       <!-- BẢNG LAP SHEET 1: ĐƠN ĐANG ORDER -->
       <div id="sectionLapOrder" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i class="ph ph-magnifying-glass text-slate-400"></i>
+            <input type="text" id="searchLapOrder" placeholder="Tìm theo tên máy, mã order, thẻ, tracking..." class="text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none w-full sm:w-64 focus:ring-1 focus:ring-indigo-500">
+          </div>
+          <span class="text-xs text-slate-400">Ấn nút "Nhận Kho" khi hàng cập bến để chuyển sang Tồn Kho</span>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs whitespace-nowrap">
             <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 uppercase text-[10px] tracking-wider">
@@ -927,6 +955,18 @@
 
       <!-- BẢNG LAP SHEET 2: TỒN KHO -->
       <div id="sectionLapStock" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden hidden">
+        <div class="p-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i class="ph ph-magnifying-glass text-slate-400"></i>
+            <input type="text" id="searchLapStock" placeholder="Tìm theo tên máy, Serial/IMEI, kho..." class="text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none w-full sm:w-64 focus:ring-1 focus:ring-indigo-500">
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs text-emerald-600 font-medium">Bấm vào tên Kho để đổi kho | Bấm ảnh để phóng to</span>
+            <button type="button" onclick="openStockWarehouseManager()" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-semibold text-xs transition flex items-center gap-1 cursor-pointer">
+              <i class="ph ph-gear"></i> Quản lý kho
+            </button>
+          </div>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs whitespace-nowrap">
             <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 uppercase text-[10px] tracking-wider">
@@ -953,6 +993,13 @@
 
       <!-- BẢNG LAP SHEET 3: ĐÃ BÁN -->
       <div id="sectionLapSold" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden hidden">
+        <div class="p-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i class="ph ph-magnifying-glass text-slate-400"></i>
+            <input type="text" id="searchLapSold" placeholder="Tìm theo tên máy, Serial/IMEI, khách hàng..." class="text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none w-full sm:w-64 focus:ring-1 focus:ring-indigo-500">
+          </div>
+          <span class="text-xs text-slate-400">Bấm tên khách để xem lịch sử công nợ</span>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs whitespace-nowrap">
             <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 uppercase text-[10px] tracking-wider">
@@ -1379,22 +1426,20 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Vị trí kho lưu trữ *</label>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-semibold text-slate-600">Vị trí kho lưu trữ *</label>
+              <button type="button" onclick="openStockWarehouseManager()" title="Thêm, sửa, xóa kho lưu trữ" class="text-blue-600 hover:text-blue-800 flex items-center gap-0.5 text-[10px] font-semibold cursor-pointer">
+                <i class="ph ph-gear text-xs"></i> Quản lý
+              </button>
+            </div>
             <select id="checkinWarehouseSelect" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-medium">
               <option value="Kho Lee Shop">Kho Lee Shop (Kho chính)</option>
-              <option value="Kho HN">Kho Hà Nội (HN)</option>
-              <option value="Kho SG">Kho Sài Gòn (SG)</option>
-              <option value="CUSTOM">+ Vị trí kho khác (Nhập tay)...</option>
             </select>
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tiền cước VC (VNĐ) *</label>
             <input type="number" id="checkinShippingFee" placeholder="vd: 250000" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-slate-900">
           </div>
-        </div>
-        <div id="checkinCustomWarehouseGroup" class="hidden">
-          <label class="block font-semibold text-slate-600 mb-1">Tên kho tùy chọn *</label>
-          <input type="text" id="checkinCustomWarehouseName" placeholder="vd: Kho nhà riêng, kho gửi..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
         </div>
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Số Serial / IMEI máy (nếu có)</label>
@@ -1904,6 +1949,34 @@
     </div>
   </div>
 
+  <!-- MODAL QUẢN LÝ KHO LƯU TRỮ (PHONE & LAPTOP) -->
+  <div id="stockWarehouseManagerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
+      <div class="flex items-center justify-between border-b pb-2 mb-3">
+        <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+          <i class="ph ph-warehouse text-blue-600 text-lg"></i>
+          Quản Lý Kho Lưu Trữ
+        </h3>
+        <button type="button" onclick="closeStockWarehouseManager()" class="text-slate-400 hover:text-slate-600"><i class="ph ph-x text-lg"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center gap-1.5">
+          <input type="text" id="newStockWarehouseInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addStockWarehouse();}" placeholder="Nhập tên kho lưu trữ mới..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none focus:ring-1 focus:ring-blue-500">
+          <button type="button" onclick="addStockWarehouse()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shrink-0 transition flex items-center gap-1 cursor-pointer">
+            <i class="ph ph-plus-circle"></i> Thêm
+          </button>
+        </div>
+        <div class="border-t pt-2">
+          <label class="block font-semibold text-slate-600 mb-1.5">Danh sách kho lưu trữ hiện có:</label>
+          <div id="stockWarehouseListContainer" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+        </div>
+        <div class="pt-2 border-t flex justify-end">
+          <button type="button" onclick="closeStockWarehouseManager()" class="px-4 py-1.5 bg-slate-800 text-white font-semibold rounded-lg hover:bg-slate-900 cursor-pointer">Xong</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL QUẢN LÝ KHO CHECKOUT -->
   <div id="checkoutWarehouseManagerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
@@ -2044,17 +2117,15 @@
         <input type="hidden" id="changeWhItemId">
         <input type="hidden" id="changeWhItemType">
         <div>
-          <label class="block font-semibold text-slate-600 mb-1">Chọn vị trí kho mới *</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block font-semibold text-slate-600">Chọn vị trí kho mới *</label>
+            <button type="button" onclick="openStockWarehouseManager()" title="Thêm, sửa, xóa kho lưu trữ" class="text-blue-600 hover:text-blue-800 flex items-center gap-0.5 text-[10px] font-semibold cursor-pointer">
+              <i class="ph ph-gear text-xs"></i> Quản lý
+            </button>
+          </div>
           <select id="selectNewWh" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-medium">
             <option value="Kho Lee Shop">Kho Lee Shop (Kho chính)</option>
-            <option value="Kho HN">Kho Hà Nội (HN)</option>
-            <option value="Kho SG">Kho Sài Gòn (SG)</option>
-            <option value="CUSTOM">+ Vị trí kho khác (Nhập tay)...</option>
           </select>
-        </div>
-        <div id="changeWhCustomGroup" class="hidden">
-          <label class="block font-semibold text-slate-600 mb-1">Tên kho tùy chọn *</label>
-          <input type="text" id="changeWhCustomName" placeholder="vd: Kho nhà riêng, kho gửi..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
         </div>
         <div id="changeWhDateGroup" class="hidden">
           <label class="block font-semibold text-slate-600 mb-1">Ngày chuyển kho *</label>
@@ -2652,6 +2723,9 @@
 
     const defaultLapOrders = [];
 
+    const FIXED_STOCK_WAREHOUSE = 'Kho Lee Shop';
+    const defaultStockWarehouses = [FIXED_STOCK_WAREHOUSE];
+
     const defaultCheckoutWarehouses = [
       'Kho Oregon',
       'Kho Cali',
@@ -2673,6 +2747,7 @@
     let lapOrders = JSON.parse(JSON.stringify(defaultLapOrders));
     let lapStock = [];
     let lapSold = [];
+    let stockWarehouses = JSON.parse(JSON.stringify(defaultStockWarehouses));
     let checkoutWarehouses = JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
     let expenses = JSON.parse(JSON.stringify(defaultExpenses));
     let customers = JSON.parse(JSON.stringify(defaultCustomers));
@@ -2685,6 +2760,7 @@
     window.lapOrders = lapOrders;
     window.lapStock = lapStock;
     window.lapSold = lapSold;
+    window.stockWarehouses = stockWarehouses;
     window.checkoutWarehouses = checkoutWarehouses;
     window.expenses = expenses;
     window.customers = customers;
@@ -2713,6 +2789,7 @@
         lapOrders,
         lapStock,
         lapSold,
+        stockWarehouses,
         checkoutWarehouses,
         expenses,
         customers
@@ -2790,6 +2867,7 @@
       lapOrders = data.lapOrders || [];
       lapStock = data.lapStock || [];
       lapSold = data.lapSold || [];
+      stockWarehouses = (Array.isArray(data.stockWarehouses) && data.stockWarehouses.length) ? normalizeStockWarehouses(data.stockWarehouses) : JSON.parse(JSON.stringify(defaultStockWarehouses));
       checkoutWarehouses = data.checkoutWarehouses || JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
       expenses = data.expenses || [];
       customers = data.customers || [];
@@ -2802,6 +2880,7 @@
       window.lapOrders = lapOrders;
       window.lapStock = lapStock;
       window.lapSold = lapSold;
+      window.stockWarehouses = stockWarehouses;
       window.checkoutWarehouses = checkoutWarehouses;
       window.expenses = expenses;
       window.customers = customers;
@@ -3156,6 +3235,7 @@
           if (parsed.lapOrders) lapOrders = parsed.lapOrders;
           if (parsed.lapStock) lapStock = parsed.lapStock;
           if (parsed.lapSold) lapSold = parsed.lapSold;
+          if (Array.isArray(parsed.stockWarehouses) && parsed.stockWarehouses.length) stockWarehouses = normalizeStockWarehouses(parsed.stockWarehouses);
           if (parsed.checkoutWarehouses) checkoutWarehouses = parsed.checkoutWarehouses;
           if (parsed.expenses) expenses = parsed.expenses;
           if (parsed.customers) customers = parsed.customers;
@@ -3252,6 +3332,7 @@
             lapOrders = Array.isArray(data.lapOrders) ? data.lapOrders : [];
             lapStock = Array.isArray(data.lapStock) ? data.lapStock : [];
             lapSold = Array.isArray(data.lapSold) ? data.lapSold : [];
+            stockWarehouses = (Array.isArray(data.stockWarehouses) && data.stockWarehouses.length) ? normalizeStockWarehouses(data.stockWarehouses) : JSON.parse(JSON.stringify(defaultStockWarehouses));
             checkoutWarehouses = (Array.isArray(data.checkoutWarehouses) && data.checkoutWarehouses.length) ? data.checkoutWarehouses : JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
             expenses = Array.isArray(data.expenses) ? data.expenses : [];
             customers = Array.isArray(data.customers) ? data.customers : [];
@@ -3263,6 +3344,7 @@
             window.lapOrders = lapOrders;
             window.lapStock = lapStock;
             window.lapSold = lapSold;
+            window.stockWarehouses = stockWarehouses;
             window.checkoutWarehouses = checkoutWarehouses;
             window.expenses = expenses;
             window.customers = customers;
@@ -3271,7 +3353,7 @@
             try {
               localStorage.setItem('lee_shop_local_cache', JSON.stringify({
                 phoneOrders, phoneStock, phoneSold, freelancerJobs,
-                lapOrders, lapStock, lapSold, checkoutWarehouses,
+                lapOrders, lapStock, lapSold, stockWarehouses, checkoutWarehouses,
                 expenses, customers
               }));
             } catch (e) {}
@@ -3339,6 +3421,7 @@
           lapOrders = Array.isArray(data.lapOrders) ? data.lapOrders : [];
           lapStock = Array.isArray(data.lapStock) ? data.lapStock : [];
           lapSold = Array.isArray(data.lapSold) ? data.lapSold : [];
+          stockWarehouses = (Array.isArray(data.stockWarehouses) && data.stockWarehouses.length) ? normalizeStockWarehouses(data.stockWarehouses) : JSON.parse(JSON.stringify(defaultStockWarehouses));
           checkoutWarehouses = (Array.isArray(data.checkoutWarehouses) && data.checkoutWarehouses.length) ? data.checkoutWarehouses : JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
           expenses = Array.isArray(data.expenses) ? data.expenses : [];
           customers = Array.isArray(data.customers) ? data.customers : [];
@@ -3350,6 +3433,7 @@
           window.lapOrders = lapOrders;
           window.lapStock = lapStock;
           window.lapSold = lapSold;
+          window.stockWarehouses = stockWarehouses;
           window.checkoutWarehouses = checkoutWarehouses;
           window.expenses = expenses;
           window.customers = customers;
@@ -3394,6 +3478,7 @@
       window.lapOrders = lapOrders;
       window.lapStock = lapStock;
       window.lapSold = lapSold;
+      window.stockWarehouses = stockWarehouses;
       window.checkoutWarehouses = checkoutWarehouses;
       window.expenses = expenses;
       window.customers = customers;
@@ -3407,6 +3492,7 @@
         lapOrders,
         lapStock,
         lapSold,
+        stockWarehouses,
         checkoutWarehouses,
         expenses,
         customers,
@@ -3466,6 +3552,7 @@
     window.saveAll = saveAll;
 
     function refreshAllViews() {
+      populateStockWarehouseDropdowns();
       populateCheckoutWarehouseDropdowns();
       populateCheckoutCustomerDropdowns();
       updateCheckoutMonthFilterOptions();
@@ -3535,6 +3622,186 @@
         if (currentEditVal) editCoClientSelect.value = currentEditVal;
       }
     }
+
+    // --- QUẢN LÝ DANH SÁCH KHO LƯU TRỮ (PHONE & LAPTOP, CỐ ĐỊNH KHO LEE SHOP) ---
+    function normalizeStockWarehouses(list) {
+      const cleaned = [];
+      const seen = new Set();
+      cleaned.push(FIXED_STOCK_WAREHOUSE);
+      seen.add(FIXED_STOCK_WAREHOUSE.toLowerCase());
+      (Array.isArray(list) ? list : []).forEach(w => {
+        const name = String(w || '').trim();
+        if (name && !seen.has(name.toLowerCase())) {
+          cleaned.push(name);
+          seen.add(name.toLowerCase());
+        }
+      });
+      return cleaned;
+    }
+
+    function populateStockWarehouseDropdowns(extraWarehouseName = '') {
+      stockWarehouses = normalizeStockWarehouses(stockWarehouses);
+      const listForSelect = [...stockWarehouses];
+      if (extraWarehouseName && !listForSelect.includes(extraWarehouseName)) {
+        listForSelect.push(extraWarehouseName);
+      }
+
+      const optionsHtml = listForSelect.map(w => {
+        const label = (w === FIXED_STOCK_WAREHOUSE) ? `${w} (Kho chính)` : w;
+        return `<option value="${escapeHtmlAttr(w)}">${escapeHtmlAttr(label)}</option>`;
+      }).join('');
+
+      ['checkinWarehouseSelect', 'selectNewWh'].forEach(selId => {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const prevVal = sel.value;
+        sel.innerHTML = optionsHtml;
+        if (prevVal && listForSelect.includes(prevVal)) {
+          sel.value = prevVal;
+        } else {
+          sel.value = FIXED_STOCK_WAREHOUSE;
+        }
+      });
+    }
+
+    window.openStockWarehouseManager = function() {
+      stockWarehouses = normalizeStockWarehouses(stockWarehouses);
+      renderStockWarehouseManagerList();
+      const inp = document.getElementById('newStockWarehouseInput');
+      if (inp) inp.value = '';
+      document.getElementById('stockWarehouseManagerModal').classList.remove('hidden');
+      setTimeout(() => { if (inp) inp.focus(); }, 80);
+    };
+
+    window.closeStockWarehouseManager = function() {
+      document.getElementById('stockWarehouseManagerModal').classList.add('hidden');
+      populateStockWarehouseDropdowns();
+      checkChangeWhSelect();
+    };
+
+    function renderStockWarehouseManagerList() {
+      const container = document.getElementById('stockWarehouseListContainer');
+      if (!container) return;
+
+      stockWarehouses = normalizeStockWarehouses(stockWarehouses);
+      container.innerHTML = stockWarehouses.map((wh, idx) => {
+        const isFixed = (wh === FIXED_STOCK_WAREHOUSE);
+        return `
+          <div class="flex items-center justify-between p-2 ${isFixed ? 'bg-blue-50/70 border-blue-200' : 'bg-slate-50 border-slate-200 hover:border-blue-300'} border rounded-lg transition">
+            <div class="flex-1 mr-2 flex items-center gap-1.5" id="stock-wh-display-${idx}">
+              <span class="font-semibold ${isFixed ? 'text-blue-800' : 'text-slate-800'}">${escapeHtmlAttr(wh)}</span>
+              ${isFixed ? '<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-bold">Cố định</span>' : ''}
+            </div>
+            <div class="flex items-center gap-1">
+              ${isFixed ? `
+                <span title="Kho chính cố định, không thể sửa/xóa" class="p-1 text-blue-400">
+                  <i class="ph ph-lock-simple text-sm"></i>
+                </span>
+              ` : `
+                <button type="button" onclick="startEditStockWarehouse(${idx})" title="Sửa tên kho" class="p-1 rounded text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer">
+                  <i class="ph ph-pencil-simple text-sm"></i>
+                </button>
+                <button type="button" onclick="deleteStockWarehouse(${idx})" title="Xóa kho" class="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                  <i class="ph ph-trash text-sm"></i>
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.addStockWarehouse = function() {
+      const input = document.getElementById('newStockWarehouseInput');
+      const val = (input ? input.value : '').trim();
+      if (!val) {
+        showToast('Vui lòng nhập tên kho lưu trữ!', 'error');
+        return;
+      }
+      if (stockWarehouses.some(w => w.toLowerCase() === val.toLowerCase())) {
+        showToast('Tên kho lưu trữ này đã tồn tại!', 'error');
+        return;
+      }
+
+      recordStateForUndo(`Thêm kho lưu trữ: ${val}`);
+      stockWarehouses.push(val);
+      saveAll(false);
+      populateStockWarehouseDropdowns();
+      renderStockWarehouseManagerList();
+      input.value = '';
+      showToast(`Đã thêm kho lưu trữ "${val}"!`);
+    };
+
+    window.startEditStockWarehouse = function(idx) {
+      const currentName = stockWarehouses[idx];
+      if (!currentName || currentName === FIXED_STOCK_WAREHOUSE) return;
+      const displayDiv = document.getElementById(`stock-wh-display-${idx}`);
+      if (!displayDiv) return;
+
+      displayDiv.innerHTML = `
+        <div class="flex items-center gap-1.5 w-full">
+          <input type="text" id="input-edit-stock-wh-${idx}" value="${escapeHtmlAttr(currentName)}" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditedStockWarehouse(${idx});}" class="w-full px-2 py-1 border border-blue-400 rounded outline-none font-semibold text-slate-900 bg-white">
+          <button type="button" onclick="saveEditedStockWarehouse(${idx})" class="px-2 py-1 bg-blue-600 text-white font-semibold rounded text-[11px] hover:bg-blue-700 shrink-0 cursor-pointer">Lưu</button>
+          <button type="button" onclick="renderStockWarehouseManagerList()" class="px-2 py-1 bg-slate-200 text-slate-700 font-semibold rounded text-[11px] hover:bg-slate-300 shrink-0 cursor-pointer">Hủy</button>
+        </div>
+      `;
+      const input = document.getElementById(`input-edit-stock-wh-${idx}`);
+      if (input) {
+        input.focus();
+        input.select();
+      }
+    };
+
+    window.saveEditedStockWarehouse = function(idx) {
+      const input = document.getElementById(`input-edit-stock-wh-${idx}`);
+      if (!input) return;
+      const newName = input.value.trim();
+      const oldName = stockWarehouses[idx];
+
+      if (!oldName || oldName === FIXED_STOCK_WAREHOUSE) return;
+      if (!newName) {
+        showToast('Tên kho không được để trống!', 'error');
+        return;
+      }
+      if (newName.toLowerCase() !== oldName.toLowerCase() && stockWarehouses.some(w => w.toLowerCase() === newName.toLowerCase())) {
+        showToast('Tên kho đã tồn tại, vui lòng chọn tên khác!', 'error');
+        return;
+      }
+
+      recordStateForUndo(`Đổi tên kho: ${oldName} -> ${newName}`);
+      stockWarehouses[idx] = newName;
+
+      // Đồng bộ đổi tên kho trên các máy tồn kho & đã bán đang gán kho cũ
+      [phoneStock, lapStock, phoneSold, lapSold].forEach(list => {
+        list.forEach(item => {
+          if (item.warehouse === oldName) item.warehouse = newName;
+        });
+      });
+
+      saveAll(false);
+      populateStockWarehouseDropdowns();
+      renderPhone();
+      renderLap();
+      renderSummary();
+      renderStockWarehouseManagerList();
+      showToast(`Đã đổi tên kho thành "${newName}"!`);
+    };
+
+    window.deleteStockWarehouse = function(idx) {
+      const targetName = stockWarehouses[idx];
+      if (!targetName || targetName === FIXED_STOCK_WAREHOUSE) {
+        showToast('Không thể xóa kho cố định "Kho Lee Shop"!', 'error');
+        return;
+      }
+
+      recordStateForUndo(`Xóa kho lưu trữ: ${targetName}`);
+      stockWarehouses.splice(idx, 1);
+
+      saveAll(false);
+      populateStockWarehouseDropdowns();
+      renderStockWarehouseManagerList();
+      showToast(`Đã xóa kho lưu trữ "${targetName}"!`);
+    };
 
     // --- QUẢN LÝ DANH SÁCH KHO CHO PHÂN HỆ CHECKOUT ---
     function populateCheckoutWarehouseDropdowns() {
@@ -5058,6 +5325,37 @@
     updatePhonePeriod();
 
 
+    // Tự động nhóm các sản phẩm tồn kho có tên giống nhau và sắp xếp gần nhau
+    function groupAndSortStockItems(items, secondaryKey = 'capacity') {
+      const groupsMap = new Map();
+      items.forEach(item => {
+        const displayName = String(item.name || 'Chưa đặt tên').trim();
+        const normKey = displayName.toLowerCase();
+        if (!groupsMap.has(normKey)) {
+          groupsMap.set(normKey, { name: displayName, items: [], totalCost: 0 });
+        }
+        const g = groupsMap.get(normKey);
+        g.items.push(item);
+        g.totalCost += (Number(item.costVnd) || 0) + (Number(item.shippingFee) || 0);
+      });
+
+      const sortedGroups = Array.from(groupsMap.values()).sort((a, b) =>
+        a.name.localeCompare(b.name, 'vi', { numeric: true, sensitivity: 'base' })
+      );
+
+      sortedGroups.forEach(g => {
+        g.items.sort((a, b) => {
+          const secA = String(a[secondaryKey] || '').trim();
+          const secB = String(b[secondaryKey] || '').trim();
+          const cmpSec = secA.localeCompare(secB, 'vi', { numeric: true, sensitivity: 'base' });
+          if (cmpSec !== 0) return cmpSec;
+          return String(a.color || '').localeCompare(String(b.color || ''), 'vi', { numeric: true, sensitivity: 'base' });
+        });
+      });
+
+      return sortedGroups;
+    }
+
     // ==================== RENDER BẢNG PHONE ====================
     function renderPhone() {
       // 1. KPI
@@ -5070,6 +5368,11 @@
       document.getElementById('badgePhoneStockCount').textContent = phoneStock.length;
       const totalStockCost = phoneStock.reduce((s, i) => s + (Number(i.costVnd) || 0) + (Number(i.shippingFee) || 0), 0);
       document.getElementById('kpiPhoneStockTotal').textContent = formatVnd(totalStockCost);
+      const kpiPhoneTotalCapEl = document.getElementById('kpiPhoneTotalCapital');
+      if (kpiPhoneTotalCapEl) kpiPhoneTotalCapEl.textContent = formatVnd(totalOrderCost + totalStockCost);
+      const totalPhoneSoldPrice = phoneSold.reduce((s, i) => s + (Number(i.soldPrice) || 0), 0);
+      const kpiPhoneSoldEl = document.getElementById('kpiPhoneSoldTotal');
+      if (kpiPhoneSoldEl) kpiPhoneSoldEl.textContent = formatVnd(totalPhoneSoldPrice);
       document.getElementById('badgePhoneSoldCount').textContent = phoneSold.length;
 
       // 2. Bảng Orders Phone
@@ -5146,7 +5449,22 @@
         (i.warehouse && i.warehouse.toLowerCase().includes(searchStock))
       );
 
-      tbodyStock.innerHTML = filteredStock.length ? filteredStock.map(item => {
+      const groupedPhoneStock = groupAndSortStockItems(filteredStock, 'capacity');
+      tbodyStock.innerHTML = groupedPhoneStock.length ? groupedPhoneStock.map(group => {
+        const groupHeaderRow = `
+          <tr class="bg-blue-50/60 border-y border-blue-100">
+            <td colspan="13" class="px-3 py-1.5">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-blue-800">${escapeHtmlAttr(group.name)}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold">${group.items.length} máy</span>
+                </div>
+                <span class="font-bold text-slate-700">Tổng vốn nhóm: <span class="text-blue-700">${formatVnd(group.totalCost)}</span></span>
+              </div>
+            </td>
+          </tr>
+        `;
+        const itemRows = group.items.map(item => {
         const total = (Number(item.costVnd) || 0) + (Number(item.shippingFee) || 0);
         const photoCount = item.photos ? item.photos.length : 0;
         return `
@@ -5202,6 +5520,8 @@
             </td>
           </tr>
         `;
+        }).join('');
+        return groupHeaderRow + itemRows;
       }).join('') : `<tr><td colspan="13" class="py-6 text-center text-slate-400">Không có máy tồn kho nào</td></tr>`;
 
       // 4. Bảng Sheet 3: Phone Đã Bán
@@ -5256,11 +5576,26 @@
       document.getElementById('badgeLapStockCount').textContent = lapStock.length;
       const totalLapStockCost = lapStock.reduce((s, i) => s + (Number(i.costVnd) || 0) + (Number(i.shippingFee) || 0), 0);
       document.getElementById('kpiLapStockTotal').textContent = formatVnd(totalLapStockCost);
+      const kpiLapTotalCapEl = document.getElementById('kpiLapTotalCapital');
+      if (kpiLapTotalCapEl) kpiLapTotalCapEl.textContent = formatVnd(totalLapOrderCost + totalLapStockCost);
+      const totalLapSoldPrice = lapSold.reduce((s, i) => s + (Number(i.soldPrice) || 0), 0);
+      const kpiLapSoldEl = document.getElementById('kpiLapSoldTotal');
+      if (kpiLapSoldEl) kpiLapSoldEl.textContent = formatVnd(totalLapSoldPrice);
       document.getElementById('badgeLapSoldCount').textContent = lapSold.length;
 
       // 2. Sheet 1: Orders Lap
       const tbodyOrder = document.getElementById('tbodyLapOrder');
-      tbodyOrder.innerHTML = lapOrders.length ? lapOrders.map(item => `
+      const searchLapOrderVal = (document.getElementById('searchLapOrder')?.value || '').toLowerCase();
+      const filteredLapOrders = lapOrders.filter(i =>
+        (i.name && i.name.toLowerCase().includes(searchLapOrderVal)) ||
+        (i.size && i.size.toLowerCase().includes(searchLapOrderVal)) ||
+        (i.color && i.color.toLowerCase().includes(searchLapOrderVal)) ||
+        (i.order && i.order.toLowerCase().includes(searchLapOrderVal)) ||
+        (i.card && i.card.toLowerCase().includes(searchLapOrderVal)) ||
+        (i.tracking && i.tracking.toLowerCase().includes(searchLapOrderVal)) ||
+        (i.customStatus && i.customStatus.toLowerCase().includes(searchLapOrderVal))
+      );
+      tbodyOrder.innerHTML = filteredLapOrders.length ? filteredLapOrders.map(item => `
         <tr class="hover:bg-slate-50 transition border-b border-slate-100">
           <td class="px-3 py-2 font-mono text-slate-500">${item.date}</td>
           <td class="px-3 py-2 font-bold text-slate-900">${item.name}</td>
@@ -5317,7 +5652,31 @@
 
       // 3. Sheet 2: Tồn Kho Lap
       const tbodyStock = document.getElementById('tbodyLapStock');
-      tbodyStock.innerHTML = lapStock.length ? lapStock.map(item => {
+      const searchLapStockVal = (document.getElementById('searchLapStock')?.value || '').toLowerCase();
+      const filteredLapStock = lapStock.filter(i =>
+        (i.name && i.name.toLowerCase().includes(searchLapStockVal)) ||
+        (i.size && i.size.toLowerCase().includes(searchLapStockVal)) ||
+        (i.color && i.color.toLowerCase().includes(searchLapStockVal)) ||
+        (i.imei && i.imei.toLowerCase().includes(searchLapStockVal)) ||
+        (i.warehouse && i.warehouse.toLowerCase().includes(searchLapStockVal)) ||
+        (i.order && i.order.toLowerCase().includes(searchLapStockVal))
+      );
+      const groupedLapStock = groupAndSortStockItems(filteredLapStock, 'size');
+      tbodyStock.innerHTML = groupedLapStock.length ? groupedLapStock.map(group => {
+        const groupHeaderRow = `
+          <tr class="bg-indigo-50/60 border-y border-indigo-100">
+            <td colspan="13" class="px-3 py-1.5">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-indigo-800">${escapeHtmlAttr(group.name)}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold">${group.items.length} máy</span>
+                </div>
+                <span class="font-bold text-slate-700">Tổng vốn nhóm: <span class="text-indigo-700">${formatVnd(group.totalCost)}</span></span>
+              </div>
+            </td>
+          </tr>
+        `;
+        const itemRows = group.items.map(item => {
         const total = (Number(item.costVnd) || 0) + (Number(item.shippingFee) || 0);
         const photoCount = item.photos ? item.photos.length : 0;
         return `
@@ -5375,11 +5734,22 @@
             </td>
           </tr>
         `;
+        }).join('');
+        return groupHeaderRow + itemRows;
       }).join('') : `<tr><td colspan="13" class="py-6 text-center text-slate-400">Không có thiết bị tồn kho</td></tr>`;
 
       // 4. Sheet 3: Đã Bán Lap
       const tbodySold = document.getElementById('tbodyLapSold');
-      tbodySold.innerHTML = lapSold.length ? lapSold.map(item => `
+      const searchLapSoldVal = (document.getElementById('searchLapSold')?.value || '').toLowerCase();
+      const filteredLapSold = lapSold.filter(i =>
+        (i.name && i.name.toLowerCase().includes(searchLapSoldVal)) ||
+        (i.size && i.size.toLowerCase().includes(searchLapSoldVal)) ||
+        (i.color && i.color.toLowerCase().includes(searchLapSoldVal)) ||
+        (i.imei && i.imei.toLowerCase().includes(searchLapSoldVal)) ||
+        (i.customerName && i.customerName.toLowerCase().includes(searchLapSoldVal)) ||
+        (i.soldDate && i.soldDate.toLowerCase().includes(searchLapSoldVal))
+      );
+      tbodySold.innerHTML = filteredLapSold.length ? filteredLapSold.map(item => `
         <tr class="hover:bg-slate-50 transition border-b border-slate-100">
           <td class="px-3 py-2 font-mono text-slate-500">${item.soldDate}</td>
           <td class="px-3 py-2 font-bold text-slate-900">${item.name}</td>
@@ -5414,6 +5784,10 @@
         </tr>
       `).join('') : `<tr><td colspan="11" class="py-6 text-center text-slate-400">Chưa có máy nào đã bán</td></tr>`;
     }
+
+    if (document.getElementById('searchLapOrder')) document.getElementById('searchLapOrder').addEventListener('input', renderLap);
+    if (document.getElementById('searchLapStock')) document.getElementById('searchLapStock').addEventListener('input', renderLap);
+    if (document.getElementById('searchLapSold')) document.getElementById('searchLapSold').addEventListener('input', renderLap);
 
 
     // ==================== RENDER KHÁCH HÀNG & CÔNG NỢ ====================
@@ -6358,8 +6732,8 @@
       document.getElementById('checkinShippingFee').value = '';
       document.getElementById('checkinImei').value = '';
       document.getElementById('checkinPhotoFile').value = '';
-      document.getElementById('checkinWarehouseSelect').value = 'Kho Lee Shop';
-      document.getElementById('checkinCustomWarehouseGroup').classList.add('hidden');
+      populateStockWarehouseDropdowns();
+      document.getElementById('checkinWarehouseSelect').value = FIXED_STOCK_WAREHOUSE;
 
       document.getElementById('checkinModal').classList.remove('hidden');
     };
@@ -6387,10 +6761,7 @@
         const item = list.find(i => i.id === id);
         if (!item) return;
 
-        let warehouse = document.getElementById('checkinWarehouseSelect').value;
-        if (warehouse === 'CUSTOM') {
-          warehouse = document.getElementById('checkinCustomWarehouseName').value.trim() || 'Kho Tùy Chọn';
-        }
+        const warehouse = document.getElementById('checkinWarehouseSelect').value || FIXED_STOCK_WAREHOUSE;
 
         const shippingFee = parseFloat(document.getElementById('checkinShippingFee').value) || 0;
         const imei = document.getElementById('checkinImei').value.trim();
@@ -6451,16 +6822,11 @@
 
       document.getElementById('changeWhItemId').value = id;
       document.getElementById('changeWhItemType').value = type;
+      const currentWh = item.warehouse || FIXED_STOCK_WAREHOUSE;
+      populateStockWarehouseDropdowns(currentWh);
       const sel = document.getElementById('selectNewWh');
-
       if (sel) {
-        if (item.warehouse === 'Kho Lee Shop' || item.warehouse === 'Kho HN' || item.warehouse === 'Kho SG') {
-          sel.value = item.warehouse;
-        } else {
-          sel.value = 'CUSTOM';
-          const customNameEl = document.getElementById('changeWhCustomName');
-          if (customNameEl) customNameEl.value = item.warehouse || '';
-        }
+        sel.value = currentWh;
       }
 
       checkChangeWhSelect();
@@ -6475,16 +6841,10 @@
       const sel = document.getElementById('selectNewWh');
       if (!sel) return;
       const val = sel.value;
-      const customGroup = document.getElementById('changeWhCustomGroup');
       const dateGroup = document.getElementById('changeWhDateGroup');
 
-      if (customGroup) {
-        if (val === 'CUSTOM') customGroup.classList.remove('hidden');
-        else customGroup.classList.add('hidden');
-      }
-
       if (dateGroup) {
-        if (val !== 'Kho Lee Shop') dateGroup.classList.remove('hidden');
+        if (val !== FIXED_STOCK_WAREHOUSE) dateGroup.classList.remove('hidden');
         else dateGroup.classList.add('hidden');
       }
     }
@@ -6501,10 +6861,7 @@
         const item = list.find(i => i.id === id);
         if (!item) return;
 
-        let newWh = document.getElementById('selectNewWh').value;
-        if (newWh === 'CUSTOM') {
-          newWh = document.getElementById('changeWhCustomName').value.trim() || 'Kho Tùy Chọn';
-        }
+        const newWh = document.getElementById('selectNewWh').value || FIXED_STOCK_WAREHOUSE;
 
         item.warehouse = newWh;
         if (newWh !== 'Kho Lee Shop') {
@@ -7373,6 +7730,7 @@
           lapOrders,
           lapStock,
           lapSold,
+          stockWarehouses,
           checkoutWarehouses,
           expenses,
           customers
@@ -7428,6 +7786,7 @@
           lapOrders = sourceData.lapOrders || [];
           lapStock = sourceData.lapStock || [];
           lapSold = sourceData.lapSold || [];
+          stockWarehouses = (Array.isArray(sourceData.stockWarehouses) && sourceData.stockWarehouses.length) ? normalizeStockWarehouses(sourceData.stockWarehouses) : JSON.parse(JSON.stringify(defaultStockWarehouses));
           checkoutWarehouses = sourceData.checkoutWarehouses || defaultCheckoutWarehouses;
           expenses = sourceData.expenses || [];
           customers = sourceData.customers || [];
@@ -7448,6 +7807,7 @@
           window.lapOrders = lapOrders;
           window.lapStock = lapStock;
           window.lapSold = lapSold;
+          window.stockWarehouses = stockWarehouses;
           window.checkoutWarehouses = checkoutWarehouses;
           window.expenses = expenses;
           window.customers = customers;
@@ -7514,6 +7874,7 @@
       lapOrders = [];
       lapStock = [];
       lapSold = [];
+      stockWarehouses = JSON.parse(JSON.stringify(defaultStockWarehouses));
       checkoutWarehouses = JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
       expenses = [];
       customers = [];
@@ -7530,6 +7891,7 @@
       window.lapOrders = lapOrders;
       window.lapStock = lapStock;
       window.lapSold = lapSold;
+      window.stockWarehouses = stockWarehouses;
       window.checkoutWarehouses = checkoutWarehouses;
       window.expenses = expenses;
       window.customers = customers;
@@ -7550,6 +7912,7 @@
         lapOrders: [],
         lapStock: [],
         lapSold: [],
+        stockWarehouses,
         checkoutWarehouses,
         expenses: [],
         customers: [],
