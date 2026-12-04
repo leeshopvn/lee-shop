@@ -104,6 +104,11 @@
           <i class="ph ph-copy-simple text-sm text-slate-600"></i>
           <span class="hidden sm:inline">Copy Sheet</span>
         </button>
+        <button type="button" id="btnNotificationCenter" onclick="toggleNotificationCenter(event)" class="relative inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-indigo-700 hover:border-indigo-300 text-[11px] font-semibold transition shadow-xs cursor-pointer" title="Xem 20 thông báo hệ thống gần nhất">
+          <i class="ph ph-bell text-sm text-indigo-600"></i>
+          <span class="hidden sm:inline">Thông báo</span>
+          <span id="notifUnreadBadge" class="hidden -top-1 -right-1 absolute min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center leading-none shadow-xs">0</span>
+        </button>
       </div>
     </div>
 
@@ -2915,6 +2920,9 @@
           <button type="button" onclick="closeSheetSyncModal()" class="px-3.5 py-1.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 font-semibold text-xs transition cursor-pointer">
             Đóng
           </button>
+          <button type="button" onclick="testSheetSyncConnection()" class="px-3.5 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition flex items-center gap-1 cursor-pointer">
+            <i class="ph ph-plugs-connected"></i> Test Kết Nối
+          </button>
           <button type="button" onclick="saveSheetSyncConfig()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer">
             <i class="ph ph-check-circle"></i> Lưu Cấu Hình
           </button>
@@ -2976,6 +2984,26 @@
           <i class="ph ph-trash"></i> Xác Nhận Reset Về 0
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- PANEL THÔNG BÁO HỆ THỐNG (20 THÔNG BÁO GẦN NHẤT) -->
+  <div id="notificationCenterModal" class="fixed top-14 right-3 sm:right-4 z-[75] w-[calc(100vw-1.5rem)] max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden hidden animate-in fade-in duration-150">
+    <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i class="ph ph-bell-ringing text-base text-indigo-600"></i>
+        <span class="font-bold text-xs text-slate-900">Thông báo hệ thống</span>
+        <span id="notifTotalCountBadge" class="px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold font-mono">0/20</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="clearSystemNotifications()" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:underline px-1.5 py-0.5 cursor-pointer">Xóa tất cả</button>
+        <button type="button" onclick="closeNotificationCenter()" class="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
+          <i class="ph ph-x text-sm"></i>
+        </button>
+      </div>
+    </div>
+    <div id="notificationListContainer" class="max-h-96 overflow-y-auto divide-y divide-slate-100 text-xs">
+      <div class="py-8 text-center text-slate-400">Chưa có thông báo nào.</div>
     </div>
   </div>
 
@@ -3050,8 +3078,122 @@
       }
     }, true);
 
+    const MAX_NOTIFICATIONS = 20;
+    const NOTIF_STORAGE_KEY = 'lee_shop_system_notifications';
+    let systemNotifications = [];
+    try {
+      const savedNotifs = localStorage.getItem(NOTIF_STORAGE_KEY);
+      if (savedNotifs) {
+        const parsedNotifs = JSON.parse(savedNotifs);
+        if (Array.isArray(parsedNotifs)) systemNotifications = parsedNotifs.slice(0, MAX_NOTIFICATIONS);
+      }
+    } catch (e) {}
+
+    function persistSystemNotifications() {
+      try { localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(systemNotifications)); } catch (e) {}
+    }
+
+    function updateNotificationBadgeUI() {
+      const badge = document.getElementById('notifUnreadBadge');
+      const totalBadge = document.getElementById('notifTotalCountBadge');
+      const unreadCount = systemNotifications.filter(n => n.unread).length;
+      if (badge) {
+        if (unreadCount > 0) {
+          badge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+      if (totalBadge) {
+        totalBadge.textContent = `${systemNotifications.length}/${MAX_NOTIFICATIONS}`;
+      }
+    }
+
+    function renderNotificationCenter() {
+      const container = document.getElementById('notificationListContainer');
+      updateNotificationBadgeUI();
+      if (!container) return;
+      if (!systemNotifications.length) {
+        container.innerHTML = '<div class="py-8 text-center text-slate-400">Chưa có thông báo hệ thống nào.</div>';
+        return;
+      }
+      container.innerHTML = systemNotifications.map(n => {
+        const iconCls = n.type === 'error'
+          ? 'ph-warning-circle text-rose-500 bg-rose-50'
+          : n.type === 'info'
+          ? 'ph-info text-indigo-500 bg-indigo-50'
+          : 'ph-check-circle text-emerald-600 bg-emerald-50';
+        return `
+          <div class="px-3.5 py-2.5 hover:bg-slate-50 transition flex items-start gap-2.5 ${n.unread ? 'bg-indigo-50/40' : ''}">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${iconCls}">
+              <i class="ph ${iconCls.split(' ')[0]} text-sm"></i>
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-slate-800 leading-snug break-words select-text">${escapeHtmlAttr(n.msg)}</p>
+              <span class="text-[10px] text-slate-400 font-mono block mt-1">${escapeHtmlAttr(n.timeStr)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function pushSystemNotification(msg, type = 'success') {
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} - ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const panel = document.getElementById('notificationCenterModal');
+      const isPanelOpen = panel && !panel.classList.contains('hidden');
+      systemNotifications.unshift({
+        id: 'NT-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        msg: String(msg || ''),
+        type: type || 'success',
+        timeStr,
+        unread: !isPanelOpen
+      });
+      if (systemNotifications.length > MAX_NOTIFICATIONS) {
+        systemNotifications = systemNotifications.slice(0, MAX_NOTIFICATIONS);
+      }
+      persistSystemNotifications();
+      renderNotificationCenter();
+    }
+
+    window.toggleNotificationCenter = function(e) {
+      if (e) e.stopPropagation();
+      const panel = document.getElementById('notificationCenterModal');
+      if (!panel) return;
+      const willOpen = panel.classList.contains('hidden');
+      if (willOpen) {
+        systemNotifications.forEach(n => { n.unread = false; });
+        persistSystemNotifications();
+        renderNotificationCenter();
+        panel.classList.remove('hidden');
+      } else {
+        panel.classList.add('hidden');
+      }
+    };
+
+    window.closeNotificationCenter = function() {
+      document.getElementById('notificationCenterModal')?.classList.add('hidden');
+    };
+
+    window.clearSystemNotifications = function() {
+      systemNotifications = [];
+      persistSystemNotifications();
+      renderNotificationCenter();
+    };
+
+    document.addEventListener('click', (e) => {
+      const panel = document.getElementById('notificationCenterModal');
+      const btn = document.getElementById('btnNotificationCenter');
+      if (!panel || panel.classList.contains('hidden')) return;
+      if (!panel.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        panel.classList.add('hidden');
+      }
+    });
+
     let toastHideTimer = null;
     function showToast(msg, type = 'success', duration = 3500) {
+      pushSystemNotification(msg, type);
       const toast = document.getElementById('toast');
       if (!toast) return;
       toast.textContent = msg;
@@ -4746,47 +4888,40 @@
       const badgeRefund = document.getElementById('badgeCheckoutRefundCount');
       if (badgeRefund) badgeRefund.textContent = refundJobs.length;
 
-      // Lọc danh sách ĐƠN ĐANG CHẠY theo tháng, theo khách hàng đã chọn và theo tìm kiếm
-      const filteredActive = activeJobs.filter(i => {
-        let matchMonth = true;
-        if (monthFilter !== 'ALL' && i.date) {
-          const parts = i.date.split('/');
-          if (parts.length === 3) {
-            matchMonth = (`${parts[1]}/${parts[2]}` === monthFilter);
-          } else {
-            matchMonth = false;
-          }
-        }
-
-        let matchClient = true;
+      // Danh sách dùng cho các ô KPI phía trên (chỉ lọc theo tháng & khách đang chọn, KHÔNG bị ảnh hưởng bởi ô tìm kiếm bảng)
+      const kpiActiveJobs = activeJobsInMonth.filter(i => {
         if (selectedCheckoutClient !== 'ALL') {
-          matchClient = (i.client && i.client.trim() === selectedCheckoutClient);
+          return Boolean(i.client && i.client.trim() === selectedCheckoutClient);
         }
+        return true;
+      });
 
-        const matchSearch = 
+      // Danh sách hiển thị trên bảng (lọc thêm theo ô tìm kiếm)
+      const filteredActive = kpiActiveJobs.filter(i => {
+        if (!search) return true;
+        return (
           (i.acc && i.acc.toLowerCase().includes(search)) ||
           (i.order && i.order.toLowerCase().includes(search)) ||
           (i.client && i.client.toLowerCase().includes(search)) ||
           (i.website && i.website.toLowerCase().includes(search)) ||
-          (i.card && i.card.toLowerCase().includes(search));
-
-        return matchMonth && matchClient && matchSearch;
+          (i.card && i.card.toLowerCase().includes(search))
+        );
       });
 
-      // 1. Cập nhật thẻ KPI CHỈ TÍNH TRÊN ĐƠN ĐANG CHẠY (Bỏ qua đơn chờ hoàn tiền)
-      document.getElementById('kpiFreeJobsCount').textContent = `${filteredActive.length} đơn`;
+      // 1. Cập nhật thẻ KPI CHỈ TÍNH TRÊN ĐƠN ĐANG CHẠY (Bỏ qua đơn chờ hoàn tiền & không bị ảnh hưởng bởi ô tìm kiếm)
+      document.getElementById('kpiFreeJobsCount').textContent = `${kpiActiveJobs.length} đơn`;
       
-      const totalUsd = filteredActive.reduce((s, i) => s + (Number(i.usd) || 0), 0);
+      const totalUsd = kpiActiveJobs.reduce((s, i) => s + (Number(i.usd) || 0), 0);
       document.getElementById('kpiFreeTotalUsd').textContent = formatUsd(totalUsd);
 
-      const totalCost = filteredActive.reduce((s, i) => s + (Number(i.costVnd) || 0), 0);
+      const totalCost = kpiActiveJobs.reduce((s, i) => s + (Number(i.costVnd) || 0), 0);
       document.getElementById('kpiFreeTotalCost').textContent = formatVnd(totalCost);
 
-      const totalRevenue = filteredActive.reduce((s, i) => s + (Number(i.revenue) || 0), 0);
+      const totalRevenue = kpiActiveJobs.reduce((s, i) => s + (Number(i.revenue) || 0), 0);
       document.getElementById('kpiFreeTotalIncome').textContent = formatVnd(totalRevenue);
 
       let pendingRateCount = 0;
-      const totalProfit = filteredActive.reduce((s, i) => {
+      const totalProfit = kpiActiveJobs.reduce((s, i) => {
         if (i.costVnd !== undefined && i.costVnd !== null && i.costVnd !== '') {
           const rev = Number(i.revenue) || 0;
           const cost = Number(i.costVnd) || 0;
@@ -6046,8 +6181,8 @@
       if (kpiPhoneTotalCapEl) kpiPhoneTotalCapEl.textContent = formatVnd(totalOrderCost + totalStockCost);
       const phoneSoldMonthFilter = document.getElementById('filterPhoneSoldMonth') ? document.getElementById('filterPhoneSoldMonth').value : 'ALL';
       const searchPhoneSoldVal = (document.getElementById('searchPhoneSold')?.value || '').toLowerCase();
-      const filteredPhoneSold = phoneSold.filter(i => {
-        if (!matchMonthFilter(i.soldDate, phoneSoldMonthFilter)) return false;
+      const monthPhoneSold = phoneSold.filter(i => matchMonthFilter(i.soldDate, phoneSoldMonthFilter));
+      const filteredPhoneSold = monthPhoneSold.filter(i => {
         if (!searchPhoneSoldVal) return true;
         return (i.name && i.name.toLowerCase().includes(searchPhoneSoldVal)) ||
           (i.capacity && i.capacity.toLowerCase().includes(searchPhoneSoldVal)) ||
@@ -6056,11 +6191,11 @@
           (i.customerName && i.customerName.toLowerCase().includes(searchPhoneSoldVal)) ||
           (i.soldDate && i.soldDate.toLowerCase().includes(searchPhoneSoldVal));
       });
-      const totalPhoneSoldPrice = filteredPhoneSold.reduce((s, i) => s + (Number(i.soldPrice) || 0), 0);
-      const totalPhoneSoldProfit = filteredPhoneSold.reduce((s, i) => s + (Number(i.profit) || 0), 0);
+      const totalPhoneSoldPrice = monthPhoneSold.reduce((s, i) => s + (Number(i.soldPrice) || 0), 0);
+      const totalPhoneSoldProfit = monthPhoneSold.reduce((s, i) => s + (Number(i.profit) || 0), 0);
       const kpiPhoneSoldEl = document.getElementById('kpiPhoneSoldTotal');
       if (kpiPhoneSoldEl) kpiPhoneSoldEl.textContent = formatVnd(totalPhoneSoldPrice);
-      document.getElementById('badgePhoneSoldCount').textContent = filteredPhoneSold.length;
+      document.getElementById('badgePhoneSoldCount').textContent = monthPhoneSold.length;
       const phoneProfBox = document.getElementById('phoneSoldMonthProfitBox');
       const phoneProfVal = document.getElementById('phoneSoldMonthProfitValue');
       if (phoneProfVal) {
@@ -6280,8 +6415,8 @@
       if (kpiLapTotalCapEl) kpiLapTotalCapEl.textContent = formatVnd(totalLapOrderCost + totalLapStockCost);
       const lapSoldMonthFilter = document.getElementById('filterLapSoldMonth') ? document.getElementById('filterLapSoldMonth').value : 'ALL';
       const searchLapSoldVal = (document.getElementById('searchLapSold')?.value || '').toLowerCase();
-      const filteredLapSold = lapSold.filter(i => {
-        if (!matchMonthFilter(i.soldDate, lapSoldMonthFilter)) return false;
+      const monthLapSold = lapSold.filter(i => matchMonthFilter(i.soldDate, lapSoldMonthFilter));
+      const filteredLapSold = monthLapSold.filter(i => {
         if (!searchLapSoldVal) return true;
         return (i.name && i.name.toLowerCase().includes(searchLapSoldVal)) ||
           (i.size && i.size.toLowerCase().includes(searchLapSoldVal)) ||
@@ -6290,11 +6425,11 @@
           (i.customerName && i.customerName.toLowerCase().includes(searchLapSoldVal)) ||
           (i.soldDate && i.soldDate.toLowerCase().includes(searchLapSoldVal));
       });
-      const totalLapSoldPrice = filteredLapSold.reduce((s, i) => s + (Number(i.soldPrice) || 0), 0);
-      const totalLapSoldProfit = filteredLapSold.reduce((s, i) => s + (Number(i.profit) || 0), 0);
+      const totalLapSoldPrice = monthLapSold.reduce((s, i) => s + (Number(i.soldPrice) || 0), 0);
+      const totalLapSoldProfit = monthLapSold.reduce((s, i) => s + (Number(i.profit) || 0), 0);
       const kpiLapSoldEl = document.getElementById('kpiLapSoldTotal');
       if (kpiLapSoldEl) kpiLapSoldEl.textContent = formatVnd(totalLapSoldPrice);
-      document.getElementById('badgeLapSoldCount').textContent = filteredLapSold.length;
+      document.getElementById('badgeLapSoldCount').textContent = monthLapSold.length;
       const lapProfBox = document.getElementById('lapSoldMonthProfitBox');
       const lapProfVal = document.getElementById('lapSoldMonthProfitValue');
       if (lapProfVal) {
@@ -9253,10 +9388,26 @@
 
     // ==================== TỰ ĐỘNG GHI TRACKING VÀO GOOGLE SHEET KHÁCH HÀNG ====================
     const SHEET_SYNC_STORAGE_KEY = 'lee_shop_sheet_sync_config';
-    const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
+    const APPS_SCRIPT_TEMPLATE = `function doGet(e) {
+  var p = (e && e.parameter) ? e.parameter : {};
+  if (p.action === 'ping') {
+    return jsonOut({ ok: true, message: 'Kết nối Google Apps Script thành công!' });
+  }
+  return handleUpdateTracking(p);
+}
+
+function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
-    var sheetId = (data.spreadsheetId || '').trim();
+    return handleUpdateTracking(data);
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message });
+  }
+}
+
+function handleUpdateTracking(data) {
+  try {
+    var sheetId = String(data.spreadsheetId || '').trim();
     var orderCode = String(data.order || '').trim().toLowerCase();
     var tracking = String(data.tracking || '').trim();
     if (!sheetId || !orderCode) {
@@ -9269,15 +9420,15 @@
       var lastRow = sh.getLastRow();
       var lastCol = sh.getLastColumn();
       if (lastRow < 2 || lastCol < 2) continue;
-      var headerCheckRows = Math.min(6, lastRow);
+      var headerCheckRows = Math.min(8, lastRow);
       var values = sh.getRange(1, 1, lastRow, lastCol).getDisplayValues();
       var orderCol = -1, trackCol = -1, headerRow = -1;
       for (var r = 0; r < headerCheckRows; r++) {
         orderCol = -1; trackCol = -1;
         for (var c = 0; c < lastCol; c++) {
-          var h = String(values[r][c] || '').trim().toLowerCase();
+          var h = String(values[r][c] || '').replace(/\s+/g, ' ').trim().toLowerCase();
           if (!h) continue;
-          if (orderCol === -1 && (h === 'order' || h === 'mã order' || h === 'mã oder' || h === 'mã ord' || (h.indexOf('order') !== -1 && h.indexOf('ngày') === -1 && h.indexOf('bill') === -1))) {
+          if (orderCol === -1 && (h === 'order' || h === 'mã order' || h === 'mã oder' || h === 'mã ord' || ((h.indexOf('order') !== -1 || h.indexOf('oder') !== -1) && h.indexOf('ngày') === -1 && h.indexOf('bill') === -1))) {
             orderCol = c;
           }
           if (trackCol === -1 && h.indexOf('tracking') !== -1) {
@@ -9291,7 +9442,7 @@
       }
       if (headerRow === -1) continue;
       for (var r2 = headerRow + 1; r2 < values.length; r2++) {
-        var cellOrder = String(values[r2][orderCol] || '').trim().toLowerCase();
+        var cellOrder = String(values[r2][orderCol] || '').replace(/\s+/g, ' ').trim().toLowerCase();
         if (cellOrder === orderCode) {
           var targetCell = sh.getRange(r2 + 1, trackCol + 1);
           targetCell.setNumberFormat('@');
@@ -9300,7 +9451,7 @@
         }
       }
     }
-    return jsonOut({ ok: false, error: 'Không tìm thấy Mã Order ' + data.order + ' trong Google Sheet này' });
+    return jsonOut({ ok: false, error: 'Không tìm thấy Mã Order "' + data.order + '" trong Google Sheet này' });
   } catch (err) {
     return jsonOut({ ok: false, error: err.message });
   }
@@ -9325,8 +9476,11 @@ function jsonOut(obj) {
 
     function extractGoogleSheetId(url) {
       if (!url) return '';
-      const m = String(url).match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-      return m ? m[1] : '';
+      const str = String(url).trim();
+      const m = str.match(/\/d\/([a-zA-Z0-9-_]{15,})/);
+      if (m) return m[1];
+      const m2 = str.match(/[?&]id=([a-zA-Z0-9-_]{15,})/);
+      return m2 ? m2[1] : '';
     }
 
     function updateSheetSyncButtonUI() {
@@ -9387,6 +9541,29 @@ function jsonOut(obj) {
       showToast(urlVal ? 'Đã lưu cấu hình tự động ghi Tracking sang Google Sheet!' : 'Đã cập nhật cấu hình Auto Sheet.');
     };
 
+    window.testSheetSyncConnection = async function() {
+      const urlVal = (document.getElementById('sheetSyncUrlInput')?.value || sheetSyncConfig.url || '').trim();
+      if (!urlVal || !urlVal.startsWith('https://script.google.com/')) {
+        showToast('Vui lòng dán URL Apps Script (https://script.google.com/macros/s/.../exec) trước khi test!', 'error', 4500);
+        return;
+      }
+      showToast('Đang kiểm tra kết nối tới Google Apps Script...', 'info', 4000);
+      try {
+        const sep = urlVal.includes('?') ? '&' : '?';
+        const resp = await fetch(`${urlVal}${sep}action=ping`, { method: 'GET', redirect: 'follow' });
+        const rawText = await resp.text();
+        let res = null;
+        try { res = JSON.parse(rawText); } catch (e) {}
+        if (res && res.ok) {
+          showToast(res.message || 'Kết nối Google Apps Script thành công!', 'success', 4500);
+        } else {
+          showToast('Apps Script phản hồi không đúng JSON. Hãy kiểm tra lại bước Triển khai -> Chọn quyền "Bất kỳ ai (Anyone)" và chọn bản triển khai mới!', 'error', 6000);
+        }
+      } catch (err) {
+        showToast(`Không kết nối được Apps Script: ${err.message}. Hãy kiểm tra URL đuôi /exec và quyền truy cập "Bất kỳ ai (Anyone)".`, 'error', 6000);
+      }
+    };
+
     window.clearSheetSyncConfig = function() {
       sheetSyncConfig = { url: '', enabled: true };
       try { localStorage.removeItem(SHEET_SYNC_STORAGE_KEY); } catch (e) {}
@@ -9403,36 +9580,38 @@ function jsonOut(obj) {
       const clientObj = getCheckoutClientByName(item.client);
       const sheetId = clientObj ? extractGoogleSheetId(clientObj.link) : '';
       if (!sheetId) {
-        if (!isAuto) {
-          showToast(`Khách "${item.client || '--'}" chưa được gắn đường link Google Sheet trong mục Khách hàng!`, 'error', 4500);
-        }
+        showToast(`Chưa ghi vào Sheet: Khách "${item.client || '--'}" chưa gắn link Google Sheet hợp lệ trong mục Khách hàng.`, 'error', 5000);
         return;
       }
 
       showToast(`Đang ghi Tracking vào Google Sheet của "${item.client}"...`, 'info', 4000);
       try {
-        const resp = await fetch(sheetSyncConfig.url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            spreadsheetId: sheetId,
-            order: item.order,
-            tracking: item.tracking || '',
-            client: item.client || ''
-          })
+        const params = new URLSearchParams({
+          spreadsheetId: sheetId,
+          order: String(item.order || '').trim(),
+          tracking: String(item.tracking || '').trim(),
+          client: String(item.client || '').trim()
         });
-        const res = await resp.json();
+        const sep = sheetSyncConfig.url.includes('?') ? '&' : '?';
+        const resp = await fetch(`${sheetSyncConfig.url}${sep}${params.toString()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const rawText = await resp.text();
+        let res = null;
+        try { res = JSON.parse(rawText); } catch (e) {}
         if (res && res.ok) {
           showToast(`Đã ghi Tracking ${item.tracking} vào Sheet "${res.sheetName}" (dòng ${res.row}) của ${item.client}!`, 'success', 4500);
           if (typeof addConsoleLog === 'function') {
             addConsoleLog('SYNC', `Google Sheet (${item.client}): Ghi Tracking ${item.tracking} cho đơn ${item.order} -> [${res.sheetName} dòng ${res.row}]`);
           }
         } else {
-          showToast(`Chưa ghi được vào Sheet (${item.client}): ${(res && res.error) || 'Không rõ lỗi'}`, 'error', 5000);
+          const errMsg = (res && res.error) ? res.error : 'Apps Script chưa bật quyền "Bất kỳ ai" hoặc chưa cập nhật mã mới (cần Tạo phiên bản mới khi triển khai)';
+          showToast(`Chưa ghi được vào Sheet (${item.client}): ${errMsg}`, 'error', 6000);
         }
       } catch (err) {
         console.warn('Lỗi gửi Tracking sang Google Sheet:', err);
-        showToast(`Lỗi kết nối Apps Script: ${err.message}. Kiểm tra lại quyền "Bất kỳ ai" khi triển khai.`, 'error', 5000);
+        showToast(`Lỗi kết nối Apps Script: ${err.message}. Hãy mở Auto Sheet -> bấm Test Kết Nối để kiểm tra.`, 'error', 6000);
       }
     }
     window.syncTrackingToCustomerSheet = syncTrackingToCustomerSheet;
@@ -9465,6 +9644,7 @@ function jsonOut(obj) {
       editCustLinkModal: () => window.closeEditCustLinkModal?.(),
       editCustomerModal: () => window.closeEditCustomerModal?.(),
       sheetSyncModal: () => window.closeSheetSyncModal?.(),
+      notificationCenterModal: () => window.closeNotificationCenter?.(),
       resetAllDataModal: () => window.closeResetAllDataModal?.()
     };
 
@@ -9552,6 +9732,7 @@ function jsonOut(obj) {
       initCloudSync();
       initAutoBackupScheduler();
       updateSheetSyncButtonUI();
+      renderNotificationCenter();
     });
   </script>
 </body>
