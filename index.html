@@ -1131,9 +1131,9 @@
         <form id="addCustomerForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Hệ khách hàng *</label>
-            <select id="custCategory" onchange="toggleCustCategoryFields()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-teal-500 outline-none font-bold text-teal-800 bg-teal-50/50">
-              <option value="retail">Khách mua bán</option>
+            <select id="custCategory" onchange="toggleCustCategoryFields()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-bold text-violet-800 bg-violet-50/50">
               <option value="checkout">Khách checkout</option>
+              <option value="retail">Khách mua bán</option>
             </select>
           </div>
           <div>
@@ -1164,15 +1164,15 @@
         </form>
       </div>
 
-      <!-- THANH CHUYỂN TAB CON: KHÁCH MUA BÁN vs KHÁCH CHECKOUT -->
+      <!-- THANH CHUYỂN TAB CON: KHÁCH CHECKOUT vs KHÁCH MUA BÁN -->
       <div class="flex items-center gap-1.5 sm:gap-2 border-b border-slate-200 overflow-x-auto no-scrollbar whitespace-nowrap">
-        <button id="tabCustRetail" onclick="switchCustomerTab('retail')" class="px-4 py-2 border-b-2 border-teal-600 text-teal-700 font-bold text-xs flex items-center gap-2 transition">
-          <i class="ph ph-storefront"></i> 1. Khách mua bán
-          <span id="badgeCustRetailCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-teal-100 text-teal-800 font-bold">0</span>
-        </button>
-        <button id="tabCustCheckout" onclick="switchCustomerTab('checkout')" class="px-4 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-xs flex items-center gap-2 transition">
-          <i class="ph ph-shopping-bag"></i> 2. Khách checkout
+        <button id="tabCustCheckout" onclick="switchCustomerTab('checkout')" class="shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 border-b-2 border-violet-600 text-violet-700 font-bold text-xs flex items-center gap-1.5 sm:gap-2 transition">
+          <i class="ph ph-shopping-bag"></i> 1. Khách checkout
           <span id="badgeCustCheckoutCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-violet-100 text-violet-800 font-bold">0</span>
+        </button>
+        <button id="tabCustRetail" onclick="switchCustomerTab('retail')" class="shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-xs flex items-center gap-1.5 sm:gap-2 transition">
+          <i class="ph ph-storefront"></i> 2. Khách mua bán
+          <span id="badgeCustRetailCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-teal-100 text-teal-800 font-bold">0</span>
         </button>
       </div>
 
@@ -2465,7 +2465,7 @@
 
   <!-- MODAL XEM LỊCH SỬ KHÁCH HÀNG & CÔNG NỢ -->
   <div id="customerHistoryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 flex flex-col max-h-[85vh]">
+    <div class="bg-white rounded-2xl max-w-4xl w-full p-5 shadow-2xl border border-slate-200 flex flex-col max-h-[88vh]">
       <div class="flex items-center justify-between border-b pb-3 mb-3">
         <div>
           <h3 id="histCustTitle" class="font-bold text-sm text-slate-900 flex items-center gap-1.5">--</h3>
@@ -2487,27 +2487,29 @@
           <span id="histTotalDebt" class="font-bold text-rose-600 text-sm">0 đ</span>
         </div>
       </div>
-      <div class="space-y-3 overflow-y-auto pr-1 flex-1 text-xs">
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <h4 class="font-bold text-slate-700 flex items-center gap-1.5">
-              <i class="ph ph-shopping-cart text-blue-600"></i> Lịch Sử Lấy Máy / Đơn Hàng:
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 flex-1 min-h-0 text-xs">
+        <div class="flex flex-col min-h-0 bg-slate-50/60 border border-slate-200/80 rounded-xl p-3">
+          <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-200/80 shrink-0 gap-2">
+            <h4 class="font-bold text-slate-800 flex items-center gap-1.5">
+              <i class="ph ph-shopping-cart text-blue-600 text-sm"></i> Lịch Sử Đơn Hàng / Lấy Máy
             </h4>
-            <button type="button" id="btnHistAddManualDebt" onclick="openAddManualDebtModal()" class="px-2 py-0.5 rounded bg-violet-600 hover:bg-violet-700 text-white font-semibold text-[11px] shadow-sm transition flex items-center gap-1 hidden">
-              <i class="ph ph-plus-circle"></i> + Thêm nợ / Phí phát sinh
+            <button type="button" id="btnHistAddManualDebt" onclick="openAddManualDebtModal()" class="px-2 py-0.5 rounded bg-violet-600 hover:bg-violet-700 text-white font-semibold text-[11px] shadow-sm transition flex items-center gap-1 hidden shrink-0 cursor-pointer">
+              <i class="ph ph-plus-circle"></i> + Thêm nợ / Phí
             </button>
           </div>
-          <div id="histPurchasesList" class="space-y-1.5"></div>
+          <div id="histPurchasesList" class="space-y-1.5 overflow-y-auto max-h-[48vh] pr-1 flex-1"></div>
         </div>
-        <div class="border-t pt-2">
-          <h4 class="font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
-            <i class="ph ph-currency-circle-dollar text-emerald-600"></i> Lịch Sử Thanh Toán:
-          </h4>
-          <div id="histPaymentsList" class="space-y-1.5"></div>
+        <div class="flex flex-col min-h-0 bg-emerald-50/30 border border-emerald-200/70 rounded-xl p-3">
+          <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-emerald-200/70 shrink-0">
+            <h4 class="font-bold text-slate-800 flex items-center gap-1.5">
+              <i class="ph ph-currency-circle-dollar text-emerald-600 text-sm"></i> Lịch Sử Thanh Toán
+            </h4>
+          </div>
+          <div id="histPaymentsList" class="space-y-1.5 overflow-y-auto max-h-[48vh] pr-1 flex-1"></div>
         </div>
       </div>
       <div class="pt-3 border-t mt-3 flex justify-end">
-        <button onclick="closeCustomerHistoryModal()" class="px-4 py-1.5 rounded-lg bg-slate-800 text-white font-semibold text-xs">Đóng</button>
+        <button onclick="closeCustomerHistoryModal()" class="px-4 py-1.5 rounded-lg bg-slate-800 text-white font-semibold text-xs cursor-pointer">Đóng</button>
       </div>
     </div>
   </div>
@@ -2830,9 +2832,9 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Hệ khách hàng *</label>
-            <select id="editCustCategory" onchange="toggleEditCustCategoryFields()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-teal-500 outline-none font-bold text-teal-800 bg-teal-50/50">
-              <option value="retail">Khách mua bán</option>
+            <select id="editCustCategory" onchange="toggleEditCustCategoryFields()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-bold text-violet-800 bg-violet-50/50">
               <option value="checkout">Khách checkout</option>
+              <option value="retail">Khách mua bán</option>
             </select>
           </div>
           <div>
@@ -6642,7 +6644,7 @@
 
 
     // ==================== RENDER KHÁCH HÀNG & CÔNG NỢ ====================
-    let currentCustomerTab = 'retail'; // 'retail' hoặc 'checkout'
+    let currentCustomerTab = 'checkout'; // 'checkout' hoặc 'retail'
 
     window.switchCustomerTab = function(tab) {
       currentCustomerTab = tab;
@@ -6827,14 +6829,14 @@
                 ${debt > 0 ? formatVnd(debt) : '<span class="text-emerald-600 font-semibold">Đã thanh toán đủ</span>'}
               </td>
               <td class="px-3 py-2.5 text-center space-x-1">
-                <button onclick="copyClientPortalLink('${c.id}', '${(c.name || '').replace(/'/g, "\\'")}')" title="Copy link bảng riêng gửi cho khách" class="px-2.5 py-1 bg-violet-100 text-violet-800 hover:bg-violet-200 rounded font-semibold text-[11px] transition">
-                  <i class="ph ph-share-network"></i> Link Khách
-                </button>
                 <button onclick="openPaymentModal('${c.id}')" title="Ghi nhận thanh toán" class="px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded font-semibold text-[11px]">
                   <i class="ph ph-hand-coins"></i> Thu tiền
                 </button>
                 <button onclick="openCustomerHistoryModal('${c.id}')" title="Xem lịch sử đơn & công nợ" class="px-2.5 py-1 bg-violet-50 text-violet-700 hover:bg-violet-100 rounded font-semibold text-[11px]">
                   <i class="ph ph-clock-counter-clockwise"></i> Lịch sử
+                </button>
+                <button onclick="copyClientPortalLink('${c.id}', '${(c.name || '').replace(/'/g, "\\'")}')" title="Copy link bảng riêng gửi cho khách" class="px-2 py-1 bg-violet-100 text-violet-800 hover:bg-violet-200 rounded font-semibold text-[11px] transition cursor-pointer">
+                  <i class="ph ph-share-network"></i>
                 </button>
                 <button onclick="openEditCustomerModal('${c.id}')" title="Sửa thông tin khách hàng" class="px-2 py-1 bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-700 rounded font-semibold text-[11px] transition cursor-pointer">
                   <i class="ph ph-pencil-simple"></i> Sửa
@@ -6865,14 +6867,14 @@
               ${debt > 0 ? formatVnd(debt) : '<span class="text-emerald-600 font-semibold">Đã xong nợ (0 đ)</span>'}
             </td>
             <td class="px-3 py-2.5 text-center space-x-1">
-              <button onclick="copyClientPortalLink('${c.id}', '${(c.name || '').replace(/'/g, "\\'")}')" title="Copy link bảng riêng gửi cho khách" class="px-2.5 py-1 bg-violet-100 text-violet-800 hover:bg-violet-200 rounded font-semibold text-[11px] transition">
-                <i class="ph ph-share-network"></i> Link Khách
-              </button>
               <button onclick="openPaymentModal('${c.id}')" class="px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded font-semibold text-[11px]">
                 <i class="ph ph-hand-coins"></i> Thu nợ
               </button>
               <button onclick="openCustomerHistoryModal('${c.id}')" class="px-2.5 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded font-semibold text-[11px]">
                 <i class="ph ph-clock-counter-clockwise"></i> Lịch sử
+              </button>
+              <button onclick="copyClientPortalLink('${c.id}', '${(c.name || '').replace(/'/g, "\\'")}')" title="Copy link bảng riêng gửi cho khách" class="px-2 py-1 bg-violet-100 text-violet-800 hover:bg-violet-200 rounded font-semibold text-[11px] transition cursor-pointer">
+                <i class="ph ph-share-network"></i>
               </button>
               <button onclick="openEditCustomerModal('${c.id}')" title="Sửa thông tin khách hàng" class="px-2 py-1 bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-700 rounded font-semibold text-[11px] transition cursor-pointer">
                 <i class="ph ph-pencil-simple"></i> Sửa
@@ -9390,28 +9392,29 @@
     const SHEET_SYNC_STORAGE_KEY = 'lee_shop_sheet_sync_config';
     const APPS_SCRIPT_TEMPLATE = `function doGet(e) {
   var p = (e && e.parameter) ? e.parameter : {};
+  var cb = p.callback || '';
   if (p.action === 'ping') {
-    return jsonOut({ ok: true, message: 'Kết nối Google Apps Script thành công!' });
+    return jsonOut({ ok: true, message: 'Kết nối Google Apps Script thành công!' }, cb);
   }
-  return handleUpdateTracking(p);
+  return handleUpdateTracking(p, cb);
 }
 
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
-    return handleUpdateTracking(data);
+    return handleUpdateTracking(data, '');
   } catch (err) {
-    return jsonOut({ ok: false, error: err.message });
+    return jsonOut({ ok: false, error: err.message }, '');
   }
 }
 
-function handleUpdateTracking(data) {
+function handleUpdateTracking(data, cb) {
   try {
     var sheetId = String(data.spreadsheetId || '').trim();
     var orderCode = String(data.order || '').trim().toLowerCase();
     var tracking = String(data.tracking || '').trim();
     if (!sheetId || !orderCode) {
-      return jsonOut({ ok: false, error: 'Thiếu ID Google Sheet hoặc Mã Order' });
+      return jsonOut({ ok: false, error: 'Thiếu ID Google Sheet hoặc Mã Order' }, cb);
     }
     var ss = SpreadsheetApp.openById(sheetId);
     var sheets = ss.getSheets();
@@ -9447,18 +9450,22 @@ function handleUpdateTracking(data) {
           var targetCell = sh.getRange(r2 + 1, trackCol + 1);
           targetCell.setNumberFormat('@');
           targetCell.setValue(tracking);
-          return jsonOut({ ok: true, sheetName: sh.getName(), row: r2 + 1 });
+          return jsonOut({ ok: true, sheetName: sh.getName(), row: r2 + 1 }, cb);
         }
       }
     }
-    return jsonOut({ ok: false, error: 'Không tìm thấy Mã Order "' + data.order + '" trong Google Sheet này' });
+    return jsonOut({ ok: false, error: 'Không tìm thấy Mã Order "' + data.order + '" trong Google Sheet này' }, cb);
   } catch (err) {
-    return jsonOut({ ok: false, error: err.message });
+    return jsonOut({ ok: false, error: err.message }, cb);
   }
 }
 
-function jsonOut(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+function jsonOut(obj, cb) {
+  var str = JSON.stringify(obj);
+  if (cb && /^[a-zA-Z0-9_]+$/.test(cb)) {
+    return ContentService.createTextOutput(cb + '(' + str + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(str).setMimeType(ContentService.MimeType.JSON);
 }`;
 
     function loadSheetSyncConfig() {
@@ -9481,6 +9488,48 @@ function jsonOut(obj) {
       if (m) return m[1];
       const m2 = str.match(/[?&]id=([a-zA-Z0-9-_]{15,})/);
       return m2 ? m2[1] : '';
+    }
+
+    // Gọi Apps Script bằng JSONP (vượt hoàn toàn lỗi CORS / Failed to fetch trên mọi trình duyệt, file:// và Canvas)
+    function callAppsScript(baseUrl, paramsObj, timeoutMs = 15000) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__leeSheetCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const params = new URLSearchParams({ ...paramsObj, callback: cbName });
+        const sep = baseUrl.includes('?') ? '&' : '?';
+        const script = document.createElement('script');
+        let finished = false;
+
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        };
+
+        const timer = setTimeout(() => {
+          if (finished) return;
+          finished = true;
+          cleanup();
+          reject(new Error('Quá thời gian phản hồi (hãy kiểm tra lại mã Script mới có callback và quyền Bất kỳ ai)'));
+        }, timeoutMs);
+
+        window[cbName] = (data) => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error('Không tải được Apps Script (kiểm tra đúng link đuôi /exec và quyền Bất kỳ ai)'));
+        };
+
+        script.src = `${baseUrl}${sep}${params.toString()}`;
+        document.head.appendChild(script);
+      });
     }
 
     function updateSheetSyncButtonUI() {
@@ -9549,18 +9598,14 @@ function jsonOut(obj) {
       }
       showToast('Đang kiểm tra kết nối tới Google Apps Script...', 'info', 4000);
       try {
-        const sep = urlVal.includes('?') ? '&' : '?';
-        const resp = await fetch(`${urlVal}${sep}action=ping`, { method: 'GET', redirect: 'follow' });
-        const rawText = await resp.text();
-        let res = null;
-        try { res = JSON.parse(rawText); } catch (e) {}
+        const res = await callAppsScript(urlVal, { action: 'ping' });
         if (res && res.ok) {
           showToast(res.message || 'Kết nối Google Apps Script thành công!', 'success', 4500);
         } else {
-          showToast('Apps Script phản hồi không đúng JSON. Hãy kiểm tra lại bước Triển khai -> Chọn quyền "Bất kỳ ai (Anyone)" và chọn bản triển khai mới!', 'error', 6000);
+          showToast(`Apps Script trả về lỗi: ${(res && res.error) || 'Không rõ nguyên nhân'}`, 'error', 6000);
         }
       } catch (err) {
-        showToast(`Không kết nối được Apps Script: ${err.message}. Hãy kiểm tra URL đuôi /exec và quyền truy cập "Bất kỳ ai (Anyone)".`, 'error', 6000);
+        showToast(`Chưa kết nối được Apps Script: ${err.message}`, 'error', 6000);
       }
     };
 
@@ -9586,32 +9631,23 @@ function jsonOut(obj) {
 
       showToast(`Đang ghi Tracking vào Google Sheet của "${item.client}"...`, 'info', 4000);
       try {
-        const params = new URLSearchParams({
+        const res = await callAppsScript(sheetSyncConfig.url, {
           spreadsheetId: sheetId,
           order: String(item.order || '').trim(),
           tracking: String(item.tracking || '').trim(),
           client: String(item.client || '').trim()
         });
-        const sep = sheetSyncConfig.url.includes('?') ? '&' : '?';
-        const resp = await fetch(`${sheetSyncConfig.url}${sep}${params.toString()}`, {
-          method: 'GET',
-          redirect: 'follow'
-        });
-        const rawText = await resp.text();
-        let res = null;
-        try { res = JSON.parse(rawText); } catch (e) {}
         if (res && res.ok) {
           showToast(`Đã ghi Tracking ${item.tracking} vào Sheet "${res.sheetName}" (dòng ${res.row}) của ${item.client}!`, 'success', 4500);
           if (typeof addConsoleLog === 'function') {
             addConsoleLog('SYNC', `Google Sheet (${item.client}): Ghi Tracking ${item.tracking} cho đơn ${item.order} -> [${res.sheetName} dòng ${res.row}]`);
           }
         } else {
-          const errMsg = (res && res.error) ? res.error : 'Apps Script chưa bật quyền "Bất kỳ ai" hoặc chưa cập nhật mã mới (cần Tạo phiên bản mới khi triển khai)';
-          showToast(`Chưa ghi được vào Sheet (${item.client}): ${errMsg}`, 'error', 6000);
+          showToast(`Chưa ghi được vào Sheet (${item.client}): ${(res && res.error) || 'Không rõ lỗi'}`, 'error', 6000);
         }
       } catch (err) {
         console.warn('Lỗi gửi Tracking sang Google Sheet:', err);
-        showToast(`Lỗi kết nối Apps Script: ${err.message}. Hãy mở Auto Sheet -> bấm Test Kết Nối để kiểm tra.`, 'error', 6000);
+        showToast(`Lỗi kết nối Apps Script: ${err.message}`, 'error', 6000);
       }
     }
     window.syncTrackingToCustomerSheet = syncTrackingToCustomerSheet;
@@ -9733,6 +9769,7 @@ function jsonOut(obj) {
       initAutoBackupScheduler();
       updateSheetSyncButtonUI();
       renderNotificationCenter();
+      toggleCustCategoryFields();
     });
   </script>
 </body>
