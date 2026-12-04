@@ -61,80 +61,80 @@
 
   <!-- TOP HEADER / THANH ĐIỀU HƯỚNG CHÍNH -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-full w-full mx-auto px-2.5 sm:px-4 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
-          <i class="ph ph-lightning text-lg sm:text-xl font-bold"></i>
+    <!-- HÀNG 1: LOGO BÊN TRÁI + CÁC NÚT HỆ THỐNG SAO LƯU GỌN GÀNG Ở GÓC PHẢI -->
+    <div class="max-w-full w-full mx-auto px-2.5 sm:px-4 pt-2 pb-1.5 flex items-center justify-between gap-2 border-b border-slate-100">
+      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shadow-blue-500/20 shrink-0">
+          <i class="ph ph-lightning text-base sm:text-lg font-bold"></i>
         </div>
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight flex items-center gap-1.5 flex-wrap">
-            <span>LEE SHOP</span> <span class="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-semibold">US Order Hub</span>
+        <div class="min-w-0 flex items-center gap-2 flex-wrap">
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-1.5 whitespace-nowrap">
+            <span>LEE SHOP</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-semibold">US Order Hub</span>
           </h1>
-          <div class="flex items-center gap-2 mt-0.5">
-            <p class="hidden md:block text-xs text-slate-500">Hệ thống quản lý đơn hàng & tồn kho</p>
-            <span id="cloudStatusBadge" onclick="openSyncConsoleModal()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer hover:bg-emerald-100 transition shadow-xs whitespace-nowrap" title="Bấm để mở Console Real-Time & Cấu hình đồng bộ">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Đang kết nối Live
-            </span>
-          </div>
+          <span id="cloudStatusBadge" onclick="openSyncConsoleModal()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer hover:bg-emerald-100 transition shadow-xs whitespace-nowrap" title="Bấm để mở Console Real-Time & Cấu hình đồng bộ">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Đang kết nối Live
+          </span>
         </div>
       </div>
 
-      <!-- 6 PHÂN HỆ CHÍNH: VUỐT NGANG MƯỢT TRÊN ĐIỆN THOẠI, RÕ RÀNG TRÊN MÁY TÍNH -->
-      <nav class="order-3 xl:order-2 w-full xl:w-auto max-w-full flex items-center gap-1 sm:gap-1.5 bg-slate-100/90 p-1 sm:p-1.5 rounded-2xl border border-slate-200 shadow-inner overflow-x-auto no-scrollbar">
-        <button id="navSummary" onclick="switchMainModule('summary')" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white text-blue-700 shadow-sm">
-          <i class="ph ph-chart-pie-slice text-base sm:text-lg"></i>
-          <span>Tổng Hợp</span>
-        </button>
-        <button id="navPhone" onclick="switchMainModule('phone')" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/70 transition">
-          <i class="ph ph-device-mobile text-base sm:text-lg"></i>
-          <span>Phone</span>
-        </button>
-        <button id="navLap" onclick="switchMainModule('lap')" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/70 transition">
-          <i class="ph ph-laptop text-base sm:text-lg"></i>
-          <span>Laptop & more</span>
-        </button>
-        <button id="navFreelancer" onclick="switchMainModule('freelancer')" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/70 transition">
-          <i class="ph ph-shopping-bag text-base sm:text-lg"></i>
-          <span>Checkout</span>
-        </button>
-        <button id="navExpenses" onclick="switchMainModule('expenses')" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/70 transition">
-          <i class="ph ph-receipt text-base sm:text-lg"></i>
-          <span>Chi phí & hoa hồng</span>
-        </button>
-        <button id="navCustomer" onclick="switchMainModule('customer')" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/70 transition">
-          <i class="ph ph-users-three text-base sm:text-lg"></i>
-          <span>Khách hàng</span>
-        </button>
-      </nav>
-
-      <!-- NÚT CÔNG CỤ PHỤ (UNDO/REDO, SAO LƯU, KHÔI PHỤC, XUẤT CSV) -->
-      <div class="order-2 xl:order-3 flex items-center gap-1 sm:gap-1.5 bg-slate-50 p-1 rounded-xl border border-slate-200/70 max-w-full overflow-x-auto no-scrollbar">
-        <!-- NÚT HOÀN TÁC (UNDO / REDO) THAO TÁC SAI -->
-        <div class="flex items-center gap-0.5 border-r border-slate-200 pr-1 sm:pr-1.5 mr-0.5 shrink-0">
-          <button id="btnUndoAction" onclick="undoLastAction()" disabled class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-400 cursor-not-allowed text-[11px] font-semibold transition shadow-xs" title="Hoàn tác bước trước (Ctrl+Z)">
+      <!-- GÓC PHẢI TRÊN: CÁC NÚT HỆ THỐNG & SAO LƯU -->
+      <div class="flex items-center gap-1 bg-slate-50/90 p-1 rounded-xl border border-slate-200/80 shrink-0 max-w-full overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-0.5 border-r border-slate-200 pr-1 mr-0.5 shrink-0">
+          <button id="btnUndoAction" onclick="undoLastAction()" disabled class="inline-flex items-center gap-1 px-1.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-400 cursor-not-allowed text-[11px] font-semibold transition shadow-xs" title="Hoàn tác bước trước (Ctrl+Z)">
             <i class="ph ph-arrow-u-up-left text-sm"></i>
           </button>
-          <button id="btnRedoAction" onclick="redoLastAction()" disabled class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-400 cursor-not-allowed text-[11px] font-semibold transition shadow-xs" title="Làm lại bước sau (Ctrl+Y)">
+          <button id="btnRedoAction" onclick="redoLastAction()" disabled class="inline-flex items-center gap-1 px-1.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-400 cursor-not-allowed text-[11px] font-semibold transition shadow-xs" title="Làm lại bước sau (Ctrl+Y)">
             <i class="ph ph-arrow-u-up-right text-sm"></i>
           </button>
-          <button onclick="openBackupHistoryModal()" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-300 text-[11px] font-bold transition shadow-xs cursor-pointer ml-0.5" title="Xem danh sách 100 điểm sao lưu & lịch sử hoàn tác">
+          <button onclick="openBackupHistoryModal()" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-300 text-[11px] font-bold transition shadow-xs cursor-pointer ml-0.5" title="Xem danh sách 100 điểm sao lưu & lịch sử hoàn tác">
             <i class="ph ph-clock-counter-clockwise text-sm text-indigo-600"></i>
-            <span class="hidden lg:inline">Lịch sử (100)</span>
+            <span class="hidden md:inline">Lịch sử (100)</span>
           </button>
         </div>
 
-        <button type="button" id="headerAutoBackupPill" onclick="openFullBackupRestoreModal()" class="shrink-0 inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 text-[10px] font-extrabold transition shadow-xs cursor-pointer whitespace-nowrap" title="Trạng thái tự động sao lưu JSON về máy mỗi 12 giờ">
+        <button type="button" id="headerAutoBackupPill" onclick="openFullBackupRestoreModal()" class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 text-[10px] font-extrabold transition shadow-xs cursor-pointer whitespace-nowrap" title="Trạng thái tự động sao lưu JSON về máy mỗi 12 giờ">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>Auto 12h
         </button>
-        <button onclick="exportCsvCurrentSheet()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-emerald-700 hover:border-emerald-300 text-[11px] font-medium transition shadow-xs" title="Xuất dữ liệu ra file CSV">
+        <button onclick="exportCsvCurrentSheet()" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-emerald-700 hover:border-emerald-300 text-[11px] font-medium transition shadow-xs cursor-pointer" title="Xuất dữ liệu ra file CSV">
           <i class="ph ph-file-csv text-sm text-emerald-600"></i>
           <span class="hidden sm:inline">CSV</span>
         </button>
-        <button onclick="copyToClipboardCurrentSheet()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-blue-700 hover:border-blue-300 text-[11px] font-medium transition shadow-xs" title="Sao chép để dán vào Google Sheets">
+        <button onclick="copyToClipboardCurrentSheet()" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-blue-700 hover:border-blue-300 text-[11px] font-medium transition shadow-xs cursor-pointer" title="Sao chép để dán vào Google Sheets">
           <i class="ph ph-copy-simple text-sm text-slate-600"></i>
           <span class="hidden sm:inline">Copy Sheet</span>
         </button>
       </div>
+    </div>
+
+    <!-- HÀNG 2 (SPOTLIGHT): 6 PHÂN HỆ CHÍNH NỔI BẬT TRUNG TÂM -->
+    <div class="max-w-full w-full mx-auto px-2.5 sm:px-4 py-2 bg-gradient-to-b from-white to-slate-50/80">
+      <nav class="w-full max-w-6xl mx-auto flex items-center lg:justify-center gap-1.5 sm:gap-2 bg-slate-100/95 p-1.5 rounded-2xl border border-slate-200/90 shadow-inner overflow-x-auto no-scrollbar">
+        <button id="navSummary" onclick="switchMainModule('summary')" class="shrink-0 lg:flex-1 whitespace-nowrap flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25">
+          <i class="ph ph-chart-pie-slice text-base sm:text-lg"></i>
+          <span>Tổng Hợp</span>
+        </button>
+        <button id="navPhone" onclick="switchMainModule('phone')" class="shrink-0 lg:flex-1 whitespace-nowrap flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-white/90 transition">
+          <i class="ph ph-device-mobile text-base sm:text-lg"></i>
+          <span>Phone</span>
+        </button>
+        <button id="navLap" onclick="switchMainModule('lap')" class="shrink-0 lg:flex-1 whitespace-nowrap flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-white/90 transition">
+          <i class="ph ph-laptop text-base sm:text-lg"></i>
+          <span>Laptop & more</span>
+        </button>
+        <button id="navFreelancer" onclick="switchMainModule('freelancer')" class="shrink-0 lg:flex-1 whitespace-nowrap flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-white/90 transition">
+          <i class="ph ph-shopping-bag text-base sm:text-lg"></i>
+          <span>Checkout</span>
+        </button>
+        <button id="navExpenses" onclick="switchMainModule('expenses')" class="shrink-0 lg:flex-1 whitespace-nowrap flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-white/90 transition">
+          <i class="ph ph-receipt text-base sm:text-lg"></i>
+          <span>Chi phí & hoa hồng</span>
+        </button>
+        <button id="navCustomer" onclick="switchMainModule('customer')" class="shrink-0 lg:flex-1 whitespace-nowrap flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-white/90 transition">
+          <i class="ph ph-users-three text-base sm:text-lg"></i>
+          <span>Khách hàng</span>
+        </button>
+      </nav>
     </div>
   </header>
 
@@ -3179,22 +3179,22 @@
       if (btnUndo) {
         if (undoStack.length > 0) {
           btnUndo.disabled = false;
-          btnUndo.className = 'inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 cursor-pointer text-[11px] font-bold transition shadow-xs';
+          btnUndo.className = 'inline-flex items-center gap-1 px-1.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 cursor-pointer text-[11px] font-bold transition shadow-xs';
           btnUndo.title = `Quay lại bước trước (Còn ${undoStack.length}/100 bước) - Phím tắt Ctrl+Z`;
         } else {
           btnUndo.disabled = true;
-          btnUndo.className = 'inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-400 cursor-not-allowed text-[11px] font-semibold transition shadow-xs';
+          btnUndo.className = 'inline-flex items-center gap-1 px-1.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-400 cursor-not-allowed text-[11px] font-semibold transition shadow-xs';
           btnUndo.title = 'Chưa có thao tác nào để hoàn tác';
         }
       }
       if (btnRedo) {
         if (redoStack.length > 0) {
           btnRedo.disabled = false;
-          btnRedo.className = 'inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-blue-50 border border-blue-300 text-blue-800 hover:bg-blue-100 cursor-pointer text-[11px] font-bold transition shadow-xs';
+          btnRedo.className = 'inline-flex items-center gap-1 px-1.5 py-1 rounded-lg bg-blue-50 border border-blue-300 text-blue-800 hover:bg-blue-100 cursor-pointer text-[11px] font-bold transition shadow-xs';
           btnRedo.title = `Làm lại bước sau (Còn ${redoStack.length}/100 bước) - Phím tắt Ctrl+Y`;
         } else {
           btnRedo.disabled = true;
-          btnRedo.className = 'inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-400 cursor-not-allowed text-[11px] font-semibold transition shadow-xs';
+          btnRedo.className = 'inline-flex items-center gap-1 px-1.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-400 cursor-not-allowed text-[11px] font-semibold transition shadow-xs';
           btnRedo.title = 'Không có bước nào để làm lại';
         }
       }
@@ -4160,9 +4160,9 @@
         }
         if (nav) {
           if (m === mod) {
-            nav.className = 'shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white text-blue-700 shadow-sm';
+            nav.className = 'shrink-0 lg:flex-1 whitespace-nowrap flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25';
           } else {
-            nav.className = 'shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/70 transition';
+            nav.className = 'shrink-0 lg:flex-1 whitespace-nowrap flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-white/90 transition';
           }
         }
       });
