@@ -1277,21 +1277,21 @@
           </div>
         </div>
 
-        <!-- 5. TÀI CHÍNH THẺ (CẦN BANK) -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-rose-400 transition">
-          <span class="text-xs text-slate-500 font-bold uppercase tracking-tight">5. Cần Bank Thẻ</span>
+        <!-- 5. NỢ BÁN HÀNG (PHẢI THU) -->
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-teal-400 transition">
+          <span class="text-xs text-teal-700 font-bold uppercase tracking-tight">5. Nợ Bán Hàng</span>
           <div class="mt-2.5">
-            <p id="sumKpiCardPending" class="text-lg font-extrabold text-rose-600">0 đ</p>
-            <p id="sumKpiCardBanked" class="text-[10px] text-emerald-600 mt-0.5 truncate">Đã bank: 0 đ</p>
+            <p id="sumKpiRetailDebt" class="text-lg font-extrabold text-rose-600">0 đ</p>
+            <p id="sumKpiRetailDebtorCount" class="text-[10px] text-slate-500 mt-0.5 truncate">0 khách còn nợ</p>
           </div>
         </div>
 
-        <!-- 6. CÔNG NỢ KHÁCH (PHẢI THU) -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-teal-400 transition">
-          <span class="text-xs text-slate-500 font-bold uppercase tracking-tight">6. Nợ Cần Thu</span>
+        <!-- 6. NỢ CHECKOUT (PHẢI THU) -->
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-violet-400 transition">
+          <span class="text-xs text-violet-700 font-bold uppercase tracking-tight">6. Nợ Checkout</span>
           <div class="mt-2.5">
-            <p id="sumKpiTotalReceivables" class="text-lg font-extrabold text-rose-600">0 đ</p>
-            <p id="sumKpiDebtorCount" class="text-[10px] text-slate-500 mt-0.5 truncate">0 khách còn nợ</p>
+            <p id="sumKpiCheckoutDebt" class="text-lg font-extrabold text-rose-600">0 đ</p>
+            <p id="sumKpiCheckoutDebtorCount" class="text-[10px] text-slate-500 mt-0.5 truncate">0 khách còn nợ</p>
           </div>
         </div>
       </div>
@@ -1305,7 +1305,7 @@
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
                 Cơ Cấu Vốn & Hàng Tồn
               </h3>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">Theo kỳ lọc</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">Tổng toàn bộ</span>
             </div>
             
             <div class="space-y-2 text-xs">
@@ -1333,17 +1333,23 @@
                 </span>
                 <span id="sumShippingFeesDetailed" class="font-bold text-amber-700">0 đ</span>
               </div>
+              <div class="flex justify-between py-1 border-b border-slate-100">
+                <span class="text-slate-600 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-rose-500"></span> Công nợ khách hàng phải thu:
+                </span>
+                <span id="sumDebtInCapital" class="font-bold text-rose-600">0 đ</span>
+              </div>
             </div>
 
             <!-- THANH TỶ LỆ TRỰC QUAN -->
             <div class="mt-4 pt-3 border-t">
               <div class="flex justify-between text-[11px] text-slate-500 font-medium mb-1">
                 <span>Tỷ lệ phân bổ vốn:</span>
-                <span id="sumRatioOrderVsStock" class="font-semibold text-slate-700">Order 0% | Kho 0%</span>
+                <span id="sumRatioOrderVsStock" class="font-semibold text-slate-700">Nợ checkout 0% | Vốn hàng hóa 0%</span>
               </div>
               <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
-                <div id="barOrderShare" class="bg-blue-600 h-full transition-all duration-500" style="width: 50%" title="Vốn Order đang về"></div>
-                <div id="barStockShare" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%" title="Vốn máy lưu kho"></div>
+                <div id="barOrderShare" class="bg-violet-600 h-full transition-all duration-500" style="width: 0%" title="Nợ checkout"></div>
+                <div id="barStockShare" class="bg-blue-600 h-full transition-all duration-500" style="width: 0%" title="Vốn hàng hóa"></div>
               </div>
             </div>
           </div>
@@ -1409,13 +1415,23 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- DANH SÁCH KHÁCH CẦN THU NỢ GẤP -->
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
-          <div class="flex items-center justify-between border-b pb-2">
+          <div class="flex items-center justify-between border-b pb-2 gap-2 flex-wrap">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
               <i class="ph ph-user-minus text-base text-rose-600"></i> Danh Sách Khách Hàng Còn Nợ (Phải Thu)
             </h3>
             <button onclick="switchMainModule('customer')" class="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-0.5">
               Mở danh bạ khách <i class="ph ph-arrow-right"></i>
             </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div class="px-2.5 py-1.5 rounded-lg bg-teal-50/70 border border-teal-200 flex items-center justify-between">
+              <span class="text-teal-800 font-semibold">Nợ bán hàng:</span>
+              <span id="sumDebtorRetailTotal" class="font-extrabold text-rose-700">0 đ</span>
+            </div>
+            <div class="px-2.5 py-1.5 rounded-lg bg-violet-50/70 border border-violet-200 flex items-center justify-between">
+              <span class="text-violet-800 font-semibold">Nợ checkout:</span>
+              <span id="sumDebtorCheckoutTotal" class="font-extrabold text-rose-700">0 đ</span>
+            </div>
           </div>
           <div id="summaryDebtorList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
         </div>
@@ -1645,7 +1661,12 @@
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Thẻ thanh toán *</label>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-semibold text-slate-600">Thẻ thanh toán *</label>
+              <button type="button" id="btnToggleEditCoSubCard" onclick="toggleEditCoSubCard(true)" class="text-[11px] font-bold text-amber-700 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded-md transition flex items-center gap-0.5 cursor-pointer">
+                <i class="ph ph-plus-circle"></i> Thêm thẻ phụ
+              </button>
+            </div>
             <input type="text" id="editCoCard" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
           </div>
           <div>
@@ -1656,6 +1677,32 @@
               <option value="đã check">Đã check</option>
             </select>
           </div>
+        </div>
+        <div id="editCoSubCardSection" class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl space-y-2 hidden">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-amber-900 flex items-center gap-1">
+              <i class="ph ph-credit-card text-sm text-amber-600"></i>
+              Thẻ phụ <span class="font-normal text-amber-700">(tự trừ tiền thẻ chính, không tính vào Cost)</span>
+            </span>
+            <button type="button" onclick="toggleEditCoSubCard(false)" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:underline flex items-center gap-0.5 cursor-pointer">
+              <i class="ph ph-trash"></i> Xóa thẻ phụ
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Tên thẻ phụ</label>
+              <input type="text" id="editCoSubCard" placeholder="vd: PP, Gift, 0735..." class="w-full px-2.5 py-1.5 border border-amber-300 bg-white rounded-lg outline-none font-mono">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Tiền thẻ phụ ($)</label>
+              <input type="number" step="0.01" min="0" id="editCoSubCardUsd" placeholder="0.00" class="w-full px-2.5 py-1.5 border border-amber-300 bg-white rounded-lg outline-none font-mono font-bold text-amber-700">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Thẻ chính còn ($)</label>
+              <input type="text" id="editCoMainCardUsdPreview" readonly class="w-full px-2.5 py-1.5 border border-slate-200 bg-white/80 rounded-lg outline-none font-mono font-bold text-indigo-700">
+            </div>
+          </div>
+          <p id="editCoSubCardWarn" class="text-[10px] text-rose-600 font-semibold hidden">Số tiền thẻ phụ vượt quá tổng USD của đơn, thẻ chính đang được giữ ở mức $0.00.</p>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -2782,7 +2829,7 @@
   </div>
 
   <!-- TOAST THÔNG BÁO NỔI -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl shadow-xl font-medium text-xs text-white transform transition duration-300 translate-y-20 opacity-0 pointer-events-none flex items-center gap-2"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-[80] px-4 py-2.5 rounded-xl shadow-xl font-medium text-xs text-white transform transition duration-300 translate-y-20 opacity-0 pointer-events-none flex items-center gap-2"></div>
 
 
   <!-- ==================== LOGIC JAVASCRIPT HOÀN CHỈNH ==================== -->
@@ -2852,15 +2899,17 @@
       }
     }, true);
 
-    function showToast(msg, type = 'success') {
+    let toastHideTimer = null;
+    function showToast(msg, type = 'success', duration = 3500) {
       const toast = document.getElementById('toast');
       if (!toast) return;
       toast.textContent = msg;
-      toast.className = `fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl shadow-xl font-medium text-xs text-white transform transition duration-300 flex items-center gap-2 ${type === 'error' ? 'bg-rose-600' : 'bg-slate-900'}`;
+      toast.className = `fixed bottom-5 right-5 z-[80] px-4 py-2.5 rounded-xl shadow-xl font-semibold text-xs text-white transform transition duration-300 flex items-center gap-2 ${type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-indigo-600' : 'bg-emerald-600'}`;
       toast.classList.remove('translate-y-20', 'opacity-0');
-      setTimeout(() => {
+      if (toastHideTimer) clearTimeout(toastHideTimer);
+      toastHideTimer = setTimeout(() => {
         toast.classList.add('translate-y-20', 'opacity-0');
-      }, 3000);
+      }, duration);
     }
     window.showToast = showToast;
 
@@ -4611,14 +4660,20 @@
               <td class="px-3 py-2 font-bold text-violet-700">${renderCheckoutClientNameHtml(item.client)}</td>
               <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${item.warehouse || '--'}</span></td>
               <td class="px-3 py-2 font-medium text-slate-700">${item.website || '--'}</td>
-              <td class="px-3 py-2 text-right font-mono text-rose-600 font-bold">${formatUsd(item.usd)}</td>
+              <td class="px-3 py-2 text-right font-mono">
+                <div class="text-rose-600 font-bold">${formatUsd(item.usd)}</div>
+                ${(Number(item.subCardUsd) || 0) > 0 ? `<div class="text-[10px] text-indigo-600 font-semibold leading-tight" title="Số USD tính vào thẻ chính & Cost VNĐ">Thẻ chính: ${formatUsd(Math.max(0, (Number(item.usd) || 0) - (Number(item.subCardUsd) || 0)))}</div>` : ''}
+              </td>
               <td class="px-3 py-2 text-right font-mono text-slate-500">
                 ${item.rate ? Number(item.rate).toLocaleString('vi-VN') : '<span class="text-amber-500 text-[10px] font-semibold bg-amber-50 px-1.5 py-0.5 rounded">Chờ tỉ giá</span>'}
               </td>
               <td class="px-3 py-2 text-right font-bold text-slate-900">
                 ${cost !== null ? formatVnd(cost) : '<span class="text-slate-400 font-normal">--</span>'}
               </td>
-              <td class="px-3 py-2 font-mono font-semibold text-indigo-700">${item.card || '--'}</td>
+              <td class="px-3 py-2 font-mono">
+                <div class="font-semibold text-indigo-700">${item.card || '--'}</div>
+                ${(item.subCard || (Number(item.subCardUsd) || 0) > 0) ? `<div class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded mt-0.5 inline-block leading-tight">+ ${escapeHtmlAttr(item.subCard || 'Thẻ phụ')}: -${formatUsd(Number(item.subCardUsd) || 0)}</div>` : ''}
+              </td>
               <td class="px-3 py-2 text-center">
                 <button onclick="toggleFreelancerPayment('${item.id}')" title="Bấm để chuyển: chưa bank -> đã bank -> đã check" class="px-2.5 py-0.5 rounded text-[11px] font-semibold transition ${
                   item.spend === 'đã check'
@@ -4679,7 +4734,10 @@
             <td class="px-3 py-2 text-right font-bold text-slate-900">
               ${item.costVnd ? formatVnd(item.costVnd) : '<span class="text-slate-400 font-normal">--</span>'}
             </td>
-            <td class="px-3 py-2 font-mono font-semibold text-indigo-700">${item.card || '--'}</td>
+            <td class="px-3 py-2 font-mono">
+              <div class="font-semibold text-indigo-700">${item.card || '--'}</div>
+              ${(item.subCard || (Number(item.subCardUsd) || 0) > 0) ? `<div class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded mt-0.5 inline-block leading-tight">+ ${escapeHtmlAttr(item.subCard || 'Thẻ phụ')}: -${formatUsd(Number(item.subCardUsd) || 0)}</div>` : ''}
+            </td>
             <td class="px-3 py-2 text-center">
               <button onclick="toggleFreelancerPayment('${item.id}')" title="Bấm để đổi trạng thái thẻ" class="px-2 py-0.5 rounded text-[11px] font-semibold transition ${
                 item.spend === 'đã check'
@@ -5208,6 +5266,18 @@
       document.getElementById('editCoRate').value = (item.rate !== undefined && item.rate !== null) ? formatVndNumber(item.rate) : '';
       document.getElementById('editCoCostVnd').value = (item.costVnd !== undefined && item.costVnd !== null) ? formatVndNumber(item.costVnd) : '';
       document.getElementById('editCoCard').value = item.card || '';
+
+      const hasSubCard = Boolean((item.subCard && String(item.subCard).trim() !== '') || (Number(item.subCardUsd) || 0) > 0);
+      const subSection = document.getElementById('editCoSubCardSection');
+      const subToggleBtn = document.getElementById('btnToggleEditCoSubCard');
+      if (subSection) subSection.classList.toggle('hidden', !hasSubCard);
+      if (subToggleBtn) subToggleBtn.classList.toggle('hidden', hasSubCard);
+      const subCardInp = document.getElementById('editCoSubCard');
+      const subUsdInp = document.getElementById('editCoSubCardUsd');
+      if (subCardInp) subCardInp.value = item.subCard || '';
+      if (subUsdInp) subUsdInp.value = (Number(item.subCardUsd) || 0) > 0 ? item.subCardUsd : '';
+      updateEditCoMainCardPreview();
+
       if (document.getElementById('editCoSpend')) {
         document.getElementById('editCoSpend').value = item.spend || 'chưa bank';
       }
@@ -5223,18 +5293,57 @@
       document.getElementById('editCheckoutModal').classList.add('hidden');
     };
 
+    window.toggleEditCoSubCard = function(show) {
+      const subSection = document.getElementById('editCoSubCardSection');
+      const subToggleBtn = document.getElementById('btnToggleEditCoSubCard');
+      const subCardInp = document.getElementById('editCoSubCard');
+      const subUsdInp = document.getElementById('editCoSubCardUsd');
+      if (show) {
+        if (subSection) subSection.classList.remove('hidden');
+        if (subToggleBtn) subToggleBtn.classList.add('hidden');
+        updateEditCoMainCardPreview();
+        if (subCardInp) subCardInp.focus();
+      } else {
+        if (subSection) subSection.classList.add('hidden');
+        if (subToggleBtn) subToggleBtn.classList.remove('hidden');
+        if (subCardInp) subCardInp.value = '';
+        if (subUsdInp) subUsdInp.value = '';
+        autoRecalcEditCheckout();
+      }
+    };
+
+    function getEditCoMainCardUsd() {
+      const u = parseFloat(document.getElementById('editCoUsd')?.value) || 0;
+      const subSection = document.getElementById('editCoSubCardSection');
+      const isSubOpen = subSection && !subSection.classList.contains('hidden');
+      const subU = isSubOpen ? Math.max(0, parseFloat(document.getElementById('editCoSubCardUsd')?.value) || 0) : 0;
+      const mainU = Math.max(0, Math.round((u - subU) * 100) / 100);
+      return { u, subU, mainU, isOver: subU > u && u > 0 };
+    }
+
+    function updateEditCoMainCardPreview() {
+      const { mainU, isOver } = getEditCoMainCardUsd();
+      const previewEl = document.getElementById('editCoMainCardUsdPreview');
+      const warnEl = document.getElementById('editCoSubCardWarn');
+      if (previewEl) previewEl.value = formatUsd(mainU);
+      if (warnEl) warnEl.classList.toggle('hidden', !isOver);
+    }
+
     function autoRecalcEditCheckout() {
-      const u = parseFloat(document.getElementById('editCoUsd').value) || 0;
+      const { mainU } = getEditCoMainCardUsd();
+      updateEditCoMainCardPreview();
       const rateRaw = document.getElementById('editCoRate').value.trim();
-      if (rateRaw !== '' && u) {
+      if (rateRaw !== '') {
         const r = parseVndInput(rateRaw);
-        document.getElementById('editCoCostVnd').value = r ? formatVndNumber(Math.round(u * r)) : '';
+        document.getElementById('editCoCostVnd').value = r ? formatVndNumber(Math.round(mainU * r)) : '';
       }
     }
     const editCoUsdEl = document.getElementById('editCoUsd');
     if (editCoUsdEl) editCoUsdEl.addEventListener('input', autoRecalcEditCheckout);
     const editCoRateEl = document.getElementById('editCoRate');
     if (editCoRateEl) editCoRateEl.addEventListener('input', autoRecalcEditCheckout);
+    const editCoSubCardUsdEl = document.getElementById('editCoSubCardUsd');
+    if (editCoSubCardUsdEl) editCoSubCardUsdEl.addEventListener('input', autoRecalcEditCheckout);
 
     const editCheckoutFormEl = document.getElementById('editCheckoutForm');
     if (editCheckoutFormEl) {
@@ -5252,14 +5361,29 @@
         item.website = document.getElementById('editCoWebsite').value.trim();
         item.usd = parseFloat(document.getElementById('editCoUsd').value) || 0;
 
+        const subSection = document.getElementById('editCoSubCardSection');
+        const isSubOpen = subSection && !subSection.classList.contains('hidden');
+        const subCardVal = isSubOpen ? (document.getElementById('editCoSubCard')?.value || '').trim() : '';
+        const subCardUsdVal = isSubOpen ? Math.max(0, Math.round((parseFloat(document.getElementById('editCoSubCardUsd')?.value) || 0) * 100) / 100) : 0;
+
+        if (subCardVal || subCardUsdVal > 0) {
+          item.subCard = subCardVal;
+          item.subCardUsd = subCardUsdVal;
+        } else {
+          delete item.subCard;
+          delete item.subCardUsd;
+        }
+
+        const effectiveMainUsd = Math.max(0, Math.round((item.usd - (item.subCardUsd || 0)) * 100) / 100);
+
         const rateVal = document.getElementById('editCoRate').value.trim();
         item.rate = rateVal !== '' ? parseVndInput(rateVal) : null;
 
         const costVal = document.getElementById('editCoCostVnd').value.trim();
         if (costVal !== '') {
           item.costVnd = parseVndInput(costVal);
-        } else if (item.rate && item.usd) {
-          item.costVnd = Math.round(item.usd * item.rate);
+        } else if (item.rate !== null) {
+          item.costVnd = Math.round(effectiveMainUsd * item.rate);
         } else {
           item.costVnd = null;
         }
@@ -5295,6 +5419,8 @@
         saveAll(true, `Sửa đơn Checkout: ${item.order}`);
         updateCheckoutMonthFilterOptions();
         renderFreelancer();
+        renderSummary();
+        renderCustomers();
         closeEditCheckoutModal();
         showToast('Đã cập nhật đơn Checkout thành công!');
       });
@@ -6463,9 +6589,9 @@
       const fFreelancerJobs = freelancerJobs.filter(i => isDateInSummaryFilter(i.date) && (i.orderStatus || 'order') !== 'chờ hoàn tiền');
       const fExpenses = expenses.filter(i => isDateInSummaryFilter(i.date));
 
-      // 3. TÍNH TOÁN VỐN HÀNG HÓA
-      const pOrderCost = fPhoneOrders.reduce((s, i) => s + (Number(i.costVnd) || 0), 0);
-      const lOrderCost = fLapOrders.reduce((s, i) => s + (Number(i.costVnd) || 0), 0);
+      // 3. TÍNH TOÁN VỐN HÀNG HÓA (LUÔN HIỆN TỔNG TOÀN BỘ, KHÔNG LỌC THEO THÁNG/NĂM)
+      const pOrderCost = phoneOrders.reduce((s, i) => s + (Number(i.costVnd) || 0), 0);
+      const lOrderCost = lapOrders.reduce((s, i) => s + (Number(i.costVnd) || 0), 0);
       const totalOrderCost = pOrderCost + lOrderCost;
 
       const pStockCost = phoneStock.reduce((s, i) => s + (Number(i.costVnd) || 0), 0);
@@ -6498,17 +6624,7 @@
       const capBtmEl = document.getElementById('sumTotalCapitalBottom');
       if (capBtmEl) capBtmEl.textContent = formatVnd(totalCapitalAll);
 
-      const ratioOrderPct = totalCapitalAll > 0 ? Math.round((totalOrderCost / totalCapitalAll) * 100) : 0;
-      const ratioStockPct = 100 - ratioOrderPct;
 
-      const ratioLabel = document.getElementById('sumRatioOrderVsStock');
-      if (ratioLabel) ratioLabel.textContent = `Order ${ratioOrderPct}% | Kho ${ratioStockPct}%`;
-
-      const barOrder = document.getElementById('barOrderShare');
-      if (barOrder) barOrder.style.width = `${ratioOrderPct}%`;
-
-      const barStock = document.getElementById('barStockShare');
-      if (barStock) barStock.style.width = `${ratioStockPct}%`;
 
       // 4. DOANH THU & LÃI BÁN MÁY
       const pSalesRev = fPhoneSold.reduce((s, i) => s + (Number(i.soldPrice) || 0), 0);
@@ -6634,24 +6750,61 @@
         `).join('') : `<tr><td colspan="4" class="py-4 text-center text-slate-400">Không có giao dịch thẻ trong kỳ này</td></tr>`;
       }
 
-      // 9. CÔNG NỢ KHÁCH HÀNG (PHẢI THU)
-      let totalDebtAllCust = 0;
+      // 9. CÔNG NỢ KHÁCH HÀNG (CHIA RIÊNG NỢ BÁN HÀNG & NỢ CHECKOUT)
+      let totalRetailDebt = 0;
+      let retailDebtorCount = 0;
+      let totalCheckoutDebt = 0;
+      let checkoutDebtorCount = 0;
       const debtorsList = [];
 
       customers.forEach(c => {
         const { debt, totalAmount } = getCustomerFin(c);
         if (debt > 0) {
-          totalDebtAllCust += debt;
+          if (c.category === 'checkout') {
+            totalCheckoutDebt += debt;
+            checkoutDebtorCount++;
+          } else {
+            totalRetailDebt += debt;
+            retailDebtorCount++;
+          }
           debtorsList.push({ ...c, currentDebt: debt, totalBought: totalAmount });
         }
       });
 
       debtorsList.sort((a, b) => b.currentDebt - a.currentDebt);
 
-      const kpiDebtEl = document.getElementById('sumKpiTotalReceivables');
-      if (kpiDebtEl) kpiDebtEl.textContent = formatVnd(totalDebtAllCust);
-      const kpiDebtorCountEl = document.getElementById('sumKpiDebtorCount');
-      if (kpiDebtorCountEl) kpiDebtorCountEl.textContent = `${debtorsList.length} khách còn nợ`;
+      const kpiRetailDebtEl = document.getElementById('sumKpiRetailDebt');
+      if (kpiRetailDebtEl) kpiRetailDebtEl.textContent = formatVnd(totalRetailDebt);
+      const kpiRetailCountEl = document.getElementById('sumKpiRetailDebtorCount');
+      if (kpiRetailCountEl) kpiRetailCountEl.textContent = `${retailDebtorCount} khách mua bán nợ`;
+
+      const kpiCheckoutDebtEl = document.getElementById('sumKpiCheckoutDebt');
+      if (kpiCheckoutDebtEl) kpiCheckoutDebtEl.textContent = formatVnd(totalCheckoutDebt);
+      const kpiCheckoutCountEl = document.getElementById('sumKpiCheckoutDebtorCount');
+      if (kpiCheckoutCountEl) kpiCheckoutCountEl.textContent = `${checkoutDebtorCount} khách checkout nợ`;
+
+      const subRetailEl = document.getElementById('sumDebtorRetailTotal');
+      if (subRetailEl) subRetailEl.textContent = formatVnd(totalRetailDebt);
+      const subCheckoutEl = document.getElementById('sumDebtorCheckoutTotal');
+      if (subCheckoutEl) subCheckoutEl.textContent = formatVnd(totalCheckoutDebt);
+
+      const totalAllDebt = totalRetailDebt + totalCheckoutDebt;
+      const debtInCapEl = document.getElementById('sumDebtInCapital');
+      if (debtInCapEl) debtInCapEl.textContent = formatVnd(totalAllDebt);
+      if (capBtmEl) capBtmEl.textContent = formatVnd(totalCapitalAll + totalAllDebt);
+
+      const ratioBase = totalCheckoutDebt + totalCapitalAll;
+      const ratioCheckoutPct = ratioBase > 0 ? Math.round((totalCheckoutDebt / ratioBase) * 100) : 0;
+      const ratioGoodsPct = ratioBase > 0 ? (100 - ratioCheckoutPct) : 0;
+
+      const ratioLabel = document.getElementById('sumRatioOrderVsStock');
+      if (ratioLabel) ratioLabel.textContent = `Nợ checkout ${ratioCheckoutPct}% | Vốn hàng hóa ${ratioGoodsPct}%`;
+
+      const barOrder = document.getElementById('barOrderShare');
+      if (barOrder) barOrder.style.width = `${ratioCheckoutPct}%`;
+
+      const barStock = document.getElementById('barStockShare');
+      if (barStock) barStock.style.width = `${ratioGoodsPct}%`;
 
       const debtorListEl = document.getElementById('summaryDebtorList');
       if (debtorListEl) {
@@ -8450,15 +8603,32 @@
       const file = event.target.files[0];
       if (!file) return;
 
+      showToast(`Đang đọc và khôi phục từ "${file.name}"...`, 'info', 4000);
+
       const reader = new FileReader();
-      reader.onload = async function(e) {
+      reader.onerror = function() {
+        showToast(`Không thể đọc file "${file.name}". Vui lòng thử lại!`, 'error', 4500);
+      };
+      reader.onload = function(e) {
         try {
           const parsed = JSON.parse(e.target.result);
           // Hỗ trợ cả 2 định dạng: bản backup mới (có trường .data) hoặc bản backup cũ
-          const sourceData = parsed.data ? parsed.data : parsed;
+          const sourceData = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
 
-          if (!sourceData.phoneOrders && !sourceData.freelancerJobs && !sourceData.lapOrders) {
-            showToast('File JSON không chứa dữ liệu hợp lệ của Lee Shop!', 'error');
+          const hasValidKey = sourceData && typeof sourceData === 'object' && (
+            Array.isArray(sourceData.phoneOrders) ||
+            Array.isArray(sourceData.phoneStock) ||
+            Array.isArray(sourceData.phoneSold) ||
+            Array.isArray(sourceData.freelancerJobs) ||
+            Array.isArray(sourceData.lapOrders) ||
+            Array.isArray(sourceData.lapStock) ||
+            Array.isArray(sourceData.lapSold) ||
+            Array.isArray(sourceData.customers) ||
+            Array.isArray(sourceData.expenses)
+          );
+
+          if (!hasValidKey) {
+            showToast('File JSON không chứa dữ liệu hợp lệ của Lee Shop!', 'error', 4500);
             return;
           }
 
@@ -8467,17 +8637,21 @@
           const preRestoreSnapshot = undoStack[undoStack.length - 1];
 
           // Nạp dữ liệu vào bộ nhớ
-          phoneOrders = sourceData.phoneOrders || [];
-          phoneStock = sourceData.phoneStock || [];
-          phoneSold = sourceData.phoneSold || [];
-          freelancerJobs = sourceData.freelancerJobs || [];
-          lapOrders = sourceData.lapOrders || [];
-          lapStock = sourceData.lapStock || [];
-          lapSold = sourceData.lapSold || [];
-          stockWarehouses = (Array.isArray(sourceData.stockWarehouses) && sourceData.stockWarehouses.length) ? normalizeStockWarehouses(sourceData.stockWarehouses) : JSON.parse(JSON.stringify(defaultStockWarehouses));
-          checkoutWarehouses = sourceData.checkoutWarehouses || defaultCheckoutWarehouses;
-          expenses = sourceData.expenses || [];
-          customers = sourceData.customers || [];
+          phoneOrders = Array.isArray(sourceData.phoneOrders) ? sourceData.phoneOrders : [];
+          phoneStock = Array.isArray(sourceData.phoneStock) ? sourceData.phoneStock : [];
+          phoneSold = Array.isArray(sourceData.phoneSold) ? sourceData.phoneSold : [];
+          freelancerJobs = Array.isArray(sourceData.freelancerJobs) ? sourceData.freelancerJobs : [];
+          lapOrders = Array.isArray(sourceData.lapOrders) ? sourceData.lapOrders : [];
+          lapStock = Array.isArray(sourceData.lapStock) ? sourceData.lapStock : [];
+          lapSold = Array.isArray(sourceData.lapSold) ? sourceData.lapSold : [];
+          stockWarehouses = (Array.isArray(sourceData.stockWarehouses) && sourceData.stockWarehouses.length)
+            ? normalizeStockWarehouses(sourceData.stockWarehouses)
+            : JSON.parse(JSON.stringify(defaultStockWarehouses));
+          checkoutWarehouses = (Array.isArray(sourceData.checkoutWarehouses) && sourceData.checkoutWarehouses.length)
+            ? sourceData.checkoutWarehouses
+            : JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
+          expenses = Array.isArray(sourceData.expenses) ? sourceData.expenses : [];
+          customers = Array.isArray(sourceData.customers) ? sourceData.customers : [];
 
           // Gộp lịch sử từ file backup (nếu có) nhưng LUÔN giữ mốc trước khi khôi phục ở trên cùng để hoàn tác ngay
           if (parsed.undoHistory && Array.isArray(parsed.undoHistory.undoStack)) {
@@ -8502,20 +8676,37 @@
           window.expenses = expenses;
           window.customers = customers;
 
-          // Lưu cục bộ và đẩy tức thì lên Cloud Realtime Database cho mọi thiết bị khác
-          await saveAll(false);
+          // Cập nhật giao diện, ĐÓNG POPUP và HIỆN THÔNG BÁO NGAY LẬP TỨC (không chờ Cloud)
           refreshAllViews();
           closeFullBackupRestoreModal();
 
+          const totalCount = phoneOrders.length + phoneStock.length + phoneSold.length +
+            freelancerJobs.length + lapOrders.length + lapStock.length + lapSold.length;
+
+          showToast(
+            rtdb
+              ? `Khôi phục thành công từ "${file.name}" (${totalCount} đơn/máy, ${customers.length} khách)! Đang đồng bộ lên Cloud...`
+              : `Khôi phục thành công toàn bộ hệ thống từ "${file.name}" (${totalCount} đơn/máy, ${customers.length} khách)!`,
+            'success',
+            4500
+          );
+
           if (typeof addConsoleLog === 'function') {
-            const count = phoneOrders.length + freelancerJobs.length + lapOrders.length;
-            addConsoleLog('SYNC', `Khôi phục thành công từ file [${file.name}] (${count} đơn) -> Đã đẩy lên Cloud.`);
+            addConsoleLog('SYNC', `Khôi phục thành công từ file [${file.name}] (${totalCount} đơn/máy, ${customers.length} khách).`);
           }
 
-          showToast(`Khôi phục toàn bộ hệ thống từ "${file.name}" thành công! Dữ liệu đã đồng bộ lên Cloud.`);
+          // Đẩy đồng bộ lên Cloud ở nền (không chặn UI hay giữ popup)
+          saveAll(false).then(() => {
+            if (rtdb) {
+              showToast(`Đã đồng bộ dữ liệu khôi phục từ "${file.name}" lên Cloud thành công!`, 'success', 3500);
+            }
+          }).catch((syncErr) => {
+            console.warn("Lỗi đồng bộ Cloud sau khôi phục:", syncErr);
+            showToast('Đã khôi phục trên máy, nhưng đồng bộ Cloud bị gián đoạn (sẽ tự thử lại).', 'error', 4500);
+          });
         } catch (err) {
           console.error("Lỗi parse file backup:", err);
-          showToast('File JSON bị lỗi định dạng hoặc không hợp lệ!', 'error');
+          showToast('File JSON bị lỗi định dạng hoặc không hợp lệ!', 'error', 4500);
         }
       };
       reader.readAsText(file);
