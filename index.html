@@ -1433,7 +1433,7 @@
               </button>
             </div>
             <select id="checkinWarehouseSelect" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-medium">
-              <option value="Kho Lee Shop">Kho Lee Shop (Kho chính)</option>
+              <option value="Lee Shop">Lee Shop (Kho chính)</option>
             </select>
           </div>
           <div>
@@ -2124,7 +2124,7 @@
             </button>
           </div>
           <select id="selectNewWh" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-medium">
-            <option value="Kho Lee Shop">Kho Lee Shop (Kho chính)</option>
+            <option value="Lee Shop">Lee Shop (Kho chính)</option>
           </select>
         </div>
         <div id="changeWhDateGroup" class="hidden">
@@ -2200,6 +2200,49 @@
       <div id="detailContent" class="space-y-2 text-xs"></div>
       <div class="pt-3 border-t mt-3 flex justify-end">
         <button onclick="closeDetailModal()" class="px-4 py-1.5 rounded-lg bg-slate-800 text-white font-semibold text-xs">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN HOÀN TÁC TỪ TỒN KHO VỀ ĐƠN ĐANG ORDER -->
+  <div id="revertStockToOrderModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
+      <div class="flex items-center justify-between border-b pb-2 mb-3">
+        <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+          <i class="ph ph-arrow-u-up-left text-amber-600 text-lg"></i>
+          Hoàn Tác Về Đơn Đang Order
+        </h3>
+        <button type="button" onclick="closeRevertStockToOrderModal()" class="text-slate-400 hover:text-slate-600"><i class="ph ph-x"></i></button>
+      </div>
+      <div class="space-y-2 text-xs text-slate-600">
+        <p>Bạn có chắc muốn chuyển thiết bị sau từ <strong>Tồn Kho</strong> về lại <strong>Sheet 1: Đơn Đang Order</strong> không?</p>
+        <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Máy:</span>
+            <span id="revertOrderItemName" class="font-bold text-slate-900 text-right">--</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Mã Order:</span>
+            <span id="revertOrderItemCode" class="font-mono font-semibold text-blue-700">--</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Kho hiện tại:</span>
+            <span id="revertOrderItemWarehouse" class="font-medium text-emerald-700">--</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Cước VC sẽ gỡ:</span>
+            <span id="revertOrderItemShipping" class="font-bold text-amber-700">--</span>
+          </div>
+        </div>
+        <p class="text-amber-600 text-[11px] font-medium pt-1">
+          * Thông tin kho lưu trữ, cước vận chuyển và ngày nhập kho sẽ được gỡ để đưa về lại trạng thái đang order.
+        </p>
+      </div>
+      <div class="pt-3 border-t mt-3 flex justify-end gap-2">
+        <button type="button" onclick="closeRevertStockToOrderModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs cursor-pointer">Hủy</button>
+        <button type="button" onclick="confirmRevertStockToOrder()" class="px-4 py-1.5 rounded-lg bg-amber-600 text-white font-semibold hover:bg-amber-700 text-xs shadow-sm cursor-pointer">
+          Đồng Ý Về Order
+        </button>
       </div>
     </div>
   </div>
@@ -2723,7 +2766,7 @@
 
     const defaultLapOrders = [];
 
-    const FIXED_STOCK_WAREHOUSE = 'Kho Lee Shop';
+    const FIXED_STOCK_WAREHOUSE = 'Lee Shop';
     const defaultStockWarehouses = [FIXED_STOCK_WAREHOUSE];
 
     const defaultCheckoutWarehouses = [
@@ -3552,6 +3595,11 @@
     window.saveAll = saveAll;
 
     function refreshAllViews() {
+      [phoneStock, lapStock, phoneSold, lapSold].forEach(list => {
+        (list || []).forEach(item => {
+          if (item && item.warehouse === 'Kho Lee Shop') item.warehouse = FIXED_STOCK_WAREHOUSE;
+        });
+      });
       populateStockWarehouseDropdowns();
       populateCheckoutWarehouseDropdowns();
       populateCheckoutCustomerDropdowns();
@@ -3631,7 +3679,8 @@
       seen.add(FIXED_STOCK_WAREHOUSE.toLowerCase());
       (Array.isArray(list) ? list : []).forEach(w => {
         const name = String(w || '').trim();
-        if (name && !seen.has(name.toLowerCase())) {
+        if (!name || name.toLowerCase() === 'kho lee shop') return;
+        if (!seen.has(name.toLowerCase())) {
           cleaned.push(name);
           seen.add(name.toLowerCase());
         }
@@ -3790,7 +3839,7 @@
     window.deleteStockWarehouse = function(idx) {
       const targetName = stockWarehouses[idx];
       if (!targetName || targetName === FIXED_STOCK_WAREHOUSE) {
-        showToast('Không thể xóa kho cố định "Kho Lee Shop"!', 'error');
+        showToast('Không thể xóa kho cố định "Lee Shop"!', 'error');
         return;
       }
 
@@ -3896,7 +3945,7 @@
 
       displayDiv.innerHTML = `
         <div class="flex items-center gap-1.5 w-full">
-          <input type="text" id="input-edit-wh-${idx}" value="${currentName}" class="w-full px-2 py-1 border border-violet-400 rounded outline-none font-semibold text-slate-900 bg-white">
+          <input type="text" id="input-edit-wh-${idx}" value="${currentName}" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditedCheckoutWarehouse(${idx});}" class="w-full px-2 py-1 border border-violet-400 rounded outline-none font-semibold text-slate-900 bg-white">
           <button type="button" onclick="saveEditedCheckoutWarehouse(${idx})" class="px-2 py-1 bg-violet-600 text-white font-semibold rounded text-[11px] hover:bg-violet-700 shrink-0">Lưu</button>
           <button type="button" onclick="renderCheckoutWarehouseManagerList()" class="px-2 py-1 bg-slate-200 text-slate-700 font-semibold rounded text-[11px] hover:bg-slate-300 shrink-0">Hủy</button>
         </div>
@@ -5485,9 +5534,9 @@
             </td>
             <td class="px-3 py-2 cursor-pointer" onclick="openChangeWhModal('phone', '${item.id}')">
               <div class="font-bold text-blue-700 hover:underline flex items-center gap-1">
-                ${item.warehouse || 'Kho Lee Shop'} <i class="ph ph-pencil-simple text-xs"></i>
+                ${item.warehouse || FIXED_STOCK_WAREHOUSE} <i class="ph ph-pencil-simple text-xs"></i>
               </div>
-              ${item.warehouse !== 'Kho Lee Shop' && item.transferDate ? `
+              ${item.warehouse !== FIXED_STOCK_WAREHOUSE && item.transferDate ? `
                 <div class="text-[10px] text-amber-600 font-medium">Chuyển: ${item.transferDate}</div>
               ` : ''}
             </td>
@@ -5513,8 +5562,11 @@
               </button>
             </td>
             <td class="px-3 py-2 text-center space-x-1">
-              <button onclick="openDetailModal('phone', '${item.id}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded font-semibold text-[11px] text-slate-700">
+              <button onclick="openDetailModal('phone', '${item.id}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded font-semibold text-[11px] text-slate-700 transition">
                 <i class="ph ph-eye"></i> Chi tiết
+              </button>
+              <button onclick="openRevertStockToOrderModal('phone', '${item.id}')" title="Hoàn tác về Sheet 1: Đơn Đang Order" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 rounded font-semibold text-[11px] text-amber-700 border border-amber-200 transition cursor-pointer">
+                <i class="ph ph-arrow-u-up-left"></i> Về Order
               </button>
               <button onclick="deleteItem('phoneStock', '${item.id}')" class="text-slate-400 hover:text-rose-600 transition"><i class="ph ph-trash text-sm"></i></button>
             </td>
@@ -5697,9 +5749,9 @@
             </td>
             <td class="px-3 py-2 cursor-pointer" onclick="openChangeWhModal('lap', '${item.id}')">
               <div class="font-bold text-indigo-700 hover:underline flex items-center gap-1">
-                ${item.warehouse || 'Kho Lee Shop'} <i class="ph ph-pencil-simple text-xs"></i>
+                ${item.warehouse || FIXED_STOCK_WAREHOUSE} <i class="ph ph-pencil-simple text-xs"></i>
               </div>
-              ${item.warehouse !== 'Kho Lee Shop' && item.transferDate ? `
+              ${item.warehouse !== FIXED_STOCK_WAREHOUSE && item.transferDate ? `
                 <div class="text-[10px] text-amber-600 font-medium">Chuyển: ${item.transferDate}</div>
               ` : ''}
             </td>
@@ -5727,8 +5779,11 @@
               </button>
             </td>
             <td class="px-3 py-2 text-center space-x-1">
-              <button onclick="openDetailModal('lap', '${item.id}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded font-semibold text-[11px] text-slate-700">
+              <button onclick="openDetailModal('lap', '${item.id}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded font-semibold text-[11px] text-slate-700 transition">
                 Chi tiết
+              </button>
+              <button onclick="openRevertStockToOrderModal('lap', '${item.id}')" title="Hoàn tác về Sheet 1: Đơn Đang Order" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 rounded font-semibold text-[11px] text-amber-700 border border-amber-200 transition cursor-pointer">
+                <i class="ph ph-arrow-u-up-left"></i> Về Order
               </button>
               <button onclick="deleteItem('lapStock', '${item.id}')" class="text-slate-400 hover:text-rose-600 transition"><i class="ph ph-trash text-sm"></i></button>
             </td>
@@ -6392,7 +6447,7 @@
       // 10. PHÂN BỔ KHO HÀNG THỰC TẾ
       const whMap = {};
       [...phoneStock, ...lapStock].forEach(i => {
-        const wh = i.warehouse || 'Kho Lee Shop';
+        const wh = i.warehouse || FIXED_STOCK_WAREHOUSE;
         if (!whMap[wh]) whMap[wh] = { count: 0, phoneCount: 0, lapCount: 0, total: 0 };
         whMap[wh].count++;
         if (i.capacity !== undefined) whMap[wh].phoneCount++;
@@ -6864,7 +6919,7 @@
         const newWh = document.getElementById('selectNewWh').value || FIXED_STOCK_WAREHOUSE;
 
         item.warehouse = newWh;
-        if (newWh !== 'Kho Lee Shop') {
+        if (newWh !== FIXED_STOCK_WAREHOUSE) {
           const raw = document.getElementById('changeWhTransferDate').value.split('-');
           item.transferDate = `${raw[2]}/${raw[1]}/${raw[0]}`;
         } else {
@@ -7082,10 +7137,74 @@
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Mã Order US:</span><span class="font-mono text-slate-700">${item.order || '--'}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Thẻ thanh toán:</span><span class="font-mono text-indigo-700">${item.card || '--'}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Tracking US:</span><span class="font-mono text-slate-600">${item.tracking || '--'}</span></div>
-        <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Kho xuất bán:</span><span class="font-semibold text-emerald-700">${item.warehouse || 'Kho Lee Shop'}</span></div>
+        <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Kho xuất bán:</span><span class="font-semibold text-emerald-700">${item.warehouse || FIXED_STOCK_WAREHOUSE}</span></div>
         ${photosHtml}
       `;
       document.getElementById('detailModal').classList.remove('hidden');
+    };
+
+    // ==================== HOÀN TÁC TỪ TỒN KHO VỀ ĐƠN ĐANG ORDER ====================
+    let pendingStockToOrder = null;
+
+    window.openRevertStockToOrderModal = function(type, id) {
+      const list = type === 'phone' ? phoneStock : lapStock;
+      const item = list.find(i => i.id === id);
+      if (!item) return;
+
+      pendingStockToOrder = { type, id };
+      const extra = type === 'phone'
+        ? [item.capacity, item.color].filter(Boolean).join(' - ')
+        : [item.size, item.color].filter(Boolean).join(' - ');
+
+      document.getElementById('revertOrderItemName').textContent = `${item.name}${extra ? ` (${extra})` : ''}`;
+      document.getElementById('revertOrderItemCode').textContent = item.order || '--';
+      document.getElementById('revertOrderItemWarehouse').textContent = item.warehouse || FIXED_STOCK_WAREHOUSE;
+      document.getElementById('revertOrderItemShipping').textContent = formatVnd(item.shippingFee || 0);
+
+      document.getElementById('revertStockToOrderModal').classList.remove('hidden');
+    };
+
+    window.closeRevertStockToOrderModal = function() {
+      document.getElementById('revertStockToOrderModal').classList.add('hidden');
+      pendingStockToOrder = null;
+    };
+
+    window.confirmRevertStockToOrder = function() {
+      if (!pendingStockToOrder) return;
+      const { type, id } = pendingStockToOrder;
+      const list = type === 'phone' ? phoneStock : lapStock;
+      const item = list.find(i => i.id === id);
+      if (!item) {
+        closeRevertStockToOrderModal();
+        return;
+      }
+
+      recordStateForUndo(`Hoàn tác về Order: ${item.name}`);
+
+      const restoredOrderItem = { ...item };
+      delete restoredOrderItem.warehouse;
+      delete restoredOrderItem.shippingFee;
+      delete restoredOrderItem.imei;
+      delete restoredOrderItem.photos;
+      delete restoredOrderItem.checkinDate;
+      delete restoredOrderItem.transferDate;
+
+      if (type === 'phone') {
+        phoneOrders.unshift(restoredOrderItem);
+        phoneStock = phoneStock.filter(i => i.id !== id);
+        renderPhone();
+        switchPhoneTab('order');
+      } else {
+        lapOrders.unshift(restoredOrderItem);
+        lapStock = lapStock.filter(i => i.id !== id);
+        renderLap();
+        switchLapTab('order');
+      }
+
+      saveAll(false);
+      renderSummary();
+      closeRevertStockToOrderModal();
+      showToast(`Đã hoàn tác "${item.name}" từ Tồn Kho về lại Đơn Đang Order!`);
     };
 
     let itemPendingRevert = null;
@@ -7099,7 +7218,7 @@
       revertType = 'lap';
       itemPendingRevert = item;
       document.getElementById('revertItemName').textContent = item.name;
-      document.getElementById('revertItemWarehouse').textContent = item.warehouse || 'Kho Lee Shop';
+      document.getElementById('revertItemWarehouse').textContent = item.warehouse || FIXED_STOCK_WAREHOUSE;
       document.getElementById('revertItemCustomer').textContent = item.customerName || 'Khách lẻ';
       document.getElementById('revertItemPrice').textContent = formatVnd(item.soldPrice);
 
@@ -7119,7 +7238,7 @@
       itemPendingRevert = item;
       const extra = [item.capacity, item.color].filter(Boolean).join(' - ');
       document.getElementById('revertItemName').textContent = `${item.name}${extra ? ` (${extra})` : ''}`;
-      document.getElementById('revertItemWarehouse').textContent = item.warehouse || 'Kho Lee Shop';
+      document.getElementById('revertItemWarehouse').textContent = item.warehouse || FIXED_STOCK_WAREHOUSE;
       document.getElementById('revertItemCustomer').textContent = item.customerName || 'Khách lẻ';
       document.getElementById('revertItemPrice').textContent = formatVnd(item.soldPrice);
 
@@ -7455,7 +7574,7 @@
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Thẻ thanh toán (Card):</span><span class="font-bold text-indigo-700">${item.card || '--'}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Tracking US:</span><span class="font-bold text-blue-600">${item.tracking || '--'}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Ngày đặt ban đầu:</span><span class="font-medium">${item.date}</span></div>
-        <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Vị trí kho hiện tại:</span><span class="font-bold text-emerald-700">${item.warehouse || 'Kho Lee Shop'}</span></div>
+        <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Vị trí kho hiện tại:</span><span class="font-bold text-emerald-700">${item.warehouse || FIXED_STOCK_WAREHOUSE}</span></div>
         ${photosHtml}
       `;
       document.getElementById('detailModal').classList.remove('hidden');
@@ -7975,6 +8094,111 @@
         }
       }
     };
+
+    // --- PHÍM TẮT CHO TẤT CẢ POPUP / MODAL: ESC ĐỂ TẮT, ENTER ĐỂ LƯU / XÁC NHẬN ---
+    const modalCloseHandlers = {
+      checkinModal: () => window.closeCheckinModal?.(),
+      syncConsoleModal: () => window.closeSyncConsoleModal?.(),
+      editCheckoutModal: () => window.closeEditCheckoutModal?.(),
+      editPhoneOrderModal: () => window.closeEditPhoneOrderModal?.(),
+      editLapOrderModal: () => window.closeEditLapOrderModal?.(),
+      editImeiModal: () => window.closeEditImeiModal?.(),
+      phonePhotoGalleryModal: () => window.closePhonePhotoGallery?.(),
+      lightboxModal: () => window.closeLightbox?.(),
+      stockWarehouseManagerModal: () => window.closeStockWarehouseManager?.(),
+      checkoutWarehouseManagerModal: () => window.closeCheckoutWarehouseManager?.(),
+      quickTrackingModal: () => window.closeQuickTrackingModal?.(),
+      viewOrderTrackingModal: () => window.closeViewOrderTrackingModal?.(),
+      changeWhModal: () => window.closeChangeWhModal?.(),
+      lapSellModal: () => window.closeLapSellModal?.(),
+      detailModal: () => window.closeDetailModal?.(),
+      revertStockToOrderModal: () => window.closeRevertStockToOrderModal?.(),
+      revertConfirmModal: () => window.closeRevertConfirmModal?.(),
+      refundCompleteModal: () => window.closeRefundCompleteModal?.(),
+      customerHistoryModal: () => window.closeCustomerHistoryModal?.(),
+      addManualDebtModal: () => window.closeAddManualDebtModal?.(),
+      customerPaymentModal: () => window.closePaymentModal?.(),
+      backupHistoryModal: () => window.closeBackupHistoryModal?.(),
+      fullBackupRestoreModal: () => window.closeFullBackupRestoreModal?.(),
+      editCustLinkModal: () => window.closeEditCustLinkModal?.(),
+      resetAllDataModal: () => window.closeResetAllDataModal?.()
+    };
+
+    const modalStackPriority = {
+      lightboxModal: 100,
+      stockWarehouseManagerModal: 90,
+      checkoutWarehouseManagerModal: 85,
+      resetAllDataModal: 80,
+      addManualDebtModal: 75,
+      quickTrackingModal: 70
+    };
+
+    function getTopVisibleModal() {
+      const openModals = Array.from(document.querySelectorAll('div[id$="Modal"]'))
+        .filter(el => !el.classList.contains('hidden'));
+      if (!openModals.length) return null;
+
+      openModals.sort((a, b) => {
+        const zA = parseInt(window.getComputedStyle(a).zIndex, 10) || 0;
+        const zB = parseInt(window.getComputedStyle(b).zIndex, 10) || 0;
+        if (zA !== zB) return zA - zB;
+        const pA = modalStackPriority[a.id] || 0;
+        const pB = modalStackPriority[b.id] || 0;
+        return pA - pB;
+      });
+      return openModals[openModals.length - 1];
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.defaultPrevented) return;
+      const topModal = getTopVisibleModal();
+      if (!topModal) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        const closer = modalCloseHandlers[topModal.id];
+        if (closer) closer();
+        else topModal.classList.add('hidden');
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        const target = e.target;
+        const tag = (target && target.tagName) ? target.tagName.toLowerCase() : '';
+        const inputType = (target && target.type) ? String(target.type).toLowerCase() : '';
+
+        // Không chặn Enter khi đang focus nút bấm, link, chọn file hoặc textarea (trừ Ctrl/Cmd+Enter)
+        if (tag === 'button' || tag === 'a' || inputType === 'file') return;
+        if (tag === 'textarea' && !(e.ctrlKey || e.metaKey)) return;
+
+        // Ưu tiên submit form nếu popup có form
+        const form = topModal.querySelector('form');
+        if (form) {
+          e.preventDefault();
+          if (typeof form.requestSubmit === 'function') {
+            form.requestSubmit();
+          } else {
+            form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+          }
+          return;
+        }
+
+        // Các popup xác nhận / hành động không dùng <form>
+        if (topModal.id === 'revertStockToOrderModal') {
+          e.preventDefault();
+          window.confirmRevertStockToOrder?.();
+        } else if (topModal.id === 'revertConfirmModal') {
+          e.preventDefault();
+          document.getElementById('btnConfirmRevertAction')?.click();
+        } else if (topModal.id === 'resetAllDataModal') {
+          e.preventDefault();
+          window.executeResetAllData?.();
+        } else if (topModal.id === 'syncConsoleModal') {
+          e.preventDefault();
+          window.saveAndConnectRealtimeCloud?.();
+        }
+      }
+    });
 
     // --- KHỞI CHẠY HỆ THỐNG BAN ĐẦU ---
     window.addEventListener('DOMContentLoaded', () => {
