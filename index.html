@@ -2462,6 +2462,20 @@
         </div>
       </div>
 
+      <!-- KHỐI 3: RESET TOÀN BỘ DỮ LIỆU -->
+      <div class="p-4 rounded-2xl border border-rose-200 bg-rose-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <h4 class="font-bold text-xs text-rose-900 flex items-center gap-1.5">
+            <i class="ph ph-trash text-base text-rose-600"></i>
+            3. Reset Toàn Bộ Dữ Liệu (Xóa Trắng Về 0)
+          </h4>
+          <p class="text-[11px] text-slate-600">Xóa sạch toàn bộ đơn hàng, tồn kho, đã bán, checkout, chi phí, khách hàng, lịch sử hoàn tác trên máy và đồng bộ xóa trắng lên Cloud.</p>
+        </div>
+        <button type="button" onclick="openResetAllDataModal()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm transition shrink-0 flex items-center gap-1.5 cursor-pointer">
+          <i class="ph ph-warning-octagon"></i> Reset Dữ Liệu
+        </button>
+      </div>
+
       <!-- LƯU Ý BẢO MẬT -->
       <p class="text-[11px] text-slate-400 italic">
         * Khi khôi phục từ file, hệ thống sẽ tự động tạo một điểm sao lưu trước đó trong mục <strong>Lịch sử (100)</strong>, do đó anh hoàn toàn có thể ấn <strong>Hoàn tác (Ctrl+Z)</strong> để quay lại nếu chọn nhầm file.
@@ -2500,6 +2514,62 @@
           <button type="submit" class="px-4 py-1.5 rounded-lg bg-violet-600 text-white font-semibold hover:bg-violet-700 shadow-sm">Lưu Đường Link</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN RESET TOÀN BỘ DỮ LIỆU -->
+  <div id="resetAllDataModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden animate-in fade-in duration-150">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-rose-200 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl font-bold">
+            <i class="ph ph-warning-octagon"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-sm sm:text-base text-rose-900">Xác Nhận Reset Toàn Bộ Dữ Liệu</h3>
+            <p class="text-[11px] text-slate-500">Thao tác này sẽ xóa trắng toàn bộ dữ liệu về 0</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeResetAllDataModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i class="ph ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-3 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-900 space-y-1.5">
+        <p class="font-bold">Các mục sẽ bị xóa sạch:</p>
+        <ul class="list-disc pl-4 space-y-0.5 text-[11px] text-rose-800">
+          <li>Toàn bộ đơn hàng, tồn kho & máy đã bán (Phone, Laptop & more)</li>
+          <li>Toàn bộ đơn Checkout & danh sách chờ hoàn tiền</li>
+          <li>Toàn bộ Chi phí & hoa hồng, Khách hàng & công nợ</li>
+          <li>Toàn bộ lịch sử hoàn tác (100 bước) và bộ nhớ đệm trên trình duyệt</li>
+        </ul>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <label class="flex items-center gap-2 cursor-pointer select-none text-slate-700 font-medium">
+          <input type="checkbox" id="resetAutoBackupChk" checked class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+          <span>Tự động tải 1 bản sao lưu (.JSON) trước khi xóa trắng</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer select-none text-slate-700 font-medium">
+          <input type="checkbox" id="resetSyncCloudChk" checked class="w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+          <span>Đồng bộ xóa trắng lên Firebase Cloud & mọi thiết bị khác</span>
+        </label>
+      </div>
+
+      <div class="space-y-1.5 text-xs">
+        <label for="resetConfirmInput" class="block font-bold text-slate-700">Nhập chữ <span class="font-mono px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">RESET</span> để xác nhận:</label>
+        <input type="text" id="resetConfirmInput" placeholder="Gõ RESET..." autocomplete="off" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-rose-700 outline-none focus:ring-2 focus:ring-rose-500 uppercase">
+        <p id="resetConfirmError" class="text-[11px] text-rose-600 font-semibold hidden">Vui lòng nhập đúng chữ RESET để tiếp tục.</p>
+      </div>
+
+      <div class="pt-2 border-t flex items-center justify-end gap-2">
+        <button type="button" onclick="closeResetAllDataModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 font-semibold text-xs transition cursor-pointer">
+          Hủy
+        </button>
+        <button type="button" onclick="executeResetAllData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          <i class="ph ph-trash"></i> Xác Nhận Reset Về 0
+        </button>
+      </div>
     </div>
   </div>
 
@@ -3163,16 +3233,16 @@
             const totalOrders = (data.phoneOrders?.length || 0) + (data.freelancerJobs?.length || 0) + (data.lapOrders?.length || 0);
             addConsoleLog('REMOTE', `Nhận dữ liệu mới từ ${sender} (${totalOrders} đơn) - Cập nhật tự động`);
 
-            if (data.phoneOrders) phoneOrders = data.phoneOrders;
-            if (data.phoneStock) phoneStock = data.phoneStock;
-            if (data.phoneSold) phoneSold = data.phoneSold;
-            if (data.freelancerJobs) freelancerJobs = data.freelancerJobs;
-            if (data.lapOrders) lapOrders = data.lapOrders;
-            if (data.lapStock) lapStock = data.lapStock;
-            if (data.lapSold) lapSold = data.lapSold;
-            if (data.checkoutWarehouses) checkoutWarehouses = data.checkoutWarehouses;
-            if (data.expenses) expenses = data.expenses;
-            if (data.customers) customers = data.customers;
+            phoneOrders = Array.isArray(data.phoneOrders) ? data.phoneOrders : [];
+            phoneStock = Array.isArray(data.phoneStock) ? data.phoneStock : [];
+            phoneSold = Array.isArray(data.phoneSold) ? data.phoneSold : [];
+            freelancerJobs = Array.isArray(data.freelancerJobs) ? data.freelancerJobs : [];
+            lapOrders = Array.isArray(data.lapOrders) ? data.lapOrders : [];
+            lapStock = Array.isArray(data.lapStock) ? data.lapStock : [];
+            lapSold = Array.isArray(data.lapSold) ? data.lapSold : [];
+            checkoutWarehouses = (Array.isArray(data.checkoutWarehouses) && data.checkoutWarehouses.length) ? data.checkoutWarehouses : JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
+            expenses = Array.isArray(data.expenses) ? data.expenses : [];
+            customers = Array.isArray(data.customers) ? data.customers : [];
 
             window.phoneOrders = phoneOrders;
             window.phoneStock = phoneStock;
@@ -3250,16 +3320,16 @@
       onSnapshot(mainDocRef, (snap) => {
         if (snap.exists()) {
           const data = snap.data();
-          if (data.phoneOrders) phoneOrders = data.phoneOrders;
-          if (data.phoneStock) phoneStock = data.phoneStock;
-          if (data.phoneSold) phoneSold = data.phoneSold;
-          if (data.freelancerJobs) freelancerJobs = data.freelancerJobs;
-          if (data.lapOrders) lapOrders = data.lapOrders;
-          if (data.lapStock) lapStock = data.lapStock;
-          if (data.lapSold) lapSold = data.lapSold;
-          if (data.checkoutWarehouses) checkoutWarehouses = data.checkoutWarehouses;
-          if (data.expenses) expenses = data.expenses;
-          if (data.customers) customers = data.customers;
+          phoneOrders = Array.isArray(data.phoneOrders) ? data.phoneOrders : [];
+          phoneStock = Array.isArray(data.phoneStock) ? data.phoneStock : [];
+          phoneSold = Array.isArray(data.phoneSold) ? data.phoneSold : [];
+          freelancerJobs = Array.isArray(data.freelancerJobs) ? data.freelancerJobs : [];
+          lapOrders = Array.isArray(data.lapOrders) ? data.lapOrders : [];
+          lapStock = Array.isArray(data.lapStock) ? data.lapStock : [];
+          lapSold = Array.isArray(data.lapSold) ? data.lapSold : [];
+          checkoutWarehouses = (Array.isArray(data.checkoutWarehouses) && data.checkoutWarehouses.length) ? data.checkoutWarehouses : JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
+          expenses = Array.isArray(data.expenses) ? data.expenses : [];
+          customers = Array.isArray(data.customers) ? data.customers : [];
 
           window.phoneOrders = phoneOrders;
           window.phoneStock = phoneStock;
@@ -7388,6 +7458,147 @@
       };
       reader.readAsText(file);
       event.target.value = '';
+    };
+
+    // ==================== RESET TOÀN BỘ DỮ LIỆU HỆ THỐNG ====================
+    window.openResetAllDataModal = function() {
+      const inp = document.getElementById('resetConfirmInput');
+      const err = document.getElementById('resetConfirmError');
+      if (inp) inp.value = '';
+      if (err) err.classList.add('hidden');
+      const modal = document.getElementById('resetAllDataModal');
+      if (modal) modal.classList.remove('hidden');
+      setTimeout(() => { if (inp) inp.focus(); }, 100);
+    };
+
+    window.closeResetAllDataModal = function() {
+      const modal = document.getElementById('resetAllDataModal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    window.executeResetAllData = async function() {
+      const inp = document.getElementById('resetConfirmInput');
+      const err = document.getElementById('resetConfirmError');
+      const typed = (inp ? inp.value : '').trim().toUpperCase();
+      if (typed !== 'RESET') {
+        if (err) err.classList.remove('hidden');
+        if (inp) inp.focus();
+        return;
+      }
+      if (err) err.classList.add('hidden');
+
+      const autoBackup = document.getElementById('resetAutoBackupChk')?.checked;
+      const syncCloud = document.getElementById('resetSyncCloudChk')?.checked;
+
+      if (autoBackup) {
+        try { window.backupSystemDataJson(); } catch (e) {}
+      }
+
+      // Xóa trắng toàn bộ dữ liệu trong bộ nhớ
+      phoneOrders = [];
+      phoneStock = [];
+      phoneSold = [];
+      freelancerJobs = [];
+      lapOrders = [];
+      lapStock = [];
+      lapSold = [];
+      checkoutWarehouses = JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
+      expenses = [];
+      customers = [];
+      selectedCheckoutClient = 'ALL';
+
+      undoStack.length = 0;
+      redoStack.length = 0;
+      lastCommittedData = cloneStateData();
+
+      window.phoneOrders = phoneOrders;
+      window.phoneStock = phoneStock;
+      window.phoneSold = phoneSold;
+      window.freelancerJobs = freelancerJobs;
+      window.lapOrders = lapOrders;
+      window.lapStock = lapStock;
+      window.lapSold = lapSold;
+      window.checkoutWarehouses = checkoutWarehouses;
+      window.expenses = expenses;
+      window.customers = customers;
+
+      // Xóa sạch bộ nhớ đệm trên trình duyệt
+      try {
+        localStorage.removeItem('lee_shop_local_cache');
+        localStorage.removeItem('lee_shop_undo_stack');
+        localStorage.removeItem('lee_shop_redo_stack');
+        localStorage.removeItem('lee_shop_pending_sync');
+      } catch (e) {}
+
+      const emptyPayload = {
+        phoneOrders: [],
+        phoneStock: [],
+        phoneSold: [],
+        freelancerJobs: [],
+        lapOrders: [],
+        lapStock: [],
+        lapSold: [],
+        checkoutWarehouses,
+        expenses: [],
+        customers: [],
+        lastUpdated: new Date().toISOString(),
+        _resetAt: new Date().toISOString(),
+        _lastSender: myDeviceId
+      };
+
+      // Phát tín hiệu sang các tab khác cùng trình duyệt
+      if (localBroadcast) {
+        try {
+          localBroadcast.postMessage({
+            type: 'SYNC_STATE',
+            senderId: myDeviceId,
+            actionDesc: 'Reset toàn bộ dữ liệu',
+            snapData: emptyPayload
+          });
+        } catch (e) {}
+      }
+
+      // Đóng popup & cập nhật giao diện ngay lập tức (không bị treo chờ mạng/Cloud)
+      updateUndoRedoButtons();
+      refreshAllViews();
+      closeResetAllDataModal();
+      closeFullBackupRestoreModal();
+      showToast(syncCloud ? 'Đã reset dữ liệu trên máy về 0! Đang đồng bộ lên Cloud...' : 'Đã reset toàn bộ dữ liệu trên máy về 0!');
+
+      // Đồng bộ xóa trắng lên Firebase Realtime Database & Firestore ở nền (có timeout chống treo)
+      if (syncCloud) {
+        const withTimeout = (promise, ms = 6000) => Promise.race([
+          promise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Hết thời gian kết nối Cloud')), ms))
+        ]);
+
+        let cloudCleared = false;
+        if (rtdb) {
+          try {
+            updateCloudBadge('syncing', 'Đang reset Cloud...');
+            await withTimeout(rtdbSet(ref(rtdb, `rooms/${syncRoomId}/main_data`), emptyPayload), 6000);
+            await withTimeout(rtdbSet(ref(rtdb, `rooms/${syncRoomId}/undo_meta`), {
+              undoLength: 0,
+              redoLength: 0,
+              lastAction: 'Reset toàn bộ dữ liệu',
+              lastTime: new Date().toLocaleTimeString('vi-VN')
+            }), 6000);
+            cloudCleared = true;
+            addConsoleLog('CLOUD', `Đã reset toàn bộ dữ liệu phòng [${syncRoomId}] trên Firebase Cloud về 0.`);
+          } catch (e) {
+            addConsoleLog('ERROR', `Không thể reset Firebase RTDB: ${e.message}`);
+          }
+        }
+        if (db) {
+          withTimeout(setDoc(doc(db, 'lee_shop_store', 'main_data'), emptyPayload), 6000).catch(() => {});
+        }
+        if (rtdb) {
+          updateCloudBadge(cloudCleared ? 'connected' : 'local', cloudCleared ? 'Đang kết nối Live' : 'Kiểm tra Rules');
+        }
+        if (cloudCleared) {
+          showToast('Đã đồng bộ reset toàn bộ dữ liệu lên Firebase Cloud thành công!');
+        }
+      }
     };
 
     // --- KHỞI CHẠY HỆ THỐNG BAN ĐẦU ---
