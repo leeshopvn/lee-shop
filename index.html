@@ -123,10 +123,8 @@
           </button>
         </div>
 
-        <button onclick="openFullBackupRestoreModal()" class="shrink-0 inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 text-[11px] font-bold transition shadow-xs cursor-pointer whitespace-nowrap" title="Mở trung tâm sao lưu & khôi phục toàn bộ hệ thống">
-          <i class="ph ph-shield-check text-sm text-indigo-600"></i>
-          <span class="hidden sm:inline">Sao lưu & Khôi phục</span>
-          <span class="sm:hidden">Backup</span>
+        <button type="button" id="headerAutoBackupPill" onclick="openFullBackupRestoreModal()" class="shrink-0 inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 text-[10px] font-extrabold transition shadow-xs cursor-pointer whitespace-nowrap" title="Trạng thái tự động sao lưu JSON về máy mỗi 12 giờ">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>Auto 12h
         </button>
         <button onclick="exportCsvCurrentSheet()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-emerald-700 hover:border-emerald-300 text-[11px] font-medium transition shadow-xs" title="Xuất dữ liệu ra file CSV">
           <i class="ph ph-file-csv text-sm text-emerald-600"></i>
@@ -286,7 +284,7 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tỷ giá (VNĐ/$)</label>
-            <input type="number" id="pRate" value="25400" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
+            <input type="text" inputmode="numeric" data-vnd-input="true" id="pRate" value="25.400" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none font-mono">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tổng Cost VNĐ</label>
@@ -398,6 +396,24 @@
 
       <!-- BẢNG SHEET 3: PHONE ĐÃ BÁN -->
       <div id="sectionPhoneSold" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden hidden">
+        <div class="p-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <i class="ph ph-magnifying-glass text-slate-400"></i>
+              <input type="text" id="searchPhoneSold" placeholder="Tìm theo dòng máy, IMEI, khách hàng..." class="text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none w-full sm:w-64 focus:ring-1 focus:ring-blue-500">
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="text-slate-500 font-semibold">Tháng bán:</span>
+              <select id="filterPhoneSoldMonth" onchange="renderPhone()" class="px-2.5 py-1.5 border border-blue-300 rounded-lg outline-none font-bold text-xs text-blue-800 bg-blue-50/60 hover:bg-blue-50 focus:ring-1 focus:ring-blue-500 transition cursor-pointer">
+                <option value="ALL">Tất cả các tháng</option>
+              </select>
+            </div>
+          </div>
+          <div id="phoneSoldMonthProfitBox" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs">
+            <span class="text-slate-600 font-semibold">Tổng lãi/lỗ tháng:</span>
+            <span id="phoneSoldMonthProfitValue" class="font-extrabold text-emerald-700 font-mono">0 đ</span>
+          </div>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs whitespace-nowrap">
             <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 uppercase text-[10px] tracking-wider">
@@ -568,7 +584,7 @@
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Tỉ giá (VNĐ/$)</label>
-              <input type="number" id="freeRate" placeholder="Để trống nếu chưa có" class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none">
+              <input type="text" inputmode="numeric" data-vnd-input="true" id="freeRate" placeholder="Để trống nếu chưa có" class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-mono">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Cost VNĐ (Tự tính)</label>
@@ -596,7 +612,7 @@
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Doanh thu đơn (VNĐ) *</label>
-              <input type="number" id="freeRevenue" placeholder="vd: 6800000" required class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-bold text-blue-700">
+              <input type="text" inputmode="numeric" data-vnd-input="true" id="freeRevenue" placeholder="vd: 6.800.000" required class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-bold text-blue-700">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Lợi nhuận (Tự tính)</label>
@@ -751,7 +767,7 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Số tiền (VNĐ) *</label>
-            <input type="number" id="expAmount" placeholder="vd: 500000" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none font-bold text-slate-900">
+            <input type="text" inputmode="numeric" data-vnd-input="true" id="expAmount" placeholder="vd: 500.000" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none font-bold text-slate-900">
           </div>
           <div class="sm:col-span-2">
             <label class="block font-semibold text-slate-600 mb-1">Mã đơn liên quan (nếu có)</label>
@@ -879,7 +895,7 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tỷ giá (VNĐ/$)</label>
-            <input type="number" id="lRate" value="25400" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none">
+            <input type="text" inputmode="numeric" data-vnd-input="true" id="lRate" value="25.400" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none font-mono">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tổng Cost VNĐ</label>
@@ -994,11 +1010,22 @@
       <!-- BẢNG LAP SHEET 3: ĐÃ BÁN -->
       <div id="sectionLapSold" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden hidden">
         <div class="p-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <i class="ph ph-magnifying-glass text-slate-400"></i>
-            <input type="text" id="searchLapSold" placeholder="Tìm theo tên máy, Serial/IMEI, khách hàng..." class="text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none w-full sm:w-64 focus:ring-1 focus:ring-indigo-500">
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <i class="ph ph-magnifying-glass text-slate-400"></i>
+              <input type="text" id="searchLapSold" placeholder="Tìm theo tên máy, Serial/IMEI, khách hàng..." class="text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none w-full sm:w-64 focus:ring-1 focus:ring-indigo-500">
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="text-slate-500 font-semibold">Tháng bán:</span>
+              <select id="filterLapSoldMonth" onchange="renderLap()" class="px-2.5 py-1.5 border border-indigo-300 rounded-lg outline-none font-bold text-xs text-indigo-800 bg-indigo-50/60 hover:bg-indigo-50 focus:ring-1 focus:ring-indigo-500 transition cursor-pointer">
+                <option value="ALL">Tất cả các tháng</option>
+              </select>
+            </div>
           </div>
-          <span class="text-xs text-slate-400">Bấm tên khách để xem lịch sử công nợ</span>
+          <div id="lapSoldMonthProfitBox" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs">
+            <span class="text-slate-600 font-semibold">Tổng lãi/lỗ tháng:</span>
+            <span id="lapSoldMonthProfitValue" class="font-extrabold text-emerald-700 font-mono">0 đ</span>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs whitespace-nowrap">
@@ -1056,8 +1083,8 @@
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Hệ khách hàng *</label>
             <select id="custCategory" onchange="toggleCustCategoryFields()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-teal-500 outline-none font-bold text-teal-800 bg-teal-50/50">
-              <option value="retail">Khách Mua Bán (Phone/Lap)</option>
-              <option value="checkout">Khách Checkout (Dịch vụ US)</option>
+              <option value="retail">Khách mua bán</option>
+              <option value="checkout">Khách checkout</option>
             </select>
           </div>
           <div>
@@ -1099,11 +1126,11 @@
       <!-- THANH CHUYỂN TAB CON: KHÁCH MUA BÁN vs KHÁCH CHECKOUT -->
       <div class="flex items-center gap-1.5 sm:gap-2 border-b border-slate-200 overflow-x-auto no-scrollbar whitespace-nowrap">
         <button id="tabCustRetail" onclick="switchCustomerTab('retail')" class="px-4 py-2 border-b-2 border-teal-600 text-teal-700 font-bold text-xs flex items-center gap-2 transition">
-          <i class="ph ph-storefront"></i> 1. Khách Mua Bán (Phone & Lap)
+          <i class="ph ph-storefront"></i> 1. Khách mua bán
           <span id="badgeCustRetailCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-teal-100 text-teal-800 font-bold">0</span>
         </button>
         <button id="tabCustCheckout" onclick="switchCustomerTab('checkout')" class="px-4 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-xs flex items-center gap-2 transition">
-          <i class="ph ph-shopping-bag"></i> 2. Khách Checkout (Dịch vụ US)
+          <i class="ph ph-shopping-bag"></i> 2. Khách checkout
           <span id="badgeCustCheckoutCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-violet-100 text-violet-800 font-bold">0</span>
         </button>
       </div>
@@ -1438,7 +1465,7 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tiền cước VC (VNĐ) *</label>
-            <input type="number" id="checkinShippingFee" placeholder="vd: 250000" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-slate-900">
+            <input type="text" inputmode="numeric" data-vnd-input="true" id="checkinShippingFee" placeholder="vd: 250.000" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-slate-900">
           </div>
         </div>
         <div>
@@ -1609,11 +1636,11 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tỉ giá (VNĐ/$)</label>
-            <input type="number" id="editCoRate" placeholder="Để trống nếu chưa có" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
+            <input type="text" inputmode="numeric" data-vnd-input="true" id="editCoRate" placeholder="Để trống nếu chưa có" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Cost VNĐ</label>
-            <input type="number" id="editCoCostVnd" placeholder="Tự tính nếu có tỉ giá" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-slate-900">
+            <input type="text" inputmode="numeric" data-vnd-input="true" id="editCoCostVnd" placeholder="Tự tính nếu có tỉ giá" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-slate-900">
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -1641,7 +1668,7 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Doanh thu đơn (VNĐ) *</label>
-            <input type="number" id="editCoRevenue" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-blue-700">
+            <input type="text" inputmode="numeric" data-vnd-input="true" id="editCoRevenue" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-blue-700">
           </div>
         </div>
         <div class="pt-2 flex justify-end gap-2 border-t">
@@ -1772,11 +1799,11 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tỷ giá (VNĐ/$)</label>
-            <input type="number" id="editPhoneRate" value="25400" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+            <input type="text" inputmode="numeric" data-vnd-input="true" id="editPhoneRate" value="25.400" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Cost VNĐ *</label>
-            <input type="number" id="editPhoneCostVnd" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-slate-900">
+            <input type="text" inputmode="numeric" data-vnd-input="true" id="editPhoneCostVnd" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-slate-900">
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -1844,11 +1871,11 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tỷ giá (VNĐ/$)</label>
-            <input type="number" id="editLapRate" value="25400" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+            <input type="text" inputmode="numeric" data-vnd-input="true" id="editLapRate" value="25.400" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Cost VNĐ *</label>
-            <input type="number" id="editLapCostVnd" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-slate-900">
+            <input type="text" inputmode="numeric" data-vnd-input="true" id="editLapCostVnd" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-slate-900">
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -2166,7 +2193,7 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Giá bán ra (VNĐ) *</label>
-            <input type="number" id="lapSellPrice" placeholder="vd: 9500000" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-blue-700">
+            <input type="text" inputmode="numeric" data-vnd-input="true" id="lapSellPrice" placeholder="vd: 9.500.000" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-blue-700">
           </div>
         </div>
         <div>
@@ -2324,7 +2351,7 @@
 
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Số tiền thực nhận hoàn (VNĐ) *</label>
-          <input type="number" id="rcRefundAmount" placeholder="vd: 6000000" required class="w-full px-2.5 py-2 border border-slate-300 rounded-lg outline-none font-bold text-emerald-700 text-sm focus:ring-1 focus:ring-emerald-500">
+          <input type="text" inputmode="numeric" data-vnd-input="true" id="rcRefundAmount" placeholder="vd: 6.000.000" required class="w-full px-2.5 py-2 border border-slate-300 rounded-lg outline-none font-bold text-emerald-700 text-sm focus:ring-1 focus:ring-emerald-500">
         </div>
 
         <!-- KHỐI TỰ TÍNH CHÊNH LỆCH -->
@@ -2417,7 +2444,7 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Số tiền nợ (VNĐ) *</label>
-            <input type="number" id="manualDebtAmount" placeholder="vd: 350000" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-rose-600 focus:ring-1 focus:ring-violet-500">
+            <input type="text" inputmode="numeric" data-vnd-input="true" id="manualDebtAmount" placeholder="vd: 350.000" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-rose-600 focus:ring-1 focus:ring-violet-500">
           </div>
         </div>
         <div>
@@ -2453,7 +2480,7 @@
         </div>
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Số tiền thanh toán (VNĐ) *</label>
-          <input type="number" id="payAmount" placeholder="vd: 5000000" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-emerald-700">
+          <input type="text" inputmode="numeric" data-vnd-input="true" id="payAmount" placeholder="vd: 5.000.000" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-emerald-700">
         </div>
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Ngày thu tiền *</label>
@@ -2553,6 +2580,61 @@
           <div class="bg-white p-2 rounded-xl border border-slate-200/80">
             <span class="text-[10px] text-slate-400 block">Khách hàng</span>
             <span id="bkSumCustCount" class="font-bold text-teal-700 text-xs">0 khách</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KHỐI AUTO SAO LƯU TỰ ĐỘNG VỀ MÁY TÍNH MỖI 12 GIỜ -->
+      <div class="p-4 rounded-2xl border border-blue-200 bg-blue-50/50 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="space-y-0.5">
+            <h4 class="font-bold text-xs text-blue-950 flex items-center gap-1.5">
+              <i class="ph ph-clock-clockwise text-base text-blue-600"></i>
+              Tự Động Sao Lưu JSON Về Máy Tính
+              <span id="autoBackupStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">Đang bật (12h)</span>
+            </h4>
+            <p class="text-[11px] text-slate-600">Tự động đóng gói toàn bộ dữ liệu thành file <span class="font-mono font-semibold">.json</span> và lưu về máy tính theo chu kỳ.</p>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-white px-3 py-1.5 rounded-xl border border-blue-200 shadow-2xs">
+            <input type="checkbox" id="autoBackupEnabledToggle" checked onchange="toggleAutoBackupEnabled(this.checked)" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
+            <span class="text-xs font-bold text-slate-800">Bật Auto</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+          <div class="bg-white p-2.5 rounded-xl border border-blue-100">
+            <span class="text-[10px] text-slate-400 block mb-1">Chu kỳ sao lưu</span>
+            <select id="autoBackupIntervalSelect" onchange="changeAutoBackupInterval(this.value)" class="w-full px-2 py-1 rounded-lg border border-slate-200 font-bold text-blue-700 bg-blue-50/40 outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer">
+              <option value="1">Mỗi 1 giờ</option>
+              <option value="6">Mỗi 6 giờ</option>
+              <option value="12" selected>Mỗi 12 giờ (Mặc định)</option>
+              <option value="24">Mỗi 24 giờ</option>
+            </select>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border border-blue-100">
+            <span class="text-[10px] text-slate-400 block">Lần sao lưu gần nhất</span>
+            <span id="autoBackupLastTimeLabel" class="font-bold text-slate-800 block mt-0.5">Chưa chạy</span>
+            <span id="autoBackupLastFileLabel" class="text-[10px] text-slate-400 font-mono block truncate">--</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border border-blue-100">
+            <span class="text-[10px] text-slate-400 block">Lần sao lưu tiếp theo</span>
+            <span id="autoBackupNextCountdownLabel" class="font-extrabold text-blue-700 block mt-0.5">Đang tính...</span>
+            <span id="autoBackupNextClockLabel" class="text-[10px] text-slate-400 font-mono block">--</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+          <div class="flex items-center gap-1.5 text-slate-600 min-w-0">
+            <i class="ph ph-folder-open text-blue-600 text-sm shrink-0"></i>
+            <span class="truncate">Nơi lưu: <strong id="autoBackupFolderLabel" class="text-slate-800">Thư mục Tải xuống (Downloads)</strong></span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btnPickBackupFolder" onclick="pickAutoBackupFolder()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-blue-100 border border-blue-200 text-blue-700 font-bold text-[11px] transition flex items-center gap-1 cursor-pointer" title="Chọn thư mục cố định trên máy để ghi file JSON trực tiếp (Chrome/Edge)">
+              <i class="ph ph-folder-plus"></i> Chọn thư mục
+            </button>
+            <button type="button" onclick="runAutoBackupNow()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] shadow-xs transition flex items-center gap-1 cursor-pointer" title="Thực hiện sao lưu JSON về máy ngay và đặt lại đồng hồ 12h">
+              <i class="ph ph-floppy-disk"></i> Lưu ngay & Reset 12h
+            </button>
           </div>
         </div>
       </div>
@@ -2711,10 +2793,64 @@
     import { getDatabase, ref, set as rtdbSet, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     // --- TIỆN ÍCH ĐỊNH DẠNG ---
-    const formatVnd = (n) => (Number(n) || 0).toLocaleString('vi-VN') + ' đ';
-    const formatUsd = (n) => '$' + (Number(n) || 0).toFixed(2);
+    const parseVndInput = (val) => {
+      if (val === '' || val === null || val === undefined) return 0;
+      if (typeof val === 'number') return isNaN(val) ? 0 : val;
+      const str = String(val).trim();
+      const isNeg = str.startsWith('-');
+      const digits = str.replace(/[^0-9]/g, '');
+      if (!digits) return 0;
+      const num = parseInt(digits, 10) || 0;
+      return isNeg ? -num : num;
+    };
+    const formatVndNumber = (n) => {
+      if (n === '' || n === null || n === undefined) return '';
+      const num = typeof n === 'number' ? n : parseVndInput(n);
+      if (isNaN(num)) return '';
+      return Math.round(num).toLocaleString('vi-VN');
+    };
+    const formatVnd = (n) => Math.round(Number(n) || 0).toLocaleString('vi-VN') + ' đ';
+    const formatUsd = (n) => {
+      const num = Number(n) || 0;
+      const sign = num < 0 ? '-' : '';
+      return sign + '$' + Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+    window.parseVndInput = parseVndInput;
+    window.formatVndNumber = formatVndNumber;
     window.formatVnd = formatVnd;
     window.formatUsd = formatUsd;
+
+    function formatVndInputElement(el) {
+      if (!el) return;
+      const raw = el.value;
+      if (!raw) return;
+      const start = el.selectionStart || 0;
+      const digitsBeforeCursor = raw.slice(0, start).replace(/[^0-9]/g, '').length;
+      const digits = raw.replace(/[^0-9]/g, '');
+      if (!digits) {
+        el.value = '';
+        return;
+      }
+      const formatted = Number(digits).toLocaleString('vi-VN');
+      if (formatted === raw) return;
+      el.value = formatted;
+
+      let newPos = 0;
+      let count = 0;
+      while (newPos < formatted.length && count < digitsBeforeCursor) {
+        if (/[0-9]/.test(formatted[newPos])) count++;
+        newPos++;
+      }
+      try { el.setSelectionRange(newPos, newPos); } catch (e) {}
+    }
+
+    // Tự động thêm dấu phân tách hàng nghìn ngay khi gõ vào bất kỳ ô nhập tiền VNĐ nào
+    document.addEventListener('input', (e) => {
+      const target = e.target;
+      if (target && target.matches && target.matches('input[data-vnd-input="true"]')) {
+        formatVndInputElement(target);
+      }
+    }, true);
 
     function showToast(msg, type = 'success') {
       const toast = document.getElementById('toast');
@@ -2872,14 +3008,15 @@
       }
     }
 
-    function recordStateForUndo(actionTitle = 'Chỉnh sửa dữ liệu') {
+    function recordStateForUndo(actionTitle = 'Chỉnh sửa dữ liệu', forceRecord = false) {
       try {
         const snap = captureCurrentSnapshot(actionTitle);
-        // Không lưu nếu trùng khớp với trạng thái snapshot trước đó
-        if (undoStack.length) {
-          const lastSnapData = JSON.stringify(undoStack[undoStack.length - 1].data);
+        // Nếu không ép ghi (forceRecord), bỏ qua khi trùng hoàn toàn trạng thái & tiêu đề trước đó
+        if (!forceRecord && undoStack.length) {
+          const lastSnap = undoStack[undoStack.length - 1];
+          const lastSnapData = JSON.stringify(lastSnap.data);
           const currentData = JSON.stringify(snap.data);
-          if (lastSnapData === currentData) return;
+          if (lastSnapData === currentData && lastSnap.actionTitle === actionTitle) return;
         }
 
         undoStack.push(snap);
@@ -2974,7 +3111,7 @@
         // Duyệt ngược từ mới nhất đến cũ nhất
         container.innerHTML = undoStack.slice().reverse().map((item, revIdx) => {
           const originalIdx = undoStack.length - 1 - revIdx;
-          const orderCount = (item.data?.phoneOrders?.length || 0) + (item.data?.freelancerJobs?.length || 0) + (item.data?.lapOrders?.length || 0);
+          const orderCount = (item.data?.phoneOrders?.length || 0) + (item.data?.phoneStock?.length || 0) + (item.data?.phoneSold?.length || 0) + (item.data?.freelancerJobs?.length || 0) + (item.data?.lapOrders?.length || 0) + (item.data?.lapStock?.length || 0) + (item.data?.lapSold?.length || 0);
 
           return `
             <div class="flex items-center justify-between p-3 bg-slate-50 hover:bg-indigo-50/50 border border-slate-200 hover:border-indigo-200 rounded-2xl transition group">
@@ -3197,12 +3334,14 @@
         showToast('Cloud đang ngắt kết nối. Hãy bấm "Lưu & Kết Nối Real-Time" trước!', 'error');
         return;
       }
+      recordStateForUndo('Đẩy dữ liệu lên Cloud (thủ công)', true);
       addConsoleLog('SYNC', `Bắt đầu đẩy dữ liệu thủ công lên Cloud...`);
       saveAll(false);
       showToast('Đã gửi lệnh đẩy dữ liệu lên Cloud!');
     };
 
     window.triggerManualPullCloud = function() {
+      recordStateForUndo('Trước khi tải dữ liệu từ Cloud', true);
       addConsoleLog('INFO', `Đang kéo dữ liệu mới nhất từ Cloud...`);
       initCloudSync();
       showToast('Đang tải dữ liệu từ Cloud!');
@@ -3604,6 +3743,7 @@
       populateCheckoutWarehouseDropdowns();
       populateCheckoutCustomerDropdowns();
       updateCheckoutMonthFilterOptions();
+      updateSoldMonthFilterOptions();
       initSummaryFilterOptions();
       renderPhone();
       renderFreelancer();
@@ -3613,9 +3753,12 @@
       renderSummary();
     }
     window.refreshAllViews = refreshAllViews;
+    window.renderPhone = renderPhone;
+    window.renderLap = renderLap;
     window.renderFreelancer = renderFreelancer;
     window.renderExpenses = renderExpenses;
     window.renderCheckoutWarehouseManagerList = renderCheckoutWarehouseManagerList;
+    window.renderStockWarehouseManagerList = renderStockWarehouseManagerList;
 
     // --- TAB CHUYỂN ĐỔI PHÂN HỆ CHECKOUT: ĐƠN ĐANG CHẠY vs CHỜ HOÀN TIỀN ---
     let currentCheckoutTab = 'active'; // 'active' hoặc 'refund'
@@ -3931,7 +4074,7 @@
       }
 
       checkoutWarehouses.push(val);
-      saveAll();
+      saveAll(true, `Thêm kho Checkout: ${val}`);
       populateCheckoutWarehouseDropdowns();
       renderCheckoutWarehouseManagerList();
       input.value = '';
@@ -3982,7 +4125,7 @@
         }
       });
 
-      saveAll();
+      saveAll(true, `Đổi tên kho Checkout: ${oldName} -> ${newName}`);
       populateCheckoutWarehouseDropdowns();
       renderFreelancer();
       renderCheckoutWarehouseManagerList();
@@ -3997,7 +4140,7 @@
       const targetName = checkoutWarehouses[idx];
       checkoutWarehouses.splice(idx, 1);
 
-      saveAll();
+      saveAll(true, `Xóa kho Checkout: ${targetName}`);
       populateCheckoutWarehouseDropdowns();
       renderCheckoutWarehouseManagerList();
       showToast(`Đã xóa kho "${targetName}"!`);
@@ -4139,13 +4282,13 @@
           date: formattedDate,
           category: document.getElementById('expCategory').value,
           recipient: document.getElementById('expRecipient').value.trim(),
-          amount: parseFloat(document.getElementById('expAmount').value) || 0,
+          amount: parseVndInput(document.getElementById('expAmount').value),
           relatedOrder: document.getElementById('expRelatedOrder').value.trim(),
           note: document.getElementById('expNote').value.trim()
         };
 
         expenses.unshift(newExp);
-        saveAll();
+        saveAll(true, `Thêm ${newExp.category}: ${newExp.recipient}`);
         renderExpenses();
 
         document.getElementById('expRecipient').value = '';
@@ -4201,6 +4344,58 @@
       } else {
         select.value = currentMonthStr;
       }
+    }
+
+    function populateSoldMonthSelect(selectId, soldList) {
+      const select = document.getElementById(selectId);
+      if (!select) return;
+
+      const now = new Date();
+      const currentMonthStr = `${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+      const prevVal = select.dataset.initialized === 'true' ? select.value : currentMonthStr;
+
+      const monthsSet = new Set([currentMonthStr]);
+      (soldList || []).forEach(item => {
+        if (item.soldDate) {
+          const parts = String(item.soldDate).split('/');
+          if (parts.length === 3) {
+            monthsSet.add(`${parts[1].padStart(2, '0')}/${parts[2]}`);
+          }
+        }
+      });
+
+      const sortedMonths = Array.from(monthsSet).sort((a, b) => {
+        const [m1, y1] = a.split('/').map(Number);
+        const [m2, y2] = b.split('/').map(Number);
+        return (y2 * 12 + m2) - (y1 * 12 + m1);
+      });
+
+      let html = '<option value="ALL">Tất cả các tháng</option>';
+      sortedMonths.forEach(m => {
+        const isCurrent = (m === currentMonthStr);
+        html += `<option value="${m}">${isCurrent ? `Tháng này (${m})` : `Tháng ${m}`}</option>`;
+      });
+      select.innerHTML = html;
+      select.dataset.initialized = 'true';
+
+      if (prevVal === 'ALL' || sortedMonths.includes(prevVal)) {
+        select.value = prevVal;
+      } else {
+        select.value = currentMonthStr;
+      }
+    }
+
+    function updateSoldMonthFilterOptions() {
+      populateSoldMonthSelect('filterPhoneSoldMonth', phoneSold);
+      populateSoldMonthSelect('filterLapSoldMonth', lapSold);
+    }
+
+    function matchMonthFilter(dateStr, monthFilter) {
+      if (!monthFilter || monthFilter === 'ALL') return true;
+      if (!dateStr) return false;
+      const parts = String(dateStr).split('/');
+      if (parts.length !== 3) return false;
+      return `${parts[1].padStart(2, '0')}/${parts[2]}` === monthFilter;
     }
 
     // --- XỬ LÝ CHỌN LỌC RIÊNG TỪNG KHÁCH HÀNG CHECKOUT (SUB-TABS) ---
@@ -4530,18 +4725,18 @@
       const curStatus = item.orderStatus || 'order';
       if (curStatus === 'order') {
         item.orderStatus = 'chờ hoàn tiền';
-        saveAll();
+        saveAll(true, `Chuyển đơn Checkout sang chờ hoàn tiền: ${item.order}`);
         renderFreelancer();
         switchCheckoutTab('refund');
         showToast(`Đã chuyển đơn "${item.order}" sang mục "Chờ Hoàn Tiền" (Loại bỏ doanh thu & lợi nhuận)!`);
       } else if (curStatus === 'chờ hoàn tiền') {
         item.orderStatus = 'đã xong';
-        saveAll();
+        saveAll(true, `Đánh dấu đơn Checkout đã xong: ${item.order}`);
         renderFreelancer();
         showToast(`Tình trạng đơn chuyển sang: "${item.orderStatus}"`);
       } else {
         item.orderStatus = 'order';
-        saveAll();
+        saveAll(true, `Chuyển đơn Checkout về order: ${item.order}`);
         renderFreelancer();
         showToast(`Tình trạng đơn chuyển sang: "${item.orderStatus}"`);
       }
@@ -4560,7 +4755,7 @@
           item.profit = item.revenue - item.costVnd;
         }
       }
-      saveAll();
+      saveAll(true, `Khôi phục đơn Checkout từ hoàn tiền: ${item.order}`);
       renderFreelancer();
       switchCheckoutTab('active');
       showToast(`Đã khôi phục đơn "${item.order}" về mục Đơn Đang Chạy!`);
@@ -4581,7 +4776,7 @@
       
       // Mặc định điền số tiền hoàn = cost gốc nếu có
       const refundInput = document.getElementById('rcRefundAmount');
-      refundInput.value = costVnd > 0 ? costVnd : '';
+      refundInput.value = costVnd > 0 ? formatVndNumber(costVnd) : '';
 
       updateRefundDiffPreview();
       document.getElementById('refundCompleteModal').classList.remove('hidden');
@@ -4601,7 +4796,7 @@
       if (!item) return;
 
       const costVnd = Number(item.costVnd) || 0;
-      const refundAmt = parseFloat(document.getElementById('rcRefundAmount').value) || 0;
+      const refundAmt = parseVndInput(document.getElementById('rcRefundAmount').value);
       const diff = costVnd - refundAmt; // Nếu cost > refundAmt tức là bị mất phí hoàn/lỗ
 
       const diffEl = document.getElementById('rcDiffAmount');
@@ -4639,9 +4834,9 @@
         const item = freelancerJobs.find(i => i.id === jobId);
         if (!item) return;
 
-        recordStateForUndo();
+        recordStateForUndo(`Xác nhận hoàn tiền đơn Checkout: ${item.order}`, true);
 
-        const refundAmt = parseFloat(document.getElementById('rcRefundAmount').value) || 0;
+        const refundAmt = parseVndInput(document.getElementById('rcRefundAmount').value);
         const rawDate = document.getElementById('rcRefundDate').value.split('-');
         const refundDateStr = `${rawDate[2]}/${rawDate[1]}/${rawDate[0]}`;
 
@@ -4694,13 +4889,13 @@
     function calcCheckoutForm() {
       const u = parseFloat(document.getElementById('freeUsd').value) || 0;
       const rateInput = document.getElementById('freeRate').value.trim();
-      const r = rateInput !== '' ? parseFloat(rateInput) : null;
+      const r = rateInput !== '' ? parseVndInput(rateInput) : null;
 
       if (u && r) {
         const cost = Math.round(u * r);
         document.getElementById('freeCostVnd').value = formatVnd(cost);
 
-        const rev = parseFloat(document.getElementById('freeRevenue').value) || 0;
+        const rev = parseVndInput(document.getElementById('freeRevenue').value);
         if (rev) {
           const prof = rev - cost;
           document.getElementById('freeProfit').value = (prof >= 0 ? '+' : '') + formatVnd(prof);
@@ -4738,7 +4933,7 @@
         item.spend = 'chưa bank';
         delete item.bankedDate;
       }
-      saveAll();
+      saveAll(true, `Đổi trạng thái bank Checkout ${item.order} -> ${item.spend}`);
       renderFreelancer();
       showToast(`Đã chuyển trạng thái bank sang "${item.spend}"`);
     };
@@ -4766,9 +4961,9 @@
         const usd = parseFloat(document.getElementById('freeUsd').value) || 0;
         const rateRaw = document.getElementById('freeRate').value.trim();
         const hasRate = rateRaw !== '';
-        const rate = hasRate ? parseFloat(rateRaw) : null;
+        const rate = hasRate ? parseVndInput(rateRaw) : null;
         const costVnd = (hasRate && usd) ? Math.round(usd * rate) : null;
-        const revenue = parseFloat(document.getElementById('freeRevenue').value) || 0;
+        const revenue = parseVndInput(document.getElementById('freeRevenue').value);
         const profit = costVnd !== null ? (revenue - costVnd) : null;
         const spend = document.getElementById('freeSpend').value;
         const orderStatus = document.getElementById('freeOrderStatus') ? document.getElementById('freeOrderStatus').value : 'order';
@@ -4826,7 +5021,7 @@
         const formattedDate = `${rawDate[2]}/${rawDate[1]}/${rawDate[0]}`;
 
         const usd = parseFloat(document.getElementById('pUsd').value) || 0;
-        const rate = parseFloat(document.getElementById('pRate').value) || 25400;
+        const rate = parseVndInput(document.getElementById('pRate').value) || 25400;
         const quantity = parseInt(document.getElementById('pQuantity').value) || 1;
         const costVndPerUnit = Math.round(usd * rate);
         const cardVal = document.getElementById('pCard').value.trim();
@@ -4885,7 +5080,7 @@
         const formattedDate = `${rawDate[2]}/${rawDate[1]}/${rawDate[0]}`;
 
         const usd = parseFloat(document.getElementById('lUsd').value) || 0;
-        const rate = parseFloat(document.getElementById('lRate').value) || 25400;
+        const rate = parseVndInput(document.getElementById('lRate').value) || 25400;
         const quantity = parseInt(document.getElementById('lQuantity').value) || 1;
         const costVndPerUnit = Math.round(usd * rate);
         const lapNameVal = document.getElementById('lName').value.trim();
@@ -5010,8 +5205,8 @@
       document.getElementById('editCoWarehouse').value = item.warehouse || (checkoutWarehouses[0] || 'Kho Oregon');
       document.getElementById('editCoWebsite').value = item.website || '';
       document.getElementById('editCoUsd').value = item.usd;
-      document.getElementById('editCoRate').value = (item.rate !== undefined && item.rate !== null) ? item.rate : '';
-      document.getElementById('editCoCostVnd').value = (item.costVnd !== undefined && item.costVnd !== null) ? item.costVnd : '';
+      document.getElementById('editCoRate').value = (item.rate !== undefined && item.rate !== null) ? formatVndNumber(item.rate) : '';
+      document.getElementById('editCoCostVnd').value = (item.costVnd !== undefined && item.costVnd !== null) ? formatVndNumber(item.costVnd) : '';
       document.getElementById('editCoCard').value = item.card || '';
       if (document.getElementById('editCoSpend')) {
         document.getElementById('editCoSpend').value = item.spend || 'chưa bank';
@@ -5019,7 +5214,7 @@
       if (document.getElementById('editCoOrderStatus')) {
         document.getElementById('editCoOrderStatus').value = item.orderStatus || 'order';
       }
-      document.getElementById('editCoRevenue').value = item.revenue || '';
+      document.getElementById('editCoRevenue').value = item.revenue ? formatVndNumber(item.revenue) : '';
 
       document.getElementById('editCheckoutModal').classList.remove('hidden');
     };
@@ -5032,8 +5227,8 @@
       const u = parseFloat(document.getElementById('editCoUsd').value) || 0;
       const rateRaw = document.getElementById('editCoRate').value.trim();
       if (rateRaw !== '' && u) {
-        const r = parseFloat(rateRaw) || 0;
-        document.getElementById('editCoCostVnd').value = Math.round(u * r);
+        const r = parseVndInput(rateRaw);
+        document.getElementById('editCoCostVnd').value = r ? formatVndNumber(Math.round(u * r)) : '';
       }
     }
     const editCoUsdEl = document.getElementById('editCoUsd');
@@ -5058,11 +5253,11 @@
         item.usd = parseFloat(document.getElementById('editCoUsd').value) || 0;
 
         const rateVal = document.getElementById('editCoRate').value.trim();
-        item.rate = rateVal !== '' ? parseFloat(rateVal) : null;
+        item.rate = rateVal !== '' ? parseVndInput(rateVal) : null;
 
         const costVal = document.getElementById('editCoCostVnd').value.trim();
         if (costVal !== '') {
-          item.costVnd = parseInt(costVal) || 0;
+          item.costVnd = parseVndInput(costVal);
         } else if (item.rate && item.usd) {
           item.costVnd = Math.round(item.usd * item.rate);
         } else {
@@ -5088,7 +5283,7 @@
           item.orderStatus = document.getElementById('editCoOrderStatus').value;
         }
 
-        item.revenue = parseFloat(document.getElementById('editCoRevenue').value) || 0;
+        item.revenue = parseVndInput(document.getElementById('editCoRevenue').value);
 
         // Tính lại lợi nhuận nếu có costVnd
         if (item.costVnd !== null && item.costVnd !== undefined) {
@@ -5097,7 +5292,7 @@
           item.profit = null;
         }
 
-        saveAll();
+        saveAll(true, `Sửa đơn Checkout: ${item.order}`);
         updateCheckoutMonthFilterOptions();
         renderFreelancer();
         closeEditCheckoutModal();
@@ -5161,7 +5356,7 @@
         const item = phoneOrders.find(i => i.id === targetId);
         if (item) {
           item.tracking = '';
-          saveAll();
+          saveAll(true, `Xóa tracking đơn iPhone: ${item.order}`);
           renderPhone();
           showToast(`Đã xóa tracking của đơn iPhone ${item.order}!`);
         }
@@ -5169,7 +5364,7 @@
         const item = lapOrders.find(i => i.id === targetId);
         if (item) {
           item.tracking = '';
-          saveAll();
+          saveAll(true, `Xóa tracking đơn Laptop: ${item.order}`);
           renderLap();
           showToast(`Đã xóa tracking của đơn Laptop ${item.order}!`);
         }
@@ -5178,7 +5373,7 @@
         if (item) {
           item.tracking = '';
           item.trackingStatus = 'chưa giao';
-          saveAll();
+          saveAll(true, `Hủy tracking đơn Checkout: ${item.order}`);
           renderFreelancer();
           showToast(`Đã hủy tracking của đơn ${item.order}, trở về trạng thái ban đầu!`);
         }
@@ -5196,7 +5391,7 @@
       item.tracking = '';
       item.trackingStatus = 'chưa giao';
 
-      saveAll();
+      saveAll(true, `Hủy tracking đơn Checkout: ${item.order}`);
       renderFreelancer();
       closeQuickTrackingModal();
       closeViewOrderTrackingModal();
@@ -5215,7 +5410,7 @@
           const item = phoneOrders.find(i => i.id === id);
           if (item) {
             item.tracking = newTracking;
-            saveAll();
+            saveAll(true, `Cập nhật tracking iPhone: ${item.order}`);
             renderPhone();
             showToast(`Đã lưu Tracking cho đơn iPhone ${item.order}!`);
           }
@@ -5223,7 +5418,7 @@
           const item = lapOrders.find(i => i.id === id);
           if (item) {
             item.tracking = newTracking;
-            saveAll();
+            saveAll(true, `Cập nhật tracking Laptop: ${item.order}`);
             renderLap();
             showToast(`Đã lưu Tracking cho đơn Laptop ${item.order}!`);
           }
@@ -5232,7 +5427,7 @@
           if (item) {
             item.tracking = newTracking;
             item.trackingStatus = document.getElementById('quickTrackStatus').value;
-            saveAll();
+            saveAll(true, `Cập nhật tracking Checkout: ${item.order}`);
             renderFreelancer();
             showToast(`Đã lưu Tracking cho đơn ${item.order}!`);
           }
@@ -5332,7 +5527,7 @@
     const pCostVnd = document.getElementById('pCostVnd');
     function calcPhoneCost() {
       const u = parseFloat(pUsd ? pUsd.value : 0) || 0;
-      const r = parseFloat(pRate ? pRate.value : 0) || 0;
+      const r = parseVndInput(pRate ? pRate.value : 0);
       const q = parseInt(pQty ? pQty.value : 1) || 1;
       if (pCostVnd) pCostVnd.value = u && r ? formatVnd(u * r * q) : '';
     }
@@ -5346,7 +5541,7 @@
     const lCostVnd = document.getElementById('lCostVnd');
     function calcLapCost() {
       const u = parseFloat(lUsd ? lUsd.value : 0) || 0;
-      const r = parseFloat(lRate ? lRate.value : 0) || 0;
+      const r = parseVndInput(lRate ? lRate.value : 0);
       const q = parseInt(lQty ? lQty.value : 1) || 1;
       if (lCostVnd) lCostVnd.value = u && r ? formatVnd(u * r * q) : '';
     }
@@ -5419,10 +5614,32 @@
       document.getElementById('kpiPhoneStockTotal').textContent = formatVnd(totalStockCost);
       const kpiPhoneTotalCapEl = document.getElementById('kpiPhoneTotalCapital');
       if (kpiPhoneTotalCapEl) kpiPhoneTotalCapEl.textContent = formatVnd(totalOrderCost + totalStockCost);
-      const totalPhoneSoldPrice = phoneSold.reduce((s, i) => s + (Number(i.soldPrice) || 0), 0);
+      const phoneSoldMonthFilter = document.getElementById('filterPhoneSoldMonth') ? document.getElementById('filterPhoneSoldMonth').value : 'ALL';
+      const searchPhoneSoldVal = (document.getElementById('searchPhoneSold')?.value || '').toLowerCase();
+      const filteredPhoneSold = phoneSold.filter(i => {
+        if (!matchMonthFilter(i.soldDate, phoneSoldMonthFilter)) return false;
+        if (!searchPhoneSoldVal) return true;
+        return (i.name && i.name.toLowerCase().includes(searchPhoneSoldVal)) ||
+          (i.capacity && i.capacity.toLowerCase().includes(searchPhoneSoldVal)) ||
+          (i.color && i.color.toLowerCase().includes(searchPhoneSoldVal)) ||
+          (i.imei && i.imei.toLowerCase().includes(searchPhoneSoldVal)) ||
+          (i.customerName && i.customerName.toLowerCase().includes(searchPhoneSoldVal)) ||
+          (i.soldDate && i.soldDate.toLowerCase().includes(searchPhoneSoldVal));
+      });
+      const totalPhoneSoldPrice = filteredPhoneSold.reduce((s, i) => s + (Number(i.soldPrice) || 0), 0);
+      const totalPhoneSoldProfit = filteredPhoneSold.reduce((s, i) => s + (Number(i.profit) || 0), 0);
       const kpiPhoneSoldEl = document.getElementById('kpiPhoneSoldTotal');
       if (kpiPhoneSoldEl) kpiPhoneSoldEl.textContent = formatVnd(totalPhoneSoldPrice);
-      document.getElementById('badgePhoneSoldCount').textContent = phoneSold.length;
+      document.getElementById('badgePhoneSoldCount').textContent = filteredPhoneSold.length;
+      const phoneProfBox = document.getElementById('phoneSoldMonthProfitBox');
+      const phoneProfVal = document.getElementById('phoneSoldMonthProfitValue');
+      if (phoneProfVal) {
+        phoneProfVal.textContent = (totalPhoneSoldProfit > 0 ? '+' : '') + formatVnd(totalPhoneSoldProfit);
+        phoneProfVal.className = `font-extrabold font-mono ${totalPhoneSoldProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'}`;
+      }
+      if (phoneProfBox) {
+        phoneProfBox.className = `inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs ${totalPhoneSoldProfit >= 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`;
+      }
 
       // 2. Bảng Orders Phone
       const tbodyOrder = document.getElementById('tbodyPhoneOrder');
@@ -5579,7 +5796,7 @@
       // 4. Bảng Sheet 3: Phone Đã Bán
       const tbodySold = document.getElementById('tbodyPhoneSold');
       if (tbodySold) {
-        tbodySold.innerHTML = phoneSold.length ? phoneSold.map(item => `
+        tbodySold.innerHTML = filteredPhoneSold.length ? filteredPhoneSold.map(item => `
           <tr class="hover:bg-slate-50 transition border-b border-slate-100">
             <td class="px-3 py-2 font-mono text-slate-500">${item.soldDate}</td>
             <td class="px-3 py-2 font-bold text-slate-900">${item.name}</td>
@@ -5609,12 +5826,13 @@
               <button onclick="deleteItem('phoneSold', '${item.id}')" title="Xóa" class="text-slate-400 hover:text-rose-600 transition"><i class="ph ph-trash text-sm"></i></button>
             </td>
           </tr>
-        `).join('') : `<tr><td colspan="10" class="py-6 text-center text-slate-400">Chưa có iPhone nào đã bán</td></tr>`;
+        `).join('') : `<tr><td colspan="10" class="py-6 text-center text-slate-400">Không có iPhone đã bán trong tháng này</td></tr>`;
       }
     }
 
     document.getElementById('searchPhoneOrder').addEventListener('input', renderPhone);
     document.getElementById('searchPhoneStock').addEventListener('input', renderPhone);
+    if (document.getElementById('searchPhoneSold')) document.getElementById('searchPhoneSold').addEventListener('input', renderPhone);
 
     // ==================== RENDER BẢNG LAP & MORE ====================
     function renderLap() {
@@ -5630,10 +5848,32 @@
       document.getElementById('kpiLapStockTotal').textContent = formatVnd(totalLapStockCost);
       const kpiLapTotalCapEl = document.getElementById('kpiLapTotalCapital');
       if (kpiLapTotalCapEl) kpiLapTotalCapEl.textContent = formatVnd(totalLapOrderCost + totalLapStockCost);
-      const totalLapSoldPrice = lapSold.reduce((s, i) => s + (Number(i.soldPrice) || 0), 0);
+      const lapSoldMonthFilter = document.getElementById('filterLapSoldMonth') ? document.getElementById('filterLapSoldMonth').value : 'ALL';
+      const searchLapSoldVal = (document.getElementById('searchLapSold')?.value || '').toLowerCase();
+      const filteredLapSold = lapSold.filter(i => {
+        if (!matchMonthFilter(i.soldDate, lapSoldMonthFilter)) return false;
+        if (!searchLapSoldVal) return true;
+        return (i.name && i.name.toLowerCase().includes(searchLapSoldVal)) ||
+          (i.size && i.size.toLowerCase().includes(searchLapSoldVal)) ||
+          (i.color && i.color.toLowerCase().includes(searchLapSoldVal)) ||
+          (i.imei && i.imei.toLowerCase().includes(searchLapSoldVal)) ||
+          (i.customerName && i.customerName.toLowerCase().includes(searchLapSoldVal)) ||
+          (i.soldDate && i.soldDate.toLowerCase().includes(searchLapSoldVal));
+      });
+      const totalLapSoldPrice = filteredLapSold.reduce((s, i) => s + (Number(i.soldPrice) || 0), 0);
+      const totalLapSoldProfit = filteredLapSold.reduce((s, i) => s + (Number(i.profit) || 0), 0);
       const kpiLapSoldEl = document.getElementById('kpiLapSoldTotal');
       if (kpiLapSoldEl) kpiLapSoldEl.textContent = formatVnd(totalLapSoldPrice);
-      document.getElementById('badgeLapSoldCount').textContent = lapSold.length;
+      document.getElementById('badgeLapSoldCount').textContent = filteredLapSold.length;
+      const lapProfBox = document.getElementById('lapSoldMonthProfitBox');
+      const lapProfVal = document.getElementById('lapSoldMonthProfitValue');
+      if (lapProfVal) {
+        lapProfVal.textContent = (totalLapSoldProfit > 0 ? '+' : '') + formatVnd(totalLapSoldProfit);
+        lapProfVal.className = `font-extrabold font-mono ${totalLapSoldProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'}`;
+      }
+      if (lapProfBox) {
+        lapProfBox.className = `inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs ${totalLapSoldProfit >= 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`;
+      }
 
       // 2. Sheet 1: Orders Lap
       const tbodyOrder = document.getElementById('tbodyLapOrder');
@@ -5795,15 +6035,6 @@
 
       // 4. Sheet 3: Đã Bán Lap
       const tbodySold = document.getElementById('tbodyLapSold');
-      const searchLapSoldVal = (document.getElementById('searchLapSold')?.value || '').toLowerCase();
-      const filteredLapSold = lapSold.filter(i =>
-        (i.name && i.name.toLowerCase().includes(searchLapSoldVal)) ||
-        (i.size && i.size.toLowerCase().includes(searchLapSoldVal)) ||
-        (i.color && i.color.toLowerCase().includes(searchLapSoldVal)) ||
-        (i.imei && i.imei.toLowerCase().includes(searchLapSoldVal)) ||
-        (i.customerName && i.customerName.toLowerCase().includes(searchLapSoldVal)) ||
-        (i.soldDate && i.soldDate.toLowerCase().includes(searchLapSoldVal))
-      );
       tbodySold.innerHTML = filteredLapSold.length ? filteredLapSold.map(item => `
         <tr class="hover:bg-slate-50 transition border-b border-slate-100">
           <td class="px-3 py-2 font-mono text-slate-500">${item.soldDate}</td>
@@ -5965,7 +6196,7 @@
       if (theadRow) {
         if (currentCustomerTab === 'checkout') {
           theadRow.innerHTML = `
-            <th class="px-3 py-2.5">Khách Checkout</th>
+            <th class="px-3 py-2.5">Khách checkout</th>
             <th class="px-3 py-2.5">Số điện thoại / Địa chỉ</th>
             <th class="px-3 py-2.5">Phân loại</th>
             <th class="px-3 py-2.5 text-center">Đơn Checkout</th>
@@ -6116,8 +6347,9 @@
     };
 
     // ==================== BỘ LỌC THỜI GIAN DASHBOARD (TỔNG HỢP) ====================
-    let summaryYearFilter = 'ALL';
-    let summaryMonthFilter = 'ALL';
+    const _nowSummaryInit = new Date();
+    let summaryYearFilter = String(_nowSummaryInit.getFullYear());
+    let summaryMonthFilter = String(_nowSummaryInit.getMonth() + 1).padStart(2, '0');
 
     function initSummaryFilterOptions() {
       const yearSelect = document.getElementById('sumFilterYear');
@@ -6429,7 +6661,7 @@
               <div class="flex items-center gap-1.5">
                 <span class="font-bold text-slate-900 text-xs">${d.name}</span>
                 <span class="px-1.5 py-0.2 rounded text-[9px] font-semibold ${d.category === 'checkout' ? 'bg-violet-100 text-violet-700' : 'bg-teal-100 text-teal-700'}">
-                  ${d.category === 'checkout' ? 'Khách Checkout' : 'Khách mua máy'}
+                  ${d.category === 'checkout' ? 'Khách checkout' : 'Khách mua bán'}
                 </span>
               </div>
               <p class="text-[10px] text-slate-500 mt-0.5">${d.phone || 'Chưa có SĐT'} | ${d.address || 'Chưa có địa chỉ'}</p>
@@ -6551,9 +6783,9 @@
     // --- TỰ ĐỘNG TÍNH TOÁN & MODAL SỬA ĐƠN IPHONE ---
     function autoRecalcEditPhoneCost() {
       const u = parseFloat(document.getElementById('editPhoneUsd').value) || 0;
-      const r = parseFloat(document.getElementById('editPhoneRate').value) || 0;
+      const r = parseVndInput(document.getElementById('editPhoneRate').value);
       if (u && r) {
-        document.getElementById('editPhoneCostVnd').value = Math.round(u * r);
+        document.getElementById('editPhoneCostVnd').value = formatVndNumber(Math.round(u * r));
       }
     }
 
@@ -6576,8 +6808,8 @@
       if (!rate && item.usd && item.costVnd) {
         rate = Math.round(item.costVnd / item.usd);
       }
-      document.getElementById('editPhoneRate').value = rate || 25400;
-      document.getElementById('editPhoneCostVnd').value = item.costVnd;
+      document.getElementById('editPhoneRate').value = formatVndNumber(rate || 25400);
+      document.getElementById('editPhoneCostVnd').value = formatVndNumber(item.costVnd);
       document.getElementById('editPhoneCard').value = item.card || '';
       document.getElementById('editPhoneTracking').value = item.tracking || '';
       document.getElementById('editPhoneCustomStatus').value = item.customStatus || '';
@@ -6608,7 +6840,7 @@
         item.bankedDate = todayStr;
       }
 
-      saveAll();
+      saveAll(true, `Đổi trạng thái bank ${type === 'phone' ? 'iPhone' : 'Laptop'} ${item.order} -> ${item.spend}`);
       if (type === 'phone') renderPhone();
       else renderLap();
       showToast(`Đã đổi trạng thái sang "${item.spend}"!`);
@@ -6618,7 +6850,7 @@
       const item = phoneOrders.find(i => i.id === id);
       if (item) {
         item.customStatus = val.trim();
-        saveAll();
+        saveAll(true, `Cập nhật trạng thái iPhone: ${item.order}`);
       }
     };
 
@@ -6626,7 +6858,7 @@
       const item = lapOrders.find(i => i.id === id);
       if (item) {
         item.customStatus = val.trim();
-        saveAll();
+        saveAll(true, `Cập nhật trạng thái Laptop: ${item.order}`);
       }
     };
 
@@ -6652,13 +6884,13 @@
         item.seller = document.getElementById('editPhoneSeller').value.trim();
         item.order = document.getElementById('editPhoneOrder').value.trim();
         item.usd = parseFloat(document.getElementById('editPhoneUsd').value) || 0;
-        item.rate = parseFloat(document.getElementById('editPhoneRate').value) || 25400;
-        item.costVnd = parseInt(document.getElementById('editPhoneCostVnd').value) || 0;
+        item.rate = parseVndInput(document.getElementById('editPhoneRate').value) || 25400;
+        item.costVnd = parseVndInput(document.getElementById('editPhoneCostVnd').value);
         item.card = document.getElementById('editPhoneCard').value.trim();
         item.tracking = document.getElementById('editPhoneTracking').value.trim();
         item.customStatus = document.getElementById('editPhoneCustomStatus').value.trim();
 
-        saveAll();
+        saveAll(true, `Sửa đơn iPhone: ${item.order}`);
         renderPhone();
         closeEditPhoneOrderModal();
         showToast('Đã cập nhật thông tin đơn iPhone thành công!');
@@ -6683,8 +6915,8 @@
       if (!rate && item.usd && item.costVnd) {
         rate = Math.round(item.costVnd / item.usd);
       }
-      document.getElementById('editLapRate').value = rate || 25400;
-      document.getElementById('editLapCostVnd').value = item.costVnd;
+      document.getElementById('editLapRate').value = formatVndNumber(rate || 25400);
+      document.getElementById('editLapCostVnd').value = formatVndNumber(item.costVnd);
       document.getElementById('editLapCard').value = item.card || '';
       document.getElementById('editLapTracking').value = item.tracking || '';
       document.getElementById('editLapCustomStatus').value = item.customStatus || '';
@@ -6702,9 +6934,9 @@
       const editRate = document.getElementById('editLapRate');
       const editCost = document.getElementById('editLapCostVnd');
       const u = parseFloat(editUsd ? editUsd.value : 0) || 0;
-      const r = parseFloat(editRate ? editRate.value : 0) || 0;
+      const r = parseVndInput(editRate ? editRate.value : 0);
       if (u && r && editCost) {
-        editCost.value = Math.round(u * r);
+        editCost.value = formatVndNumber(Math.round(u * r));
       }
     }
     const editLapUsdEl = document.getElementById('editLapUsd');
@@ -6726,23 +6958,47 @@
         item.color = document.getElementById('editLapColor').value.trim();
         item.order = document.getElementById('editLapOrder').value.trim();
         item.usd = parseFloat(document.getElementById('editLapUsd').value) || 0;
-        item.rate = parseFloat(document.getElementById('editLapRate').value) || 25400;
-        item.costVnd = parseInt(document.getElementById('editLapCostVnd').value) || 0;
+        item.rate = parseVndInput(document.getElementById('editLapRate').value) || 25400;
+        item.costVnd = parseVndInput(document.getElementById('editLapCostVnd').value);
         item.card = document.getElementById('editLapCard').value.trim();
         item.tracking = document.getElementById('editLapTracking').value.trim();
         item.customStatus = document.getElementById('editLapCustomStatus').value.trim();
         item.link = document.getElementById('editLapLink').value.trim();
 
-        saveAll();
+        saveAll(true, `Sửa đơn Laptop: ${item.order}`);
         renderLap();
         closeEditLapOrderModal();
         showToast('Đã cập nhật thông tin đơn Laptop thành công!');
       });
     }
 
-    // Xóa mục (không dùng confirm)
+    // Xóa mục (không dùng confirm) - luôn lưu lịch sử trước khi xóa để hoàn tác
     window.deleteItem = function(target, id) {
-      recordStateForUndo();
+      let delTitle = 'Xóa dữ liệu';
+      if (target === 'phoneOrder') {
+        const it = phoneOrders.find(i => i.id === id);
+        delTitle = `Xóa đơn iPhone: ${it ? `${it.name} (${it.order})` : id}`;
+      } else if (target === 'phoneStock') {
+        const it = phoneStock.find(i => i.id === id);
+        delTitle = `Xóa tồn kho iPhone: ${it ? it.name : id}`;
+      } else if (target === 'phoneSold') {
+        const it = phoneSold.find(i => i.id === id);
+        delTitle = `Xóa đã bán iPhone: ${it ? it.name : id}`;
+      } else if (target === 'freelancer') {
+        const it = freelancerJobs.find(i => i.id === id);
+        delTitle = `Xóa đơn Checkout: ${it ? `${it.order} (${it.client || '--'})` : id}`;
+      } else if (target === 'lapOrder') {
+        const it = lapOrders.find(i => i.id === id);
+        delTitle = `Xóa đơn Laptop: ${it ? `${it.name} (${it.order})` : id}`;
+      } else if (target === 'lapStock') {
+        const it = lapStock.find(i => i.id === id);
+        delTitle = `Xóa tồn kho Laptop: ${it ? it.name : id}`;
+      } else if (target === 'lapSold') {
+        const it = lapSold.find(i => i.id === id);
+        delTitle = `Xóa đã bán Laptop: ${it ? it.name : id}`;
+      }
+
+      recordStateForUndo(delTitle, true);
       if (target === 'phoneOrder') phoneOrders = phoneOrders.filter(i => i.id !== id);
       else if (target === 'phoneStock') phoneStock = phoneStock.filter(i => i.id !== id);
       else if (target === 'phoneSold') phoneSold = phoneSold.filter(i => i.id !== id);
@@ -6751,28 +7007,33 @@
       else if (target === 'lapStock') lapStock = lapStock.filter(i => i.id !== id);
       else if (target === 'lapSold') lapSold = lapSold.filter(i => i.id !== id);
       saveAll(false);
+      updateSoldMonthFilterOptions();
       renderPhone();
       renderLap();
-      showToast('Đã xóa thành công! (Bấm "Quay lại" hoặc Ctrl+Z nếu xóa nhầm)');
+      renderSummary();
+      showToast('Đã xóa thành công! (Bấm "Quay lại" hoặc mở Lịch sử 100 để hoàn tác)');
     };
 
     window.deleteCustomer = function(id) {
       const c = customers.find(i => i.id === id);
       if (!c) return;
-      recordStateForUndo();
+      recordStateForUndo(`Xóa khách hàng: ${c.name}`, true);
       customers = customers.filter(i => i.id !== id);
       saveAll(false);
       populateCheckoutCustomerDropdowns();
       renderCustomers();
-      showToast(`Đã xóa khách hàng "${c.name}"! (Bấm "Quay lại" hoặc Ctrl+Z để phục hồi)`);
+      renderSummary();
+      showToast(`Đã xóa khách hàng "${c.name}"! (Bấm "Quay lại" hoặc mở Lịch sử 100 để phục hồi)`);
     };
 
     window.deleteExpenseItem = function(id) {
-      recordStateForUndo();
+      const exp = expenses.find(i => i.id === id);
+      recordStateForUndo(`Xóa ${exp ? `${exp.category}: ${exp.recipient}` : 'khoản chi'}`, true);
       expenses = expenses.filter(i => i.id !== id);
       saveAll(false);
       renderExpenses();
-      showToast('Đã xóa khoản chi thành công! (Bấm "Quay lại" nếu xóa nhầm)');
+      renderSummary();
+      showToast('Đã xóa khoản chi thành công! (Bấm "Quay lại" hoặc mở Lịch sử 100 để hoàn tác)');
     };
 
     // ==================== XỬ LÝ NHẬP KHO & CƯỚC (CHECK-IN) ====================
@@ -6818,7 +7079,7 @@
 
         const warehouse = document.getElementById('checkinWarehouseSelect').value || FIXED_STOCK_WAREHOUSE;
 
-        const shippingFee = parseFloat(document.getElementById('checkinShippingFee').value) || 0;
+        const shippingFee = parseVndInput(document.getElementById('checkinShippingFee').value);
         const imei = document.getElementById('checkinImei').value.trim();
 
         // Xử lý nén ảnh
@@ -6853,7 +7114,7 @@
           switchLapTab('stock');
         }
 
-        saveAll();
+        saveAll(true, `Nhập kho ${item.name} -> ${warehouse}`);
         closeCheckinModal();
         showToast(`Đã đưa "${item.name}" vào ${warehouse} thành công!`);
       });
@@ -6926,7 +7187,7 @@
           delete item.transferDate;
         }
 
-        saveAll();
+        saveAll(true, `Chuyển kho ${item.name} -> ${newWh}`);
         if (type === 'phone') renderPhone();
         else renderLap();
         closeChangeWhModal();
@@ -6965,7 +7226,7 @@
       const newImei = document.getElementById('editImeiInput').value.trim();
       item.imei = newImei;
 
-      saveAll();
+      saveAll(true, `Cập nhật IMEI/Serial: ${item.name}`);
       if (type === 'phone') renderPhone();
       else renderLap();
 
@@ -7025,7 +7286,7 @@
         const item = list.find(i => i.id === id);
         if (!item) return;
         const totalCost = (Number(item.costVnd) || 0) + (Number(item.shippingFee) || 0);
-        const sellPrice = parseFloat(e.target.value) || 0;
+        const sellPrice = parseVndInput(e.target.value);
         const profit = sellPrice - totalCost;
         const prevEl = document.getElementById('lapSellProfitPreview');
         if (prevEl) prevEl.textContent = formatVnd(profit);
@@ -7042,7 +7303,7 @@
         if (!item) return;
 
         const totalCost = (Number(item.costVnd) || 0) + (Number(item.shippingFee) || 0);
-        const sellPrice = parseFloat(document.getElementById('lapSellPrice').value) || 0;
+        const sellPrice = parseVndInput(document.getElementById('lapSellPrice').value);
         const profit = sellPrice - totalCost;
 
         const raw = document.getElementById('lapSellDate').value.split('-');
@@ -7082,16 +7343,18 @@
         if (currentSellType === 'phone') {
           phoneSold.unshift(soldItem);
           phoneStock = phoneStock.filter(i => i.id !== id);
+          updateSoldMonthFilterOptions();
           renderPhone();
           switchPhoneTab('sold');
         } else {
           lapSold.unshift(soldItem);
           lapStock = lapStock.filter(i => i.id !== id);
+          updateSoldMonthFilterOptions();
           renderLap();
           switchLapTab('sold');
         }
 
-        saveAll();
+        saveAll(true, `Xuất bán ${displayName} -> ${customerName}`);
         renderCustomers();
         closeLapSellModal();
         showToast(`Đã xuất bán "${displayName}" cho "${customerName}" & tính vào công nợ!`);
@@ -7283,7 +7546,7 @@
           switchLapTab('stock');
         }
 
-        saveAll();
+        saveAll(true, `Hoàn tác máy đã bán về kho: ${item.name}`);
         renderCustomers();
         closeRevertConfirmModal();
         showToast(`Đã hoàn tác "${item.name}" về Tồn Kho và thu hồi nợ thành công!`);
@@ -7317,7 +7580,7 @@
       const histNameHtml = (isCheckout && c.link)
         ? `<a href="${escapeHtmlAttr(normalizeExternalUrl(c.link))}" target="_blank" rel="noopener noreferrer" title="Mở link của khách" class="text-violet-700 hover:underline inline-flex items-center gap-1"><span>${escapeHtmlAttr(c.name)}</span><i class="ph ph-arrow-square-out text-xs"></i></a>`
         : escapeHtmlAttr(c.name);
-      document.getElementById('histCustTitle').innerHTML = `Hồ Sơ: ${histNameHtml} <span class="text-xs px-2 py-0.5 rounded-full ${isCheckout ? 'bg-violet-100 text-violet-700' : 'bg-teal-100 text-teal-700'} ml-1.5 font-semibold">${isCheckout ? 'Khách Checkout' : 'Khách Mua Bán'}</span>`;
+      document.getElementById('histCustTitle').innerHTML = `Hồ Sơ: ${histNameHtml} <span class="text-xs px-2 py-0.5 rounded-full ${isCheckout ? 'bg-violet-100 text-violet-700' : 'bg-teal-100 text-teal-700'} ml-1.5 font-semibold">${isCheckout ? 'Khách checkout' : 'Khách mua bán'}</span>`;
       document.getElementById('histCustPhone').textContent = `SĐT: ${c.phone || 'Chưa có'} | Địa chỉ: ${c.address || 'Chưa có'}`;
 
       const btnAddDebt = document.getElementById('btnHistAddManualDebt');
@@ -7472,7 +7735,7 @@
 
         const rawDate = document.getElementById('manualDebtDate').value.split('-');
         const formattedDate = `${rawDate[2]}/${rawDate[1]}/${rawDate[0]}`;
-        const amount = parseFloat(document.getElementById('manualDebtAmount').value) || 0;
+        const amount = parseVndInput(document.getElementById('manualDebtAmount').value);
         const reason = document.getElementById('manualDebtReason').value.trim();
         const tracking = document.getElementById('manualDebtTracking').value.trim();
 
@@ -7485,7 +7748,7 @@
           tracking: tracking
         });
 
-        saveAll();
+        saveAll(true, `Thêm nợ phát sinh (${c.name}): ${reason}`);
         renderCustomers();
         closeAddManualDebtModal();
         openCustomerHistoryModal(c.id);
@@ -7498,7 +7761,7 @@
       if (!c || !c.manualDebts) return;
 
       const removed = c.manualDebts.splice(idx, 1)[0];
-      saveAll();
+      saveAll(true, `Xóa khoản nợ (${c.name}): ${removed.reason}`);
       renderCustomers();
       openCustomerHistoryModal(c.id);
       showToast(`Đã xóa khoản nợ "${removed.reason}"!`);
@@ -7525,7 +7788,7 @@
       const c = customers.find(i => i.id === id);
       if (!c) return;
 
-      const amount = parseFloat(document.getElementById('payAmount').value) || 0;
+      const amount = parseVndInput(document.getElementById('payAmount').value);
       const raw = document.getElementById('payDate').value.split('-');
       const dateStr = `${raw[2]}/${raw[1]}/${raw[0]}`;
       const note = document.getElementById('payNote').value.trim();
@@ -7533,7 +7796,7 @@
       if (!c.payments) c.payments = [];
       c.payments.unshift({ amount, date: dateStr, note });
 
-      saveAll();
+      saveAll(true, `Thu tiền khách ${c.name}: ${formatVnd(amount)}`);
       renderCustomers();
       closePaymentModal();
       showToast(`Đã thu ${formatVnd(amount)} từ khách ${c.name}!`);
@@ -7698,7 +7961,7 @@
         } catch (err) {}
       }
 
-      saveAll();
+      saveAll(true, `Thêm ảnh thiết bị: ${item.name}`);
       if (currentGalleryType === 'phone') renderPhone();
       else renderLap();
       renderPhonePhotoGalleryContent();
@@ -7713,7 +7976,7 @@
       if (!item || !item.photos) return;
 
       item.photos.splice(idx, 1);
-      saveAll();
+      saveAll(true, `Xóa ảnh thiết bị: ${item.name}`);
       if (currentGalleryType === 'phone') renderPhone();
       else renderLap();
       renderPhonePhotoGalleryContent();
@@ -7821,6 +8084,7 @@
       const custCountEl = document.getElementById('bkSumCustCount');
       if (custCountEl) custCountEl.textContent = `${totalCust} khách`;
 
+      updateAutoBackupUI();
       modal.classList.remove('hidden');
     };
 
@@ -7829,15 +8093,58 @@
       if (modal) modal.classList.add('hidden');
     };
 
-    // Hàm sao lưu toàn bộ dữ liệu ra file JSON hoàn chỉnh (kèm undo stack & cấu hình)
-    window.backupSystemDataJson = function() {
+    // ==================== HỆ THỐNG AUTO SAO LƯU JSON VỀ MÁY TÍNH MỖI 12 GIỜ ====================
+    const AUTO_BACKUP_STORAGE_KEY = 'lee_shop_auto_backup_config';
+    let autoBackupTimerId = null;
+    let autoBackupDirHandle = null;
+    let autoBackupInProgress = false;
+
+    function loadAutoBackupConfig() {
+      const defaults = {
+        enabled: true,
+        intervalHours: 12,
+        lastBackupAt: null,
+        lastBackupFile: '',
+        lastBackupMethod: 'download',
+        initializedAt: Date.now()
+      };
+      try {
+        const raw = localStorage.getItem(AUTO_BACKUP_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            enabled: typeof parsed.enabled === 'boolean' ? parsed.enabled : true,
+            intervalHours: [1, 6, 12, 24].includes(Number(parsed.intervalHours)) ? Number(parsed.intervalHours) : 12,
+            lastBackupAt: parsed.lastBackupAt ? Number(parsed.lastBackupAt) : null,
+            lastBackupFile: parsed.lastBackupFile || '',
+            lastBackupMethod: parsed.lastBackupMethod || 'download',
+            initializedAt: parsed.initializedAt ? Number(parsed.initializedAt) : Date.now()
+          };
+        }
+      } catch (e) {}
+      return defaults;
+    }
+
+    let autoBackupConfig = loadAutoBackupConfig();
+
+    function saveAutoBackupConfig() {
+      try {
+        localStorage.setItem(AUTO_BACKUP_STORAGE_KEY, JSON.stringify(autoBackupConfig));
+      } catch (e) {}
+    }
+
+    function buildFullBackupPayload(isAuto = false) {
       const now = new Date();
       const datePart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const timePart = `${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
+      const prefix = isAuto ? 'LeeShop_AutoBackup' : 'LeeShop_FullBackup';
+      const fileName = `${prefix}_${datePart}_${timePart}.json`;
 
       const fullData = {
         _system: "LEE_SHOP_US_ORDER_HUB",
         _version: "2.5.0",
+        _backupType: isAuto ? "AUTO_SCHEDULED" : "MANUAL",
+        _autoIntervalHours: autoBackupConfig.intervalHours,
         _backupDate: now.toISOString(),
         _deviceId: myDeviceId || "UNKNOWN",
         _room: syncRoomId || "lee-shop",
@@ -7859,22 +8166,283 @@
           redoStack: redoStack.slice(-20)
         }
       };
+      return { fileName, jsonStr: JSON.stringify(fullData, null, 2), now };
+    }
 
-      const jsonStr = JSON.stringify(fullData, null, 2);
+    function triggerBrowserJsonDownload(fileName, jsonStr) {
       const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", url);
-      downloadAnchor.setAttribute("download", `LeeShop_FullBackup_${datePart}_${timePart}.json`);
+      downloadAnchor.setAttribute("download", fileName);
+      downloadAnchor.style.display = 'none';
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+    }
+
+    async function saveBackupFileToComputer(isAuto = false) {
+      const { fileName, jsonStr, now } = buildFullBackupPayload(isAuto);
+      let savedMethod = 'download';
+
+      // Nếu người dùng đã chọn thư mục cố định bằng File System Access API (Chrome/Edge)
+      if (autoBackupDirHandle) {
+        try {
+          let perm = 'granted';
+          if (typeof autoBackupDirHandle.queryPermission === 'function') {
+            perm = await autoBackupDirHandle.queryPermission({ mode: 'readwrite' });
+          }
+          if (perm === 'granted') {
+            const fileHandle = await autoBackupDirHandle.getFileHandle(fileName, { create: true });
+            const writable = await fileHandle.createWritable();
+            await writable.write(jsonStr);
+            await writable.close();
+            savedMethod = 'folder';
+          } else {
+            triggerBrowserJsonDownload(fileName, jsonStr);
+          }
+        } catch (err) {
+          console.warn('Ghi trực tiếp thư mục thất bại, chuyển sang tải về Downloads:', err);
+          triggerBrowserJsonDownload(fileName, jsonStr);
+        }
+      } else {
+        triggerBrowserJsonDownload(fileName, jsonStr);
+      }
+
+      return { fileName, savedMethod, timestamp: now.getTime() };
+    }
+
+    function formatBackupTimestamp(ts) {
+      if (!ts) return 'Chưa chạy';
+      const d = new Date(ts);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mo = String(d.getMonth() + 1).padStart(2, '0');
+      return `${hh}:${mm}:${ss} - ${dd}/${mo}/${d.getFullYear()}`;
+    }
+
+    function updateAutoBackupUI() {
+      const cfg = autoBackupConfig;
+      const intervalMs = cfg.intervalHours * 3600 * 1000;
+      const baseTime = cfg.lastBackupAt || cfg.initializedAt || Date.now();
+      const nextTime = baseTime + intervalMs;
+      const remainMs = Math.max(0, nextTime - Date.now());
+
+      const headerPill = document.getElementById('headerAutoBackupPill');
+      if (headerPill) {
+        if (cfg.enabled) {
+          headerPill.className = 'shrink-0 inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 text-[10px] font-extrabold transition shadow-xs cursor-pointer whitespace-nowrap';
+          headerPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>Auto ${cfg.intervalHours}h`;
+        } else {
+          headerPill.className = 'shrink-0 inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-500 hover:bg-slate-200 text-[10px] font-bold transition shadow-xs cursor-pointer whitespace-nowrap';
+          headerPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Tắt Auto`;
+        }
+      }
+
+      const toggleEl = document.getElementById('autoBackupEnabledToggle');
+      if (toggleEl) toggleEl.checked = cfg.enabled;
+
+      const selectEl = document.getElementById('autoBackupIntervalSelect');
+      if (selectEl) selectEl.value = String(cfg.intervalHours);
+
+      const badgeEl = document.getElementById('autoBackupStatusBadge');
+      if (badgeEl) {
+        if (cfg.enabled) {
+          badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200';
+          badgeEl.textContent = `Đang bật (${cfg.intervalHours}h)`;
+        } else {
+          badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600 border border-slate-300';
+          badgeEl.textContent = 'Đang tạm tắt';
+        }
+      }
+
+      const lastTimeEl = document.getElementById('autoBackupLastTimeLabel');
+      if (lastTimeEl) lastTimeEl.textContent = formatBackupTimestamp(cfg.lastBackupAt);
+
+      const lastFileEl = document.getElementById('autoBackupLastFileLabel');
+      if (lastFileEl) lastFileEl.textContent = cfg.lastBackupFile || 'Chưa có file tự động';
+
+      const nextCountEl = document.getElementById('autoBackupNextCountdownLabel');
+      const nextClockEl = document.getElementById('autoBackupNextClockLabel');
+      if (nextCountEl && nextClockEl) {
+        if (!cfg.enabled) {
+          nextCountEl.textContent = 'Đang tắt';
+          nextCountEl.className = 'font-bold text-slate-400 block mt-0.5';
+          nextClockEl.textContent = 'Bật lại để hẹn giờ';
+        } else if (remainMs <= 0) {
+          nextCountEl.textContent = 'Sắp sao lưu ngay...';
+          nextCountEl.className = 'font-extrabold text-emerald-600 block mt-0.5';
+          nextClockEl.textContent = formatBackupTimestamp(Date.now());
+        } else {
+          const totalMins = Math.ceil(remainMs / 60000);
+          const hrs = Math.floor(totalMins / 60);
+          const mins = totalMins % 60;
+          nextCountEl.textContent = hrs > 0 ? `Còn ${hrs} giờ ${mins} phút` : `Còn ${mins} phút`;
+          nextCountEl.className = 'font-extrabold text-blue-700 block mt-0.5';
+          nextClockEl.textContent = `Lúc ${formatBackupTimestamp(nextTime)}`;
+        }
+      }
+
+      const folderEl = document.getElementById('autoBackupFolderLabel');
+      if (folderEl) {
+        folderEl.textContent = autoBackupDirHandle
+          ? `Thư mục đã chọn: ${autoBackupDirHandle.name}`
+          : 'Thư mục Tải xuống (Downloads)';
+      }
+
+      const pickBtn = document.getElementById('btnPickBackupFolder');
+      if (pickBtn) {
+        if (typeof window.showDirectoryPicker !== 'function') {
+          pickBtn.classList.add('hidden');
+        } else {
+          pickBtn.classList.remove('hidden');
+        }
+      }
+    }
+
+    async function checkAndRunAutoBackup(force = false) {
+      if (autoBackupInProgress) return;
+      // Đọc lại config mới nhất từ localStorage để tránh 2 tab cùng tải trùng 1 lúc
+      autoBackupConfig = loadAutoBackupConfig();
+      if (!force && !autoBackupConfig.enabled) {
+        updateAutoBackupUI();
+        return;
+      }
+
+      const intervalMs = autoBackupConfig.intervalHours * 3600 * 1000;
+      const baseTime = autoBackupConfig.lastBackupAt || autoBackupConfig.initializedAt || Date.now();
+      const elapsed = Date.now() - baseTime;
+
+      if (!force && elapsed < intervalMs) {
+        updateAutoBackupUI();
+        return;
+      }
+
+      autoBackupInProgress = true;
+      try {
+        // Ghi 1 mốc sao lưu vào Lịch sử (100) trước khi xuất file JSON
+        recordStateForUndo(
+          force ? 'Sao lưu Auto JSON về máy (Thủ công)' : `Auto sao lưu JSON về máy (Mỗi ${autoBackupConfig.intervalHours}h)`,
+          true
+        );
+
+        // Đánh dấu mốc thời gian trước khi tải để các tab khác không chạy trùng
+        const triggerTime = Date.now();
+        autoBackupConfig.lastBackupAt = triggerTime;
+        saveAutoBackupConfig();
+
+        const result = await saveBackupFileToComputer(true);
+        autoBackupConfig.lastBackupAt = result.timestamp;
+        autoBackupConfig.lastBackupFile = result.fileName;
+        autoBackupConfig.lastBackupMethod = result.savedMethod;
+        saveAutoBackupConfig();
+        updateAutoBackupUI();
+
+        const destText = result.savedMethod === 'folder' && autoBackupDirHandle
+          ? `thư mục "${autoBackupDirHandle.name}"`
+          : 'máy tính (Downloads)';
+
+        if (typeof addConsoleLog === 'function') {
+          addConsoleLog('INFO', `Auto sao lưu (${autoBackupConfig.intervalHours}h): Đã lưu ${result.fileName} về ${destText}`);
+        }
+        showToast(`Đã tự động sao lưu JSON về ${destText}: ${result.fileName}`);
+      } catch (err) {
+        console.warn('Lỗi auto sao lưu JSON:', err);
+        if (typeof addConsoleLog === 'function') {
+          addConsoleLog('ERROR', `Lỗi auto sao lưu JSON: ${err.message}`);
+        }
+      } finally {
+        autoBackupInProgress = false;
+      }
+    }
+
+    function initAutoBackupScheduler() {
+      autoBackupConfig = loadAutoBackupConfig();
+      if (!autoBackupConfig.initializedAt) {
+        autoBackupConfig.initializedAt = Date.now();
+      }
+      saveAutoBackupConfig();
+      updateAutoBackupUI();
+
+      if (autoBackupTimerId) {
+        clearInterval(autoBackupTimerId);
+        autoBackupTimerId = null;
+      }
+
+      // Kiểm tra 1 lần sau khi dữ liệu đã nạp (3.5s) để tự sao lưu ngay nếu đã quá 12h từ lần trước
+      setTimeout(() => {
+        checkAndRunAutoBackup(false);
+      }, 3500);
+
+      // Kiểm tra định kỳ mỗi 60 giây & cập nhật đồng hồ đếm ngược
+      autoBackupTimerId = setInterval(() => {
+        checkAndRunAutoBackup(false);
+      }, 60 * 1000);
+    }
+
+    window.toggleAutoBackupEnabled = function(isChecked) {
+      autoBackupConfig.enabled = Boolean(isChecked);
+      if (autoBackupConfig.enabled && !autoBackupConfig.lastBackupAt) {
+        autoBackupConfig.initializedAt = Date.now();
+      }
+      saveAutoBackupConfig();
+      updateAutoBackupUI();
+      showToast(autoBackupConfig.enabled
+        ? `Đã bật tự động sao lưu JSON về máy mỗi ${autoBackupConfig.intervalHours} giờ!`
+        : 'Đã tạm tắt tự động sao lưu JSON.');
+    };
+
+    window.changeAutoBackupInterval = function(hoursVal) {
+      const hrs = Number(hoursVal) || 12;
+      autoBackupConfig.intervalHours = hrs;
+      saveAutoBackupConfig();
+      updateAutoBackupUI();
+      showToast(`Đã đổi chu kỳ tự động sao lưu thành mỗi ${hrs} giờ!`);
+    };
+
+    window.pickAutoBackupFolder = async function() {
+      if (typeof window.showDirectoryPicker !== 'function') {
+        showToast('Trình duyệt hiện tại không hỗ trợ chọn thư mục trực tiếp; file sẽ tự lưu vào Downloads.', 'error');
+        return;
+      }
+      try {
+        const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        autoBackupDirHandle = dirHandle;
+        updateAutoBackupUI();
+        if (typeof addConsoleLog === 'function') {
+          addConsoleLog('INFO', `Đã chọn thư mục lưu auto backup trực tiếp: ${dirHandle.name}`);
+        }
+        showToast(`Đã chọn thư mục "${dirHandle.name}" để tự động lưu file JSON!`);
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('Không thể mở hộp thoại chọn thư mục, hệ thống sẽ lưu về thư mục Downloads.', 'error');
+        }
+      }
+    };
+
+    window.runAutoBackupNow = function() {
+      checkAndRunAutoBackup(true);
+    };
+
+    // Hàm sao lưu toàn bộ dữ liệu ra file JSON hoàn chỉnh (kèm undo stack & cấu hình)
+    window.backupSystemDataJson = async function(skipHistoryRecord = false) {
+      if (!skipHistoryRecord) {
+        recordStateForUndo('Sao lưu toàn bộ dữ liệu JSON về máy', true);
+      }
+      const result = await saveBackupFileToComputer(false);
+      autoBackupConfig.lastBackupAt = result.timestamp;
+      autoBackupConfig.lastBackupFile = result.fileName;
+      autoBackupConfig.lastBackupMethod = result.savedMethod;
+      saveAutoBackupConfig();
+      updateAutoBackupUI();
 
       if (typeof addConsoleLog === 'function') {
-        addConsoleLog('INFO', `Đã xuất file sao lưu hệ thống toàn diện: LeeShop_FullBackup_${datePart}_${timePart}.json`);
+        addConsoleLog('INFO', `Đã xuất file sao lưu hệ thống toàn diện: ${result.fileName}`);
       }
-      showToast('Đã tải bản sao lưu toàn bộ hệ thống JSON về máy tính!');
+      showToast(`Đã tải bản sao lưu toàn bộ hệ thống JSON về máy tính (${result.fileName})!`);
     };
 
     // Hàm khôi phục toàn bộ dữ liệu từ file JSON và tự động đẩy ngay lên Firebase Cloud
@@ -7894,8 +8462,9 @@
             return;
           }
 
-          // Ghi lại trạng thái trước khi khôi phục vào undo stack để có thể quay lại nếu muốn
-          recordStateForUndo(`Trước khi khôi phục từ file (${file.name})`);
+          // Ghi lại trạng thái trước khi khôi phục vào undo stack để luôn có thể hoàn tác
+          recordStateForUndo(`Trước khi khôi phục từ file (${file.name})`, true);
+          const preRestoreSnapshot = undoStack[undoStack.length - 1];
 
           // Nạp dữ liệu vào bộ nhớ
           phoneOrders = sourceData.phoneOrders || [];
@@ -7910,10 +8479,12 @@
           expenses = sourceData.expenses || [];
           customers = sourceData.customers || [];
 
-          // Nếu có undo stack kèm theo thì khôi phục lại
-          if (parsed.undoHistory && parsed.undoHistory.undoStack) {
-            undoStack = parsed.undoHistory.undoStack;
-            redoStack = parsed.undoHistory.redoStack || [];
+          // Gộp lịch sử từ file backup (nếu có) nhưng LUÔN giữ mốc trước khi khôi phục ở trên cùng để hoàn tác ngay
+          if (parsed.undoHistory && Array.isArray(parsed.undoHistory.undoStack)) {
+            const merged = [...parsed.undoHistory.undoStack];
+            if (preRestoreSnapshot) merged.push(preRestoreSnapshot);
+            undoStack = merged.slice(-MAX_HISTORY);
+            redoStack = [];
             persistUndoStacks();
             updateUndoRedoButtons();
           }
@@ -7981,11 +8552,14 @@
       const autoBackup = document.getElementById('resetAutoBackupChk')?.checked;
       const syncCloud = document.getElementById('resetSyncCloudChk')?.checked;
 
+      // LUÔN ghi lại toàn bộ dữ liệu trước khi Reset vào Lịch sử (100) để có thể hoàn tác ngay nếu bấm nhầm
+      recordStateForUndo('Trước khi Reset toàn bộ dữ liệu về 0', true);
+
       if (autoBackup) {
-        try { window.backupSystemDataJson(); } catch (e) {}
+        try { await window.backupSystemDataJson(true); } catch (e) {}
       }
 
-      // Xóa trắng toàn bộ dữ liệu trong bộ nhớ
+      // Xóa trắng toàn bộ dữ liệu trong bộ nhớ (giữ lại undoStack trong Lịch sử 100 để hoàn tác)
       phoneOrders = [];
       phoneStock = [];
       phoneSold = [];
@@ -7999,8 +8573,8 @@
       customers = [];
       selectedCheckoutClient = 'ALL';
 
-      undoStack.length = 0;
       redoStack.length = 0;
+      persistUndoStacks();
       lastCommittedData = cloneStateData();
 
       window.phoneOrders = phoneOrders;
@@ -8015,10 +8589,9 @@
       window.expenses = expenses;
       window.customers = customers;
 
-      // Xóa sạch bộ nhớ đệm trên trình duyệt
+      // Xóa bộ nhớ đệm dữ liệu trên trình duyệt nhưng giữ nguyên Lịch sử (100) để hoàn tác
       try {
         localStorage.removeItem('lee_shop_local_cache');
-        localStorage.removeItem('lee_shop_undo_stack');
         localStorage.removeItem('lee_shop_redo_stack');
         localStorage.removeItem('lee_shop_pending_sync');
       } catch (e) {}
@@ -8206,6 +8779,7 @@
       updateUndoRedoButtons();
       switchMainModule('summary');
       initCloudSync();
+      initAutoBackupScheduler();
     });
   </script>
 </body>
