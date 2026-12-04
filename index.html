@@ -451,7 +451,12 @@
             <p class="text-[11px] text-slate-400">Dữ liệu KPI, bảng đơn và tổng kết sẽ tự động cập nhật theo tháng đã chọn</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="btnOpenSheetSync" onclick="openSheetSyncModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition cursor-pointer shadow-xs" title="Cấu hình tự động ghi Tracking vào Google Sheet của từng khách">
+            <span id="sheetSyncStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <i class="ph ph-table text-sm text-emerald-600"></i>
+            <span id="sheetSyncBtnLabel">Auto Sheet: Chưa cài</span>
+          </button>
           <span class="text-xs text-slate-500 font-semibold">Chọn tháng:</span>
           <select id="filterCheckoutMonth" onchange="renderFreelancer()" class="px-3 py-1.5 border border-violet-300 rounded-xl outline-none font-bold text-xs text-violet-900 bg-violet-50/60 hover:bg-violet-50 focus:ring-2 focus:ring-violet-500 transition cursor-pointer shadow-xs">
             <option value="ALL">Tất cả các tháng</option>
@@ -629,14 +634,18 @@
         </form>
       </div>
 
-      <!-- THANH CHUYỂN TAB CON CHECKOUT: ĐƠN ĐANG CHẠY vs CHỜ HOÀN TIỀN -->
+      <!-- THANH CHUYỂN TAB CON CHECKOUT: CHECKOUT | ĐƠN KHÁCH LẺ | CHỜ HOÀN TIỀN -->
       <div class="flex items-center gap-1.5 sm:gap-2 border-b border-slate-200 overflow-x-auto no-scrollbar whitespace-nowrap">
-        <button id="tabCheckoutActive" onclick="switchCheckoutTab('active')" class="px-4 py-2 border-b-2 border-violet-600 text-violet-700 font-bold text-xs flex items-center gap-2 transition">
-          <i class="ph ph-shopping-bag"></i> 1. Đơn Đang Chạy
+        <button id="tabCheckoutActive" onclick="switchCheckoutTab('active')" class="shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 border-b-2 border-violet-600 text-violet-700 font-bold text-xs flex items-center gap-1.5 sm:gap-2 transition">
+          <i class="ph ph-shopping-bag"></i> 1. Checkout
           <span id="badgeCheckoutActiveCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-violet-100 text-violet-800 font-bold">0</span>
         </button>
-        <button id="tabCheckoutRefund" onclick="switchCheckoutTab('refund')" class="px-4 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-xs flex items-center gap-2 transition">
-          <i class="ph ph-arrow-counter-clockwise text-amber-600"></i> 2. Chờ Hoàn Tiền
+        <button id="tabCheckoutRetailTrack" onclick="switchCheckoutTab('retailTrack')" class="shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-xs flex items-center gap-1.5 sm:gap-2 transition">
+          <i class="ph ph-truck text-sky-600"></i> 2. Đơn khách lẻ
+          <span id="badgeCheckoutRetailTrackCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-sky-100 text-sky-800 font-bold">0</span>
+        </button>
+        <button id="tabCheckoutRefund" onclick="switchCheckoutTab('refund')" class="shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-xs flex items-center gap-1.5 sm:gap-2 transition">
+          <i class="ph ph-arrow-counter-clockwise text-amber-600"></i> 3. Chờ Hoàn Tiền
           <span id="badgeCheckoutRefundCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-800 font-bold">0</span>
         </button>
       </div>
@@ -675,6 +684,41 @@
               </tr>
             </thead>
             <tbody id="tbodyFreelancer" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- BẢNG MỤC RIÊNG: ĐƠN KHÁCH LẺ (CÁC ĐƠN ĐÃ THÊM TRACKING & CHƯA GIAO) -->
+      <div id="sectionCheckoutRetailTrack" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden hidden">
+        <div class="p-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-sky-50/50">
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white">
+              <i class="ph ph-magnifying-glass text-slate-400"></i>
+              <input type="text" id="searchCheckoutRetailTrack" placeholder="Tìm theo mã order, tracking, khách, kho..." class="text-xs outline-none w-full sm:w-64">
+            </div>
+          </div>
+          <span class="text-xs text-sky-800 font-medium flex items-center gap-1">
+            <i class="ph ph-info text-sky-600"></i> Tự động hiện đơn đã thêm Tracking; chọn <strong>đã giao</strong> đơn sẽ tự ẩn khỏi mục này
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs whitespace-nowrap">
+            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="px-3 py-2.5">Ngày</th>
+                <th class="px-3 py-2.5">Tên Acc</th>
+                <th class="px-3 py-2.5">Mã Order</th>
+                <th class="px-3 py-2.5">Khách hàng</th>
+                <th class="px-3 py-2.5">Kho</th>
+                <th class="px-3 py-2.5">Website</th>
+                <th class="px-3 py-2.5">Mã Tracking</th>
+                <th class="px-3 py-2.5 text-center">Trạng thái tracking</th>
+                <th class="px-3 py-2.5 text-right font-bold text-blue-700">Doanh thu</th>
+                <th class="px-3 py-2.5 text-center">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyCheckoutRetailTrack" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
@@ -1079,7 +1123,7 @@
           <span class="w-2 h-2 rounded-full bg-teal-600"></span>
           + Thêm Khách Hàng / Đối Tác Mới Vào Danh Bạ
         </h2>
-        <form id="addCustomerForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
+        <form id="addCustomerForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Hệ khách hàng *</label>
             <select id="custCategory" onchange="toggleCustCategoryFields()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-teal-500 outline-none font-bold text-teal-800 bg-teal-50/50">
@@ -1099,21 +1143,13 @@
             <label class="block font-semibold text-slate-600 mb-1">Địa chỉ / Khu vực</label>
             <input type="text" id="custAddress" placeholder="Hà Nội, Hải Phòng..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-teal-500 outline-none">
           </div>
-          <div>
-            <label class="block font-semibold text-slate-600 mb-1">Phân loại cụ thể</label>
-            <select id="custType" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-teal-500 outline-none">
-              <option value="Khách lẻ">Khách lẻ</option>
-              <option value="Khách thợ / Sỉ">Khách thợ / Sỉ</option>
-              <option value="Cộng tác viên (CTV)">Cộng tác viên (CTV)</option>
-            </select>
-          </div>
           <div class="flex items-end">
             <button type="submit" class="w-full bg-teal-600 text-white font-semibold py-1.5 px-4 rounded-lg hover:bg-teal-700 transition flex items-center justify-center gap-1.5 shadow-sm">
               <i class="ph ph-user-plus text-base"></i>
               <span>Lưu Danh Bạ</span>
             </button>
           </div>
-          <div id="custLinkGroup" class="hidden sm:col-span-2 lg:col-span-6">
+          <div id="custLinkGroup" class="hidden sm:col-span-2 lg:col-span-5">
             <label class="block font-semibold text-violet-700 mb-1 flex items-center gap-1">
               <i class="ph ph-link-simple text-sm"></i>
               <span>Đường link khách Checkout (dán URL để bấm trực tiếp vào tên khách là mở)</span>
@@ -1150,7 +1186,6 @@
               <tr id="theadCustomerRow">
                 <th class="px-3 py-2.5">Khách hàng</th>
                 <th class="px-3 py-2.5">Số điện thoại / Địa chỉ</th>
-                <th class="px-3 py-2.5">Phân loại</th>
                 <th class="px-3 py-2.5 text-center">Số máy đã mua</th>
                 <th class="px-3 py-2.5 text-right">Tổng tiền hàng</th>
                 <th class="px-3 py-2.5 text-right text-emerald-600">Đã trả</th>
@@ -2167,6 +2202,9 @@
             <i class="ph ph-trash"></i> Hủy tracking
           </button>
           <div class="flex gap-2 ml-auto">
+            <button type="button" id="btnPushTrackingToSheet" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 font-semibold transition flex items-center gap-1 hidden cursor-pointer">
+              <i class="ph ph-paper-plane-tilt"></i> Ghi vào Sheet
+            </button>
             <button type="button" id="btnEditFromViewTracking" class="px-3 py-1.5 rounded-lg bg-violet-50 text-violet-700 hover:bg-violet-100 font-semibold transition flex items-center gap-1">
               <i class="ph ph-pencil-simple"></i> Cập nhật
             </button>
@@ -2769,6 +2807,119 @@
           <button type="submit" class="px-4 py-1.5 rounded-lg bg-violet-600 text-white font-semibold hover:bg-violet-700 shadow-sm">Lưu Đường Link</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL CHỈNH SỬA THÔNG TIN KHÁCH HÀNG -->
+  <div id="editCustomerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden animate-in fade-in duration-150">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-2.5 mb-3">
+        <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+          <i class="ph ph-user-circle-gear text-teal-600 text-lg"></i>
+          Chỉnh Sửa Thông Tin Khách Hàng
+        </h3>
+        <button type="button" onclick="closeEditCustomerModal()" class="text-slate-400 hover:text-slate-600"><i class="ph ph-x text-lg"></i></button>
+      </div>
+      <form id="editCustomerForm" class="space-y-3 text-xs">
+        <input type="hidden" id="editCustId">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Hệ khách hàng *</label>
+            <select id="editCustCategory" onchange="toggleEditCustCategoryFields()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-teal-500 outline-none font-bold text-teal-800 bg-teal-50/50">
+              <option value="retail">Khách mua bán</option>
+              <option value="checkout">Khách checkout</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Tên khách hàng *</label>
+            <input type="text" id="editCustName" required placeholder="Nhập tên khách hàng..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-teal-500 outline-none font-semibold text-slate-900">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Số điện thoại / Zalo</label>
+            <input type="text" id="editCustPhone" placeholder="0987654321" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-teal-500 outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Địa chỉ / Khu vực</label>
+            <input type="text" id="editCustAddress" placeholder="Hà Nội, TP.HCM..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-teal-500 outline-none">
+          </div>
+        </div>
+        <div id="editCustLinkGroup" class="hidden">
+          <label class="block font-semibold text-violet-700 mb-1 flex items-center gap-1">
+            <i class="ph ph-link-simple text-sm"></i>
+            <span>Đường link khách Checkout</span>
+          </label>
+          <input type="text" id="editCustLinkField" placeholder="https://docs.google.com/... (để trống nếu không dùng)" class="w-full px-2.5 py-1.5 border border-violet-300 bg-violet-50/40 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none text-slate-800">
+        </div>
+        <div class="pt-2 flex justify-end gap-2 border-t">
+          <button type="button" onclick="closeEditCustomerModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 cursor-pointer">Hủy</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-teal-600 text-white font-semibold hover:bg-teal-700 shadow-sm cursor-pointer">Lưu Thông Tin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CẤU HÌNH TỰ ĐỘNG GHI TRACKING VÀO GOOGLE SHEET KHÁCH HÀNG -->
+  <div id="sheetSyncModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden animate-in fade-in duration-150">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl font-bold">
+            <i class="ph ph-table"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Tự Động Ghi Tracking Vào Google Sheet Khách</h3>
+            <p class="text-[11px] text-slate-500">Cài 1 link Google Apps Script duy nhất, tự động tìm đúng Mã Order & điền Tracking vào mọi Sheet khách</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeSheetSyncModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i class="ph ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">URL Google Apps Script Web App (cài 1 lần dùng chung mọi khách):</label>
+          <input type="url" id="sheetSyncUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none font-semibold text-slate-700">
+          <input type="checkbox" id="sheetSyncAutoToggle" checked class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+          <span>Tự động ghi Tracking sang Google Sheet của khách ngay khi bấm Lưu Tracking</span>
+        </label>
+      </div>
+
+      <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="font-bold text-slate-800 flex items-center gap-1.5">
+            <i class="ph ph-code text-emerald-600 text-base"></i> Mã Google Apps Script (Copy dán 1 lần duy nhất)
+          </span>
+          <button type="button" onclick="copyAppsScriptTemplate()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-xs transition flex items-center gap-1 cursor-pointer">
+            <i class="ph ph-copy"></i> Copy Mã Script
+          </button>
+        </div>
+        <ol class="list-decimal pl-4 space-y-1 text-[11px] text-slate-600">
+          <li>Vào <strong>script.google.com</strong> (đăng nhập bằng Gmail chủ sở hữu các Sheet khách) &rarr; bấm <strong>Dự án mới (New project)</strong>.</li>
+          <li>Xóa hết code mặc định, bấm <strong>Copy Mã Script</strong> ở trên rồi dán vào và bấm Lưu (Ctrl+S).</li>
+          <li>Bấm <strong>Triển khai (Deploy)</strong> &rarr; <strong>Tùy chọn triển khai mới (New deployment)</strong> &rarr; chọn loại <strong>Ứng dụng web (Web app)</strong> &rarr; Thực thi với tư cách: <strong>Tôi (Me)</strong> &rarr; Quyền truy cập: <strong>Bất kỳ ai (Anyone)</strong> &rarr; bấm <strong>Triển khai</strong> &rarr; cấp quyền.</li>
+          <li>Copy đường link <code>https://script.google.com/macros/s/.../exec</code> dán vào ô phía trên và bấm <strong>Lưu Cấu Hình</strong>.</li>
+        </ol>
+        <pre id="appsScriptCodePreview" class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-[10px] font-mono overflow-x-auto max-h-44 select-all leading-relaxed"></pre>
+      </div>
+
+      <div class="pt-2 border-t flex items-center justify-between gap-2 flex-wrap">
+        <button type="button" onclick="clearSheetSyncConfig()" class="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold text-xs transition cursor-pointer">
+          Ngắt kết nối
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeSheetSyncModal()" class="px-3.5 py-1.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 font-semibold text-xs transition cursor-pointer">
+            Đóng
+          </button>
+          <button type="button" onclick="saveSheetSyncConfig()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+            <i class="ph ph-check-circle"></i> Lưu Cấu Hình
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -3809,26 +3960,32 @@
     window.renderCheckoutWarehouseManagerList = renderCheckoutWarehouseManagerList;
     window.renderStockWarehouseManagerList = renderStockWarehouseManagerList;
 
-    // --- TAB CHUYỂN ĐỔI PHÂN HỆ CHECKOUT: ĐƠN ĐANG CHẠY vs CHỜ HOÀN TIỀN ---
-    let currentCheckoutTab = 'active'; // 'active' hoặc 'refund'
+    // --- TAB CHUYỂN ĐỔI PHÂN HỆ CHECKOUT: CHECKOUT | ĐƠN KHÁCH LẺ | CHỜ HOÀN TIỀN ---
+    let currentCheckoutTab = 'active'; // 'active', 'retailTrack', 'refund'
     window.switchCheckoutTab = function(tab) {
       currentCheckoutTab = tab;
       const btnActive = document.getElementById('tabCheckoutActive');
+      const btnRetail = document.getElementById('tabCheckoutRetailTrack');
       const btnRefund = document.getElementById('tabCheckoutRefund');
       const secActive = document.getElementById('sectionCheckoutActive');
+      const secRetail = document.getElementById('sectionCheckoutRetailTrack');
       const secRefund = document.getElementById('sectionCheckoutRefund');
 
-      if (tab === 'active') {
-        btnActive.className = 'shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 border-b-2 border-violet-600 text-violet-700 font-bold text-xs flex items-center gap-1.5 sm:gap-2 transition';
-        btnRefund.className = 'shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-xs flex items-center gap-1.5 sm:gap-2 transition';
-        if (secActive) secActive.classList.remove('hidden');
-        if (secRefund) secRefund.classList.add('hidden');
-      } else {
-        btnActive.className = 'shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-xs flex items-center gap-1.5 sm:gap-2 transition';
-        btnRefund.className = 'shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 border-b-2 border-amber-600 text-amber-700 font-bold text-xs flex items-center gap-1.5 sm:gap-2 transition';
-        if (secActive) secActive.classList.add('hidden');
-        if (secRefund) secRefund.classList.remove('hidden');
-      }
+      const inactiveCls = 'shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-xs flex items-center gap-1.5 sm:gap-2 transition';
+      if (btnActive) btnActive.className = tab === 'active'
+        ? 'shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 border-b-2 border-violet-600 text-violet-700 font-bold text-xs flex items-center gap-1.5 sm:gap-2 transition'
+        : inactiveCls;
+      if (btnRetail) btnRetail.className = tab === 'retailTrack'
+        ? 'shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 border-b-2 border-sky-600 text-sky-700 font-bold text-xs flex items-center gap-1.5 sm:gap-2 transition'
+        : inactiveCls;
+      if (btnRefund) btnRefund.className = tab === 'refund'
+        ? 'shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 border-b-2 border-amber-600 text-amber-700 font-bold text-xs flex items-center gap-1.5 sm:gap-2 transition'
+        : inactiveCls;
+
+      if (secActive) secActive.classList.toggle('hidden', tab !== 'active');
+      if (secRetail) secRetail.classList.toggle('hidden', tab !== 'retailTrack');
+      if (secRefund) secRefund.classList.toggle('hidden', tab !== 'refund');
+
       renderFreelancer();
     };
 
@@ -4463,25 +4620,29 @@
       renderFreelancer();
     };
 
-    function renderCheckoutClientTabs(activeJobs) {
+    function renderCheckoutClientTabs(activeJobs, monthFilter = 'ALL') {
       const container = document.getElementById('checkoutClientTabsContainer');
       const banner = document.getElementById('checkoutSelectedClientBanner');
       if (!container) return;
 
-      // Gom danh sách khách hàng từ danh bạ (nhóm checkout) và từ các đơn thực tế
+      // Gom danh sách khách hàng từ các đơn thực tế trong kỳ
       const clientCountMap = {};
       activeJobs.forEach(job => {
         const cName = job.client ? job.client.trim() : 'Chưa gán khách';
         clientCountMap[cName] = (clientCountMap[cName] || 0) + 1;
       });
 
-      // Bổ sung các khách có trong danh bạ checkout nhưng chưa có đơn
-      const checkoutCusts = customers.filter(c => c.category === 'checkout');
-      checkoutCusts.forEach(c => {
-        if (!clientCountMap[c.name]) {
-          clientCountMap[c.name] = 0;
-        }
-      });
+      // Chỉ bổ sung khách có 0 đơn khi đang xem "Tất cả các tháng"; khi lọc theo tháng cụ thể thì ẩn khách không có đơn
+      if (monthFilter === 'ALL') {
+        const checkoutCusts = customers.filter(c => c.category === 'checkout');
+        checkoutCusts.forEach(c => {
+          if (!clientCountMap[c.name]) {
+            clientCountMap[c.name] = 0;
+          }
+        });
+      } else if (selectedCheckoutClient !== 'ALL' && !clientCountMap[selectedCheckoutClient]) {
+        selectedCheckoutClient = 'ALL';
+      }
 
       const clientNames = Object.keys(clientCountMap).sort((a, b) => {
         return clientCountMap[b] - clientCountMap[a];
@@ -4559,12 +4720,29 @@
       const activeJobs = freelancerJobs.filter(i => (i.orderStatus || 'order') !== 'chờ hoàn tiền');
       const refundJobs = freelancerJobs.filter(i => (i.orderStatus || 'order') === 'chờ hoàn tiền');
 
-      // Cập nhật các Tab con khách hàng
-      renderCheckoutClientTabs(activeJobs);
+      // Đếm số lượng đơn Checkout theo tháng đang chọn
+      const activeJobsInMonth = activeJobs.filter(i => {
+        if (monthFilter === 'ALL') return true;
+        if (!i.date) return false;
+        const parts = i.date.split('/');
+        return parts.length === 3 && (`${parts[1]}/${parts[2]}` === monthFilter);
+      });
+
+      // Cập nhật các Tab con khách hàng theo tháng đang lọc
+      renderCheckoutClientTabs(activeJobsInMonth, monthFilter);
+
+      // Danh sách Đơn khách lẻ: LUÔN hiện tất cả các tháng (không lọc theo tháng) cho đến khi chọn 'đã giao'
+      const retailTrackJobs = activeJobs.filter(i => {
+        const hasTracking = Boolean(i.tracking && String(i.tracking).trim() !== '');
+        const trackStatus = (i.trackingStatus || 'chưa giao').trim().toLowerCase();
+        return hasTracking && trackStatus !== 'đã giao';
+      });
 
       // Cập nhật số lượng trên Tab badge
       const badgeActive = document.getElementById('badgeCheckoutActiveCount');
-      if (badgeActive) badgeActive.textContent = activeJobs.length;
+      if (badgeActive) badgeActive.textContent = activeJobsInMonth.length;
+      const badgeRetailTrack = document.getElementById('badgeCheckoutRetailTrackCount');
+      if (badgeRetailTrack) badgeRetailTrack.textContent = retailTrackJobs.length;
       const badgeRefund = document.getElementById('badgeCheckoutRefundCount');
       if (badgeRefund) badgeRefund.textContent = refundJobs.length;
 
@@ -4756,7 +4934,7 @@
               </span>
             </td>
             <td class="px-3 py-2 text-center space-x-1">
-              <button onclick="restoreCheckoutFromRefund('${item.id}')" title="Khôi phục về Đơn Đang Chạy" class="px-2.5 py-1 bg-violet-50 text-violet-700 hover:bg-violet-100 rounded font-semibold text-[11px] border border-violet-200 transition">
+              <button onclick="restoreCheckoutFromRefund('${item.id}')" title="Khôi phục về mục Checkout" class="px-2.5 py-1 bg-violet-50 text-violet-700 hover:bg-violet-100 rounded font-semibold text-[11px] border border-violet-200 transition">
                 <i class="ph ph-arrow-u-up-left"></i> Khôi phục đơn
               </button>
               <button onclick="markRefundCompleted('${item.id}')" title="Xác nhận đã hoàn tiền xong: Quay về bảng Đơn Đang Chạy với Doanh thu & Lợi nhuận = 0" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-bold text-[11px] shadow-sm transition">
@@ -4769,10 +4947,121 @@
           </tr>
         `).join('') : `<tr><td colspan="13" class="py-8 text-center text-slate-400">Không có đơn hàng nào đang chờ hoàn tiền.</td></tr>`;
       }
+
+      // 4. BẢNG MỤC RIÊNG: ĐƠN KHÁCH LẺ (ĐÃ THÊM TRACKING & CHƯA GIAO)
+      const tbodyRetailTrack = document.getElementById('tbodyCheckoutRetailTrack');
+      if (tbodyRetailTrack) {
+        const retailSearch = (document.getElementById('searchCheckoutRetailTrack') ? document.getElementById('searchCheckoutRetailTrack').value : '').toLowerCase();
+        const filteredRetailTrack = retailTrackJobs.filter(i => {
+          let matchClient = true;
+          if (selectedCheckoutClient !== 'ALL') {
+            matchClient = (i.client && i.client.trim() === selectedCheckoutClient);
+          }
+          const matchSearch =
+            (i.acc && i.acc.toLowerCase().includes(retailSearch)) ||
+            (i.order && i.order.toLowerCase().includes(retailSearch)) ||
+            (i.client && i.client.toLowerCase().includes(retailSearch)) ||
+            (i.warehouse && i.warehouse.toLowerCase().includes(retailSearch)) ||
+            (i.website && i.website.toLowerCase().includes(retailSearch)) ||
+            (i.tracking && i.tracking.toLowerCase().includes(retailSearch));
+          return matchClient && matchSearch;
+        });
+
+        const retailGroupsMap = new Map();
+        filteredRetailTrack.forEach(item => {
+          const displayClient = (item.client || 'Chưa gán khách').trim();
+          const normKey = displayClient.toLowerCase();
+          if (!retailGroupsMap.has(normKey)) {
+            retailGroupsMap.set(normKey, { client: displayClient, items: [], totalRevenue: 0 });
+          }
+          const g = retailGroupsMap.get(normKey);
+          g.items.push(item);
+          g.totalRevenue += (Number(item.revenue) || 0);
+        });
+        const sortedRetailGroups = Array.from(retailGroupsMap.values()).sort((a, b) => {
+          if (b.items.length !== a.items.length) return b.items.length - a.items.length;
+          if (b.totalRevenue !== a.totalRevenue) return b.totalRevenue - a.totalRevenue;
+          return a.client.localeCompare(b.client, 'vi', { sensitivity: 'base' });
+        });
+
+        tbodyRetailTrack.innerHTML = sortedRetailGroups.length ? sortedRetailGroups.map(group => {
+          const groupHeaderRow = group.items.length > 1 ? `
+            <tr class="bg-sky-50/80 border-y border-sky-200/80">
+              <td colspan="10" class="px-3 py-1.5">
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <div class="flex items-center gap-2">
+                    <i class="ph ph-user-circle text-sm text-sky-700"></i>
+                    <span class="font-extrabold text-sky-900">${renderCheckoutClientNameHtml(group.client)}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold">${group.items.length} đơn</span>
+                  </div>
+                  <span class="font-bold text-slate-700">Tổng doanh thu nhóm: <span class="text-blue-700">${formatVnd(group.totalRevenue)}</span></span>
+                </div>
+              </td>
+            </tr>
+          ` : '';
+          const groupRows = group.items.map(item => {
+            const curTrackStatus = item.trackingStatus || 'chưa giao';
+            const selectStyle = curTrackStatus === 'đã nhận'
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+              : 'bg-amber-50 text-amber-800 border-amber-300';
+            return `
+              <tr class="hover:bg-sky-50/40 transition border-b border-slate-100">
+                <td class="px-3 py-2 font-mono text-slate-500">${item.date}</td>
+                <td class="px-3 py-2 font-semibold text-slate-800">${item.acc || '--'}</td>
+                <td class="px-3 py-2 font-mono font-bold text-slate-900">${item.order || '--'}</td>
+                <td class="px-3 py-2 font-bold text-violet-700">${renderCheckoutClientNameHtml(item.client)}</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${item.warehouse || '--'}</span></td>
+                <td class="px-3 py-2 font-medium text-slate-700">${item.website || '--'}</td>
+                <td class="px-3 py-2 font-mono font-bold text-sky-700 select-all">
+                  <div class="flex items-center gap-1.5">
+                    <span>${escapeHtmlAttr(item.tracking)}</span>
+                    <button type="button" onclick="openQuickTrackingModal('${item.id}')" title="Sửa hoặc xóa tracking" class="p-1 rounded text-slate-400 hover:text-sky-700 hover:bg-sky-100 transition">
+                      <i class="ph ph-pencil-simple text-xs"></i>
+                    </button>
+                  </div>
+                </td>
+                <td class="px-3 py-2 text-center">
+                  <select onchange="updateCheckoutTrackingStatus('${item.id}', this.value)" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold outline-none cursor-pointer transition ${selectStyle}">
+                    <option value="chưa giao" ${curTrackStatus === 'chưa giao' ? 'selected' : ''}>chưa giao</option>
+                    <option value="đã giao" ${curTrackStatus === 'đã giao' ? 'selected' : ''}>đã giao</option>
+                    <option value="đã nhận" ${curTrackStatus === 'đã nhận' ? 'selected' : ''}>đã nhận</option>
+                  </select>
+                </td>
+                <td class="px-3 py-2 text-right font-bold text-blue-700">${formatVnd(item.revenue || 0)}</td>
+                <td class="px-3 py-2 text-center space-x-1">
+                  <button onclick="openEditCheckoutModal('${item.id}')" title="Sửa đơn" class="p-1 rounded hover:bg-violet-50 text-slate-500 hover:text-violet-600 transition">
+                    <i class="ph ph-pencil-simple text-sm"></i>
+                  </button>
+                  <button onclick="viewOrderTracking('${item.id}')" title="Xem chi tiết vận chuyển" class="p-1 rounded hover:bg-sky-50 text-slate-500 hover:text-sky-600 transition">
+                    <i class="ph ph-eye text-sm"></i>
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+          return groupHeaderRow + groupRows;
+        }).join('') : `<tr><td colspan="10" class="py-8 text-center text-slate-400">Chưa có đơn nào có tracking đang chờ giao. Khi anh thêm tracking ở mục 1. Checkout, đơn sẽ tự động hiện tại đây.</td></tr>`;
+      }
     }
+
+    window.updateCheckoutTrackingStatus = function(id, newStatus) {
+      const item = freelancerJobs.find(i => i.id === id);
+      if (!item) return;
+      item.trackingStatus = newStatus;
+      saveAll(true, `Đổi trạng thái tracking ${item.order} -> ${newStatus}`);
+      renderFreelancer();
+      if (newStatus === 'đã giao') {
+        showToast(`Đơn "${item.order}" đã giao và đã tự động ẩn khỏi mục Đơn khách lẻ!`);
+      } else {
+        showToast(`Đã cập nhật trạng thái tracking đơn "${item.order}" sang "${newStatus}"!`);
+      }
+    };
 
     if (document.getElementById('searchFreelancer')) {
       document.getElementById('searchFreelancer').addEventListener('input', renderFreelancer);
+    }
+    if (document.getElementById('searchCheckoutRetailTrack')) {
+      document.getElementById('searchCheckoutRetailTrack').addEventListener('input', renderFreelancer);
     }
 
     // Toggle tình trạng đơn Checkout: order -> chờ hoàn tiền -> đã xong
@@ -4816,7 +5105,7 @@
       saveAll(true, `Khôi phục đơn Checkout từ hoàn tiền: ${item.order}`);
       renderFreelancer();
       switchCheckoutTab('active');
-      showToast(`Đã khôi phục đơn "${item.order}" về mục Đơn Đang Chạy!`);
+      showToast(`Đã khôi phục đơn "${item.order}" về mục Checkout!`);
     };
 
     // Đánh dấu đã hoàn tiền xong: QUAY VỀ BẢNG ĐƠN ĐANG CHẠY NHƯNG DOANH THU & LỢI NHUẬN BẰNG 0
@@ -4938,7 +5227,7 @@
         if (diffLoss > 0) {
           showToast(`Đã hoàn đơn "${item.order}"! Đã ghi nhận chi phí chênh lệch ${formatVnd(diffLoss)} vào Chi phí tháng ${rawDate[1]}/${rawDate[0]}.`);
         } else {
-          showToast(`Đã hoàn đơn "${item.order}" về Đơn Đang Chạy thành công (Doanh thu & Lợi nhuận = 0 đ)!`);
+          showToast(`Đã hoàn đơn "${item.order}" về mục Checkout thành công (Doanh thu & Lợi nhuận = 0 đ)!`);
         }
       });
     }
@@ -5197,7 +5486,7 @@
         const category = document.getElementById('custCategory').value;
         const phone = document.getElementById('custPhone').value.trim();
         const address = document.getElementById('custAddress').value.trim();
-        const type = document.getElementById('custType').value;
+        const type = '';
         const rawLink = document.getElementById('custLink') ? document.getElementById('custLink').value.trim() : '';
         const link = category === 'checkout' ? normalizeExternalUrl(rawLink) : '';
 
@@ -5556,6 +5845,9 @@
             saveAll(true, `Cập nhật tracking Checkout: ${item.order}`);
             renderFreelancer();
             showToast(`Đã lưu Tracking cho đơn ${item.order}!`);
+            if (sheetSyncConfig.enabled && sheetSyncConfig.url && newTracking) {
+              syncTrackingToCustomerSheet(item, true);
+            }
           }
         }
 
@@ -5596,6 +5888,18 @@
 
       badgeEl.className = `px-2 py-0.5 rounded text-[11px] ${badgeCls}`;
       badgeEl.textContent = st;
+
+      const btnPushSheet = document.getElementById('btnPushTrackingToSheet');
+      if (btnPushSheet) {
+        const clientObj = getCheckoutClientByName(item.client);
+        const hasSheetLink = Boolean(clientObj && extractGoogleSheetId(clientObj.link));
+        if (item.tracking && hasSheetLink) {
+          btnPushSheet.classList.remove('hidden');
+          btnPushSheet.onclick = () => syncTrackingToCustomerSheet(item, false);
+        } else {
+          btnPushSheet.classList.add('hidden');
+        }
+      }
 
       const btnEdit = document.getElementById('btnEditFromViewTracking');
       if (btnEdit) {
@@ -6231,22 +6535,9 @@
 
     window.toggleCustCategoryFields = function() {
       const cat = document.getElementById('custCategory').value;
-      const typeSelect = document.getElementById('custType');
       const linkGroup = document.getElementById('custLinkGroup');
-      if (cat === 'checkout') {
-        typeSelect.innerHTML = `
-          <option value="Khách checkout lẻ">Khách checkout lẻ</option>
-          <option value="Khách checkout sỉ/kho">Khách checkout sỉ/kho</option>
-          <option value="Đối tác checkout">Đối tác checkout</option>
-        `;
-        if (linkGroup) linkGroup.classList.remove('hidden');
-      } else {
-        typeSelect.innerHTML = `
-          <option value="Khách lẻ">Khách lẻ</option>
-          <option value="Khách thợ / Sỉ">Khách thợ / Sỉ</option>
-          <option value="Cộng tác viên (CTV)">Cộng tác viên (CTV)</option>
-        `;
-        if (linkGroup) linkGroup.classList.add('hidden');
+      if (linkGroup) {
+        linkGroup.classList.toggle('hidden', cat !== 'checkout');
       }
     };
 
@@ -6324,7 +6615,6 @@
           theadRow.innerHTML = `
             <th class="px-3 py-2.5">Khách checkout</th>
             <th class="px-3 py-2.5">Số điện thoại / Địa chỉ</th>
-            <th class="px-3 py-2.5">Phân loại</th>
             <th class="px-3 py-2.5 text-center">Đơn Checkout</th>
             <th class="px-3 py-2.5 text-right">Tổng USD ($)</th>
             <th class="px-3 py-2.5 text-right">Doanh thu thu khách</th>
@@ -6336,7 +6626,6 @@
           theadRow.innerHTML = `
             <th class="px-3 py-2.5">Khách hàng</th>
             <th class="px-3 py-2.5">Số điện thoại / Địa chỉ</th>
-            <th class="px-3 py-2.5">Phân loại</th>
             <th class="px-3 py-2.5 text-center">Số máy đã mua</th>
             <th class="px-3 py-2.5 text-right">Tổng tiền hàng</th>
             <th class="px-3 py-2.5 text-right text-emerald-600">Đã trả</th>
@@ -6352,7 +6641,13 @@
         c.name.toLowerCase().includes(search) || 
         (c.phone && c.phone.includes(search)) ||
         (c.address && c.address.toLowerCase().includes(search))
-      );
+      ).sort((a, b) => {
+        const finA = getCustomerFin(a);
+        const finB = getCustomerFin(b);
+        if (finB.totalAmount !== finA.totalAmount) return finB.totalAmount - finA.totalAmount;
+        if (finB.debt !== finA.debt) return finB.debt - finA.debt;
+        return (a.name || '').localeCompare(b.name || '', 'vi', { sensitivity: 'base' });
+      });
 
       tbody.innerHTML = filtered.length ? filtered.map(c => {
         const { totalAmount, paidAmount, debt, totalUsd } = getCustomerFin(c);
@@ -6389,7 +6684,6 @@
                 <div class="font-semibold text-violet-700">${c.phone || '--'}</div>
                 <div class="text-[11px] text-slate-500">${c.address || '--'}</div>
               </td>
-              <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded bg-violet-50 text-violet-700 font-medium">${c.type || 'Khách checkout'}</span></td>
               <td class="px-3 py-2.5 text-center font-bold text-violet-800 bg-violet-50/40">${jobCount} đơn</td>
               <td class="px-3 py-2.5 text-right font-mono font-bold text-rose-600">${formatUsd(totalUsd)}</td>
               <td class="px-3 py-2.5 text-right font-bold text-slate-900">${formatVnd(totalAmount)}</td>
@@ -6406,6 +6700,9 @@
                 </button>
                 <button onclick="openCustomerHistoryModal('${c.id}')" title="Xem lịch sử đơn & công nợ" class="px-2.5 py-1 bg-violet-50 text-violet-700 hover:bg-violet-100 rounded font-semibold text-[11px]">
                   <i class="ph ph-clock-counter-clockwise"></i> Lịch sử
+                </button>
+                <button onclick="openEditCustomerModal('${c.id}')" title="Sửa thông tin khách hàng" class="px-2 py-1 bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-700 rounded font-semibold text-[11px] transition cursor-pointer">
+                  <i class="ph ph-pencil-simple"></i> Sửa
                 </button>
                 <button onclick="deleteCustomer('${c.id}')" title="Xóa khách" class="text-slate-400 hover:text-rose-600 transition"><i class="ph ph-trash text-sm"></i></button>
               </td>
@@ -6426,7 +6723,6 @@
               <div class="font-semibold text-blue-600">${c.phone || '--'}</div>
               <div class="text-[11px] text-slate-500">${c.address || '--'}</div>
             </td>
-            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${c.type}</span></td>
             <td class="px-3 py-2.5 text-center font-bold text-slate-800">${(c.purchases || []).length}</td>
             <td class="px-3 py-2.5 text-right font-bold text-slate-900">${formatVnd(totalAmount)}</td>
             <td class="px-3 py-2.5 text-right text-emerald-700 font-semibold">${formatVnd(paidAmount)}</td>
@@ -6442,6 +6738,9 @@
               </button>
               <button onclick="openCustomerHistoryModal('${c.id}')" class="px-2.5 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded font-semibold text-[11px]">
                 <i class="ph ph-clock-counter-clockwise"></i> Lịch sử
+              </button>
+              <button onclick="openEditCustomerModal('${c.id}')" title="Sửa thông tin khách hàng" class="px-2 py-1 bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-700 rounded font-semibold text-[11px] transition cursor-pointer">
+                <i class="ph ph-pencil-simple"></i> Sửa
               </button>
               <button onclick="deleteCustomer('${c.id}')" class="text-slate-400 hover:text-rose-600 transition"><i class="ph ph-trash text-sm"></i></button>
             </td>
@@ -7859,6 +8158,99 @@
       });
     }
 
+    window.toggleEditCustCategoryFields = function() {
+      const cat = document.getElementById('editCustCategory')?.value || 'retail';
+      const linkGroup = document.getElementById('editCustLinkGroup');
+      if (linkGroup) {
+        linkGroup.classList.toggle('hidden', cat !== 'checkout');
+      }
+    };
+
+    window.openEditCustomerModal = function(id) {
+      const c = customers.find(i => i.id === id);
+      if (!c) return;
+      document.getElementById('editCustId').value = c.id;
+      document.getElementById('editCustCategory').value = c.category === 'checkout' ? 'checkout' : 'retail';
+      toggleEditCustCategoryFields();
+      document.getElementById('editCustName').value = c.name || '';
+      document.getElementById('editCustPhone').value = c.phone || '';
+      document.getElementById('editCustAddress').value = c.address || '';
+      document.getElementById('editCustLinkField').value = c.link || '';
+      document.getElementById('editCustomerModal').classList.remove('hidden');
+      setTimeout(() => {
+        const inp = document.getElementById('editCustName');
+        if (inp) { inp.focus(); inp.select(); }
+      }, 80);
+    };
+
+    window.closeEditCustomerModal = function() {
+      document.getElementById('editCustomerModal').classList.add('hidden');
+    };
+
+    const editCustomerFormEl = document.getElementById('editCustomerForm');
+    if (editCustomerFormEl) {
+      editCustomerFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editCustId').value;
+        const c = customers.find(i => i.id === id);
+        if (!c) return;
+
+        const newName = document.getElementById('editCustName').value.trim();
+        if (!newName) {
+          showToast('Tên khách hàng không được để trống!', 'error');
+          return;
+        }
+
+        const oldName = (c.name || '').trim();
+        const newCat = document.getElementById('editCustCategory').value;
+        const newPhone = document.getElementById('editCustPhone').value.trim();
+        const newAddress = document.getElementById('editCustAddress').value.trim();
+        const newLink = newCat === 'checkout'
+          ? normalizeExternalUrl(document.getElementById('editCustLinkField').value.trim())
+          : '';
+
+        recordStateForUndo(`Sửa thông tin khách: ${oldName || newName}`);
+
+        c.category = newCat;
+        c.name = newName;
+        c.phone = newPhone;
+        c.address = newAddress;
+        c.link = newLink;
+
+        // Đồng bộ tên mới sang các đơn Checkout và máy đã bán nếu đổi tên khách
+        if (oldName && oldName !== newName) {
+          freelancerJobs.forEach(j => {
+            if (j.client && j.client.trim() === oldName) {
+              j.client = newName;
+            }
+          });
+          phoneSold.forEach(item => {
+            if (item.customerId === c.id || (item.customerName && item.customerName.trim() === oldName)) {
+              item.customerName = newName;
+            }
+          });
+          lapSold.forEach(item => {
+            if (item.customerId === c.id || (item.customerName && item.customerName.trim() === oldName)) {
+              item.customerName = newName;
+            }
+          });
+          if (selectedCheckoutClient === oldName) {
+            selectedCheckoutClient = newName;
+          }
+        }
+
+        saveAll(false);
+        populateCheckoutCustomerDropdowns();
+        renderCustomers();
+        renderFreelancer();
+        renderPhone();
+        renderLap();
+        renderSummary();
+        closeEditCustomerModal();
+        showToast(`Đã cập nhật thông tin khách hàng "${newName}" thành công!`);
+      });
+    }
+
     // ==================== QUẢN LÝ THÊM KHOẢN NỢ THỦ CÔNG KHÁCH CHECKOUT ====================
     window.openAddManualDebtModal = function() {
       if (!currentHistoryCustId) return;
@@ -8859,6 +9251,192 @@
       }
     };
 
+    // ==================== TỰ ĐỘNG GHI TRACKING VÀO GOOGLE SHEET KHÁCH HÀNG ====================
+    const SHEET_SYNC_STORAGE_KEY = 'lee_shop_sheet_sync_config';
+    const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var sheetId = (data.spreadsheetId || '').trim();
+    var orderCode = String(data.order || '').trim().toLowerCase();
+    var tracking = String(data.tracking || '').trim();
+    if (!sheetId || !orderCode) {
+      return jsonOut({ ok: false, error: 'Thiếu ID Google Sheet hoặc Mã Order' });
+    }
+    var ss = SpreadsheetApp.openById(sheetId);
+    var sheets = ss.getSheets();
+    for (var s = 0; s < sheets.length; s++) {
+      var sh = sheets[s];
+      var lastRow = sh.getLastRow();
+      var lastCol = sh.getLastColumn();
+      if (lastRow < 2 || lastCol < 2) continue;
+      var headerCheckRows = Math.min(6, lastRow);
+      var values = sh.getRange(1, 1, lastRow, lastCol).getDisplayValues();
+      var orderCol = -1, trackCol = -1, headerRow = -1;
+      for (var r = 0; r < headerCheckRows; r++) {
+        orderCol = -1; trackCol = -1;
+        for (var c = 0; c < lastCol; c++) {
+          var h = String(values[r][c] || '').trim().toLowerCase();
+          if (!h) continue;
+          if (orderCol === -1 && (h === 'order' || h === 'mã order' || h === 'mã oder' || h === 'mã ord' || (h.indexOf('order') !== -1 && h.indexOf('ngày') === -1 && h.indexOf('bill') === -1))) {
+            orderCol = c;
+          }
+          if (trackCol === -1 && h.indexOf('tracking') !== -1) {
+            trackCol = c;
+          }
+        }
+        if (orderCol !== -1 && trackCol !== -1) {
+          headerRow = r;
+          break;
+        }
+      }
+      if (headerRow === -1) continue;
+      for (var r2 = headerRow + 1; r2 < values.length; r2++) {
+        var cellOrder = String(values[r2][orderCol] || '').trim().toLowerCase();
+        if (cellOrder === orderCode) {
+          var targetCell = sh.getRange(r2 + 1, trackCol + 1);
+          targetCell.setNumberFormat('@');
+          targetCell.setValue(tracking);
+          return jsonOut({ ok: true, sheetName: sh.getName(), row: r2 + 1 });
+        }
+      }
+    }
+    return jsonOut({ ok: false, error: 'Không tìm thấy Mã Order ' + data.order + ' trong Google Sheet này' });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message });
+  }
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function loadSheetSyncConfig() {
+      try {
+        const raw = localStorage.getItem(SHEET_SYNC_STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return { url: (p.url || '').trim(), enabled: p.enabled !== false };
+        }
+      } catch (e) {}
+      return { url: '', enabled: true };
+    }
+
+    let sheetSyncConfig = loadSheetSyncConfig();
+
+    function extractGoogleSheetId(url) {
+      if (!url) return '';
+      const m = String(url).match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return m ? m[1] : '';
+    }
+
+    function updateSheetSyncButtonUI() {
+      const dot = document.getElementById('sheetSyncStatusDot');
+      const lbl = document.getElementById('sheetSyncBtnLabel');
+      const btn = document.getElementById('btnOpenSheetSync');
+      if (!dot || !lbl || !btn) return;
+      if (sheetSyncConfig.url && sheetSyncConfig.enabled) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        lbl.textContent = 'Auto Sheet: Đang bật';
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition cursor-pointer shadow-xs';
+      } else if (sheetSyncConfig.url) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        lbl.textContent = 'Auto Sheet: Tạm tắt';
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs transition cursor-pointer shadow-xs';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        lbl.textContent = 'Auto Sheet: Chưa cài';
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 font-bold text-xs transition cursor-pointer shadow-xs';
+      }
+    }
+
+    window.openSheetSyncModal = function() {
+      const urlEl = document.getElementById('sheetSyncUrlInput');
+      const toggleEl = document.getElementById('sheetSyncAutoToggle');
+      const preEl = document.getElementById('appsScriptCodePreview');
+      if (urlEl) urlEl.value = sheetSyncConfig.url || '';
+      if (toggleEl) toggleEl.checked = sheetSyncConfig.enabled !== false;
+      if (preEl) preEl.textContent = APPS_SCRIPT_TEMPLATE;
+      document.getElementById('sheetSyncModal')?.classList.remove('hidden');
+    };
+
+    window.closeSheetSyncModal = function() {
+      document.getElementById('sheetSyncModal')?.classList.add('hidden');
+    };
+
+    window.copyAppsScriptTemplate = function() {
+      const ta = document.createElement('textarea');
+      ta.value = APPS_SCRIPT_TEMPLATE;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Đã sao chép mã Google Apps Script! Dán vào script.google.com rồi bấm Triển khai.');
+    };
+
+    window.saveSheetSyncConfig = function() {
+      const urlVal = (document.getElementById('sheetSyncUrlInput')?.value || '').trim();
+      const enabledVal = Boolean(document.getElementById('sheetSyncAutoToggle')?.checked);
+      if (urlVal && !urlVal.startsWith('https://script.google.com/')) {
+        showToast('URL phải là link Web App từ https://script.google.com/macros/s/.../exec', 'error', 4500);
+        return;
+      }
+      sheetSyncConfig = { url: urlVal, enabled: enabledVal };
+      try { localStorage.setItem(SHEET_SYNC_STORAGE_KEY, JSON.stringify(sheetSyncConfig)); } catch (e) {}
+      updateSheetSyncButtonUI();
+      closeSheetSyncModal();
+      showToast(urlVal ? 'Đã lưu cấu hình tự động ghi Tracking sang Google Sheet!' : 'Đã cập nhật cấu hình Auto Sheet.');
+    };
+
+    window.clearSheetSyncConfig = function() {
+      sheetSyncConfig = { url: '', enabled: true };
+      try { localStorage.removeItem(SHEET_SYNC_STORAGE_KEY); } catch (e) {}
+      updateSheetSyncButtonUI();
+      closeSheetSyncModal();
+      showToast('Đã ngắt kết nối tự động ghi Google Sheet.');
+    };
+
+    async function syncTrackingToCustomerSheet(item, isAuto = false) {
+      if (!sheetSyncConfig.url) {
+        if (!isAuto) openSheetSyncModal();
+        return;
+      }
+      const clientObj = getCheckoutClientByName(item.client);
+      const sheetId = clientObj ? extractGoogleSheetId(clientObj.link) : '';
+      if (!sheetId) {
+        if (!isAuto) {
+          showToast(`Khách "${item.client || '--'}" chưa được gắn đường link Google Sheet trong mục Khách hàng!`, 'error', 4500);
+        }
+        return;
+      }
+
+      showToast(`Đang ghi Tracking vào Google Sheet của "${item.client}"...`, 'info', 4000);
+      try {
+        const resp = await fetch(sheetSyncConfig.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            spreadsheetId: sheetId,
+            order: item.order,
+            tracking: item.tracking || '',
+            client: item.client || ''
+          })
+        });
+        const res = await resp.json();
+        if (res && res.ok) {
+          showToast(`Đã ghi Tracking ${item.tracking} vào Sheet "${res.sheetName}" (dòng ${res.row}) của ${item.client}!`, 'success', 4500);
+          if (typeof addConsoleLog === 'function') {
+            addConsoleLog('SYNC', `Google Sheet (${item.client}): Ghi Tracking ${item.tracking} cho đơn ${item.order} -> [${res.sheetName} dòng ${res.row}]`);
+          }
+        } else {
+          showToast(`Chưa ghi được vào Sheet (${item.client}): ${(res && res.error) || 'Không rõ lỗi'}`, 'error', 5000);
+        }
+      } catch (err) {
+        console.warn('Lỗi gửi Tracking sang Google Sheet:', err);
+        showToast(`Lỗi kết nối Apps Script: ${err.message}. Kiểm tra lại quyền "Bất kỳ ai" khi triển khai.`, 'error', 5000);
+      }
+    }
+    window.syncTrackingToCustomerSheet = syncTrackingToCustomerSheet;
+
     // --- PHÍM TẮT CHO TẤT CẢ POPUP / MODAL: ESC ĐỂ TẮT, ENTER ĐỂ LƯU / XÁC NHẬN ---
     const modalCloseHandlers = {
       checkinModal: () => window.closeCheckinModal?.(),
@@ -8885,6 +9463,8 @@
       backupHistoryModal: () => window.closeBackupHistoryModal?.(),
       fullBackupRestoreModal: () => window.closeFullBackupRestoreModal?.(),
       editCustLinkModal: () => window.closeEditCustLinkModal?.(),
+      editCustomerModal: () => window.closeEditCustomerModal?.(),
+      sheetSyncModal: () => window.closeSheetSyncModal?.(),
       resetAllDataModal: () => window.closeResetAllDataModal?.()
     };
 
@@ -8971,6 +9551,7 @@
       switchMainModule('summary');
       initCloudSync();
       initAutoBackupScheduler();
+      updateSheetSyncButtonUI();
     });
   </script>
 </body>
