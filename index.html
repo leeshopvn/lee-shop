@@ -191,8 +191,15 @@
             <input type="date" id="pDate" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Tài khoản (Acc)</label>
-            <input type="text" id="pAcc" placeholder="vd: 16 pro" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-semibold text-slate-600">Tài khoản (acc)</label>
+              <button type="button" onclick="openAccountManager()" title="Quản lý danh sách Acc (Thêm, Sửa, Xóa)" class="text-blue-600 hover:text-blue-800 flex items-center gap-0.5 text-[10px] font-semibold cursor-pointer">
+                <i class="ph ph-gear text-xs"></i> Quản lý
+              </button>
+            </div>
+            <select id="pAcc" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
+              <option value="">-- Chọn Acc --</option>
+            </select>
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Dòng iPhone</label>
@@ -353,7 +360,7 @@
             <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 uppercase text-[10px] tracking-wider">
               <tr>
                 <th class="px-3 py-2.5">Date</th>
-                <th class="px-3 py-2.5">Acc</th>
+                <th class="px-3 py-2.5">Tài khoản (acc)</th>
                 <th class="px-3 py-2.5">Dòng máy</th>
                 <th class="px-3 py-2.5">Dung lượng</th>
                 <th class="px-3 py-2.5">Màu sắc</th>
@@ -569,8 +576,15 @@
               <input type="date" id="freeDate" class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none">
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">Tên Acc</label>
-              <input type="text" id="freeAcc" placeholder="vd: acc-ebay-01..." class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none">
+              <div class="flex items-center justify-between mb-1">
+                <label class="block font-semibold text-slate-600">Tài khoản (acc)</label>
+                <button type="button" onclick="openAccountManager()" title="Quản lý danh sách Acc (Thêm, Sửa, Xóa)" class="text-violet-600 hover:text-violet-800 flex items-center gap-0.5 text-[10px] font-semibold cursor-pointer">
+                  <i class="ph ph-gear text-xs"></i> Quản lý
+                </button>
+              </div>
+              <select id="freeAcc" class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none">
+                <option value="">-- Chọn Acc --</option>
+              </select>
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Mã Order</label>
@@ -703,7 +717,7 @@
             <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 uppercase text-[10px] tracking-wider">
               <tr>
                 <th class="px-3 py-2.5">Ngày</th>
-                <th class="px-3 py-2.5">Tên Acc</th>
+                <th class="px-3 py-2.5">Tài khoản (acc)</th>
                 <th class="px-3 py-2.5 text-center">Tình trạng đơn</th>
                 <th class="px-3 py-2.5">Mã Order</th>
                 <th class="px-3 py-2.5">Khách hàng</th>
@@ -740,7 +754,7 @@
             <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 uppercase text-[10px] tracking-wider">
               <tr>
                 <th class="px-3 py-2.5">Ngày</th>
-                <th class="px-3 py-2.5">Tên Acc</th>
+                <th class="px-3 py-2.5">Tài khoản (acc)</th>
                 <th class="px-3 py-2.5">Mã Order</th>
                 <th class="px-3 py-2.5">Khách hàng</th>
                 <th class="px-3 py-2.5">Kho</th>
@@ -782,7 +796,7 @@
             <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 uppercase text-[10px] tracking-wider">
               <tr>
                 <th class="px-3 py-2.5">Ngày Order</th>
-                <th class="px-3 py-2.5">Tên Acc</th>
+                <th class="px-3 py-2.5">Tài khoản (acc)</th>
                 <th class="px-3 py-2.5">Mã Order</th>
                 <th class="px-3 py-2.5">Khách hàng</th>
                 <th class="px-3 py-2.5">Kho nhận</th>
@@ -947,7 +961,18 @@
             <label class="block font-semibold text-slate-600 mb-1">Ngày mua</label>
             <input type="date" id="lDate" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none">
           </div>
-          <div class="sm:col-span-2">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-semibold text-slate-600">Tài khoản (acc)</label>
+              <button type="button" onclick="openAccountManager()" title="Quản lý danh sách Tài khoản (acc)" class="text-indigo-600 hover:text-indigo-800 flex items-center gap-0.5 text-[10px] font-semibold cursor-pointer">
+                <i class="ph ph-gear text-xs"></i> Quản lý
+              </button>
+            </div>
+            <select id="lAcc" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none">
+              <option value="">-- Chọn Acc --</option>
+            </select>
+          </div>
+          <div>
             <label class="block font-semibold text-slate-600 mb-1">Tên máy / Thiết bị (Gõ tự do)</label>
             <input type="text" id="lName" placeholder="vd: MacBook Pro, Dell XPS, Kindle..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none">
           </div>
@@ -1037,6 +1062,7 @@
             <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 uppercase text-[10px] tracking-wider">
               <tr>
                 <th class="px-3 py-2.5">Date</th>
+                <th class="px-3 py-2.5">Tài khoản (acc)</th>
                 <th class="px-3 py-2.5">Tên máy / Thiết bị</th>
                 <th class="px-3 py-2.5">Size</th>
                 <th class="px-3 py-2.5">Màu</th>
@@ -1700,8 +1726,15 @@
             <input type="text" id="editCoDate" placeholder="dd/mm/yyyy" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Tên Acc</label>
-            <input type="text" id="editCoAcc" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-semibold text-slate-600">Tài khoản (acc)</label>
+              <button type="button" onclick="openAccountManager()" title="Quản lý danh sách Acc (Thêm, Sửa, Xóa)" class="text-violet-600 hover:text-violet-800 flex items-center gap-0.5 text-[10px] font-semibold cursor-pointer">
+                <i class="ph ph-gear text-xs"></i> Quản lý
+              </button>
+            </div>
+            <select id="editCoAcc" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+              <option value="">-- Chọn Acc --</option>
+            </select>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -1851,8 +1884,15 @@
             <input type="text" id="editPhoneDate" placeholder="dd/mm/yyyy" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Tài khoản (Acc)</label>
-            <input type="text" id="editPhoneAcc" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-semibold text-slate-600">Tài khoản (acc)</label>
+              <button type="button" onclick="openAccountManager()" title="Quản lý danh sách Acc (Thêm, Sửa, Xóa)" class="text-blue-600 hover:text-blue-800 flex items-center gap-0.5 text-[10px] font-semibold cursor-pointer">
+                <i class="ph ph-gear text-xs"></i> Quản lý
+              </button>
+            </div>
+            <select id="editPhoneAcc" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+              <option value="">-- Chọn Acc --</option>
+            </select>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -2002,10 +2042,21 @@
       </div>
       <form id="editLapOrderForm" class="space-y-3 text-xs" novalidate>
         <input type="hidden" id="editLapId">
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Ngày mua</label>
             <input type="text" id="editLapDate" placeholder="dd/mm/yyyy" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-semibold text-slate-600">Tài khoản (acc)</label>
+              <button type="button" onclick="openAccountManager()" title="Quản lý danh sách Tài khoản (acc)" class="text-indigo-600 hover:text-indigo-800 flex items-center gap-0.5 text-[10px] font-semibold cursor-pointer">
+                <i class="ph ph-gear text-xs"></i> Quản lý
+              </button>
+            </div>
+            <select id="editLapAcc" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+              <option value="">-- Chọn Acc --</option>
+            </select>
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Mã Order</label>
@@ -2193,6 +2244,34 @@
         </div>
         <div class="pt-2 border-t flex justify-end">
           <button type="button" onclick="closeCheckoutWarehouseManager()" class="px-4 py-1.5 bg-slate-800 text-white font-semibold rounded-lg hover:bg-slate-900">Xong</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL QUẢN LÝ DANH SÁCH TÊN ACC -->
+  <div id="accountManagerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
+      <div class="flex items-center justify-between border-b pb-2 mb-3">
+        <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+          <i class="ph ph-user-circle-gear text-violet-600 text-lg"></i>
+          Quản Lý Danh Sách Tài Khoản (acc)
+        </h3>
+        <button type="button" onclick="closeAccountManager()" class="text-slate-400 hover:text-slate-600"><i class="ph ph-x text-lg"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center gap-1.5">
+          <input type="text" id="newAccountNameInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addAccountItem();}" placeholder="Nhập tên Acc mới (vd: acc-ebay-01)..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none focus:ring-1 focus:ring-violet-500">
+          <button type="button" onclick="addAccountItem()" class="px-3 py-1.5 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-lg shrink-0 transition flex items-center gap-1 cursor-pointer">
+            <i class="ph ph-plus-circle"></i> Thêm
+          </button>
+        </div>
+        <div class="border-t pt-2">
+          <label class="block font-semibold text-slate-600 mb-1.5">Danh sách Acc hiện có:</label>
+          <div id="accountListContainer" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+        </div>
+        <div class="pt-2 border-t flex justify-end">
+          <button type="button" onclick="closeAccountManager()" class="px-4 py-1.5 bg-slate-800 text-white font-semibold rounded-lg hover:bg-slate-900 cursor-pointer">Xong</button>
         </div>
       </div>
     </div>
@@ -3378,6 +3457,7 @@
     let lapSold = [];
     let stockWarehouses = JSON.parse(JSON.stringify(defaultStockWarehouses));
     let checkoutWarehouses = JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
+    let orderAccounts = [];
     let expenses = JSON.parse(JSON.stringify(defaultExpenses));
     let customers = JSON.parse(JSON.stringify(defaultCustomers));
 
@@ -3391,6 +3471,7 @@
     window.lapSold = lapSold;
     window.stockWarehouses = stockWarehouses;
     window.checkoutWarehouses = checkoutWarehouses;
+    window.orderAccounts = orderAccounts;
     window.expenses = expenses;
     window.customers = customers;
 
@@ -3420,6 +3501,7 @@
         lapSold,
         stockWarehouses,
         checkoutWarehouses,
+        orderAccounts,
         expenses,
         customers
       }));
@@ -3499,6 +3581,7 @@
       lapSold = data.lapSold || [];
       stockWarehouses = (Array.isArray(data.stockWarehouses) && data.stockWarehouses.length) ? normalizeStockWarehouses(data.stockWarehouses) : JSON.parse(JSON.stringify(defaultStockWarehouses));
       checkoutWarehouses = data.checkoutWarehouses || JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
+      orderAccounts = Array.isArray(data.orderAccounts) ? data.orderAccounts : [];
       expenses = data.expenses || [];
       customers = data.customers || [];
       lastCommittedData = cloneStateData();
@@ -3512,6 +3595,7 @@
       window.lapSold = lapSold;
       window.stockWarehouses = stockWarehouses;
       window.checkoutWarehouses = checkoutWarehouses;
+      window.orderAccounts = orderAccounts;
       window.expenses = expenses;
       window.customers = customers;
 
@@ -3869,6 +3953,7 @@
           if (parsed.lapSold) lapSold = parsed.lapSold;
           if (Array.isArray(parsed.stockWarehouses) && parsed.stockWarehouses.length) stockWarehouses = normalizeStockWarehouses(parsed.stockWarehouses);
           if (parsed.checkoutWarehouses) checkoutWarehouses = parsed.checkoutWarehouses;
+          if (Array.isArray(parsed.orderAccounts)) orderAccounts = parsed.orderAccounts;
           if (parsed.expenses) expenses = parsed.expenses;
           if (parsed.customers) customers = parsed.customers;
           lastCommittedData = cloneStateData();
@@ -3966,6 +4051,7 @@
             lapSold = Array.isArray(data.lapSold) ? data.lapSold : [];
             stockWarehouses = (Array.isArray(data.stockWarehouses) && data.stockWarehouses.length) ? normalizeStockWarehouses(data.stockWarehouses) : JSON.parse(JSON.stringify(defaultStockWarehouses));
             checkoutWarehouses = (Array.isArray(data.checkoutWarehouses) && data.checkoutWarehouses.length) ? data.checkoutWarehouses : JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
+            orderAccounts = Array.isArray(data.orderAccounts) ? data.orderAccounts : [];
             expenses = Array.isArray(data.expenses) ? data.expenses : [];
             customers = Array.isArray(data.customers) ? data.customers : [];
 
@@ -3978,6 +4064,7 @@
             window.lapSold = lapSold;
             window.stockWarehouses = stockWarehouses;
             window.checkoutWarehouses = checkoutWarehouses;
+            window.orderAccounts = orderAccounts;
             window.expenses = expenses;
             window.customers = customers;
 
@@ -3985,7 +4072,7 @@
             try {
               localStorage.setItem('lee_shop_local_cache', JSON.stringify({
                 phoneOrders, phoneStock, phoneSold, freelancerJobs,
-                lapOrders, lapStock, lapSold, stockWarehouses, checkoutWarehouses,
+                lapOrders, lapStock, lapSold, stockWarehouses, checkoutWarehouses, orderAccounts,
                 expenses, customers
               }));
             } catch (e) {}
@@ -4055,6 +4142,7 @@
           lapSold = Array.isArray(data.lapSold) ? data.lapSold : [];
           stockWarehouses = (Array.isArray(data.stockWarehouses) && data.stockWarehouses.length) ? normalizeStockWarehouses(data.stockWarehouses) : JSON.parse(JSON.stringify(defaultStockWarehouses));
           checkoutWarehouses = (Array.isArray(data.checkoutWarehouses) && data.checkoutWarehouses.length) ? data.checkoutWarehouses : JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
+          orderAccounts = Array.isArray(data.orderAccounts) ? data.orderAccounts : [];
           expenses = Array.isArray(data.expenses) ? data.expenses : [];
           customers = Array.isArray(data.customers) ? data.customers : [];
 
@@ -4067,6 +4155,7 @@
           window.lapSold = lapSold;
           window.stockWarehouses = stockWarehouses;
           window.checkoutWarehouses = checkoutWarehouses;
+          window.orderAccounts = orderAccounts;
           window.expenses = expenses;
           window.customers = customers;
 
@@ -4112,6 +4201,7 @@
       window.lapSold = lapSold;
       window.stockWarehouses = stockWarehouses;
       window.checkoutWarehouses = checkoutWarehouses;
+      window.orderAccounts = orderAccounts;
       window.expenses = expenses;
       window.customers = customers;
 
@@ -4126,6 +4216,7 @@
         lapSold,
         stockWarehouses,
         checkoutWarehouses,
+        orderAccounts,
         expenses,
         customers,
         lastUpdated: new Date().toISOString(),
@@ -4191,6 +4282,7 @@
       });
       populateStockWarehouseDropdowns();
       populateCheckoutWarehouseDropdowns();
+      populateAccountDropdowns();
       populateCheckoutCustomerDropdowns();
       updateCheckoutMonthFilterOptions();
       updateSoldMonthFilterOptions();
@@ -4603,6 +4695,145 @@
       populateCheckoutWarehouseDropdowns();
       renderCheckoutWarehouseManagerList();
       showToast(`Đã xóa kho "${targetName}"!`);
+    };
+
+    // --- QUẢN LÝ DANH SÁCH TÊN ACC (THÊM / SỬA / XÓA) ---
+    function populateAccountDropdowns() {
+      const selectIds = ['freeAcc', 'pAcc', 'lAcc', 'editCoAcc', 'editPhoneAcc', 'editLapAcc'];
+      const optionsHtml = '<option value="">-- Chọn Acc --</option>' +
+        orderAccounts.map(acc => `<option value="${escapeHtmlAttr(acc)}">${escapeHtmlAttr(acc)}</option>`).join('');
+
+      selectIds.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const currentVal = sel.value;
+        sel.innerHTML = optionsHtml;
+        if (currentVal && orderAccounts.includes(currentVal)) {
+          sel.value = currentVal;
+        }
+      });
+    }
+
+    window.openAccountManager = function() {
+      renderAccountManagerList();
+      const inp = document.getElementById('newAccountNameInput');
+      if (inp) inp.value = '';
+      document.getElementById('accountManagerModal').classList.remove('hidden');
+      setTimeout(() => { if (inp) inp.focus(); }, 80);
+    };
+
+    window.closeAccountManager = function() {
+      document.getElementById('accountManagerModal').classList.add('hidden');
+      populateAccountDropdowns();
+    };
+
+    function renderAccountManagerList() {
+      const container = document.getElementById('accountListContainer');
+      if (!container) return;
+
+      if (!orderAccounts.length) {
+        container.innerHTML = `<p class="text-slate-400 py-4 text-center">Chưa có tên Acc nào. Nhập tên Acc ở ô trên rồi bấm Thêm.</p>`;
+        return;
+      }
+
+      container.innerHTML = orderAccounts.map((acc, idx) => `
+        <div class="flex items-center justify-between p-2 bg-slate-50 border border-slate-200 rounded-lg group hover:border-violet-300 transition">
+          <div class="flex-1 mr-2" id="acc-display-${idx}">
+            <span class="font-semibold text-slate-800 font-mono">${escapeHtmlAttr(acc)}</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="startEditAccountItem(${idx})" title="Sửa tên Acc" class="p-1 rounded text-slate-500 hover:text-violet-600 hover:bg-violet-50 transition cursor-pointer">
+              <i class="ph ph-pencil-simple text-sm"></i>
+            </button>
+            <button type="button" onclick="deleteAccountItem(${idx})" title="Xóa Acc" class="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+              <i class="ph ph-trash text-sm"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+    window.renderAccountManagerList = renderAccountManagerList;
+
+    window.addAccountItem = function() {
+      const input = document.getElementById('newAccountNameInput');
+      const val = (input ? input.value : '').trim();
+      if (!val) {
+        showToast('Vui lòng nhập tên Acc!', 'error');
+        return;
+      }
+      if (orderAccounts.some(a => a.toLowerCase() === val.toLowerCase())) {
+        showToast('Tên Acc này đã tồn tại!', 'error');
+        return;
+      }
+
+      orderAccounts.push(val);
+      saveAll(true, `Thêm tên Acc: ${val}`);
+      populateAccountDropdowns();
+      renderAccountManagerList();
+      if (input) input.value = '';
+      showToast(`Đã thêm Acc "${val}" thành công!`);
+    };
+
+    window.startEditAccountItem = function(idx) {
+      const currentName = orderAccounts[idx];
+      const displayDiv = document.getElementById(`acc-display-${idx}`);
+      if (!displayDiv || currentName === undefined) return;
+
+      displayDiv.innerHTML = `
+        <div class="flex items-center gap-1.5 w-full">
+          <input type="text" id="input-edit-acc-${idx}" value="${escapeHtmlAttr(currentName)}" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditedAccountItem(${idx});}" class="w-full px-2 py-1 border border-violet-400 rounded outline-none font-semibold text-slate-900 bg-white font-mono">
+          <button type="button" onclick="saveEditedAccountItem(${idx})" class="px-2 py-1 bg-violet-600 text-white font-semibold rounded text-[11px] hover:bg-violet-700 shrink-0 cursor-pointer">Lưu</button>
+          <button type="button" onclick="renderAccountManagerList()" class="px-2 py-1 bg-slate-200 text-slate-700 font-semibold rounded text-[11px] hover:bg-slate-300 shrink-0 cursor-pointer">Hủy</button>
+        </div>
+      `;
+      const input = document.getElementById(`input-edit-acc-${idx}`);
+      if (input) {
+        input.focus();
+        input.select();
+      }
+    };
+
+    window.saveEditedAccountItem = function(idx) {
+      const input = document.getElementById(`input-edit-acc-${idx}`);
+      if (!input) return;
+      const newName = input.value.trim();
+      const oldName = orderAccounts[idx];
+
+      if (!newName) {
+        showToast('Tên Acc không được để trống!', 'error');
+        return;
+      }
+      if (newName.toLowerCase() !== oldName.toLowerCase() && orderAccounts.some(a => a.toLowerCase() === newName.toLowerCase())) {
+        showToast('Tên Acc đã tồn tại, vui lòng chọn tên khác!', 'error');
+        return;
+      }
+
+      orderAccounts[idx] = newName;
+      // Đồng bộ đổi tên Acc trên các đơn Checkout, Phone và Laptop đang dùng Acc cũ
+      [freelancerJobs, phoneOrders, phoneStock, phoneSold, lapOrders, lapStock, lapSold].forEach(list => {
+        list.forEach(item => {
+          if (item.acc === oldName) item.acc = newName;
+        });
+      });
+
+      saveAll(true, `Đổi tên Tài khoản (acc): ${oldName} -> ${newName}`);
+      populateAccountDropdowns();
+      renderFreelancer();
+      renderPhone();
+      renderLap();
+      renderAccountManagerList();
+      showToast(`Đã đổi tên Acc thành "${newName}"!`);
+    };
+
+    window.deleteAccountItem = function(idx) {
+      const targetName = orderAccounts[idx];
+      if (targetName === undefined) return;
+      orderAccounts.splice(idx, 1);
+
+      saveAll(true, `Xóa tên Acc: ${targetName}`);
+      populateAccountDropdowns();
+      renderAccountManagerList();
+      showToast(`Đã xóa Acc "${targetName}"!`);
     };
 
     // --- CHUYỂN PHÂN HỆ LỚN (Phone, Checkout, Lap, Customer, Summary) ---
@@ -5743,6 +5974,7 @@
           const newLap = {
             id: 'LO-' + Date.now() + '-' + i,
             date: formattedDate,
+            acc: document.getElementById('lAcc')?.value.trim() || '',
             name: lapNameVal,
             size: document.getElementById('lSize').value.trim(),
             color: document.getElementById('lColor').value.trim(),
@@ -5765,6 +5997,7 @@
 
         const lDateResetEl = document.getElementById('lDate');
         if (lDateResetEl) { lDateResetEl.value = getLocalTodayIso(); delete lDateResetEl.dataset.userModified; }
+        if (document.getElementById('lAcc')) document.getElementById('lAcc').value = '';
         document.getElementById('lName').value = '';
         document.getElementById('lSize').value = '';
         document.getElementById('lColor').value = '';
@@ -5840,7 +6073,17 @@
 
       document.getElementById('editCoId').value = item.id;
       document.getElementById('editCoDate').value = item.date || getLocalTodayVn();
-      document.getElementById('editCoAcc').value = item.acc || '';
+      populateAccountDropdowns();
+      const editCoAccSel = document.getElementById('editCoAcc');
+      if (editCoAccSel) {
+        if (item.acc && !Array.from(editCoAccSel.options).some(o => o.value === item.acc)) {
+          const opt = document.createElement('option');
+          opt.value = item.acc;
+          opt.textContent = item.acc;
+          editCoAccSel.appendChild(opt);
+        }
+        editCoAccSel.value = item.acc || '';
+      }
       document.getElementById('editCoOrder').value = item.order || '';
       
       const editCustSelect = document.getElementById('editCoClient');
@@ -6707,6 +6950,7 @@
       const tbodyOrder = document.getElementById('tbodyLapOrder');
       const searchLapOrderVal = (document.getElementById('searchLapOrder')?.value || '').toLowerCase();
       const filteredLapOrders = lapOrders.filter(i =>
+        (i.acc && i.acc.toLowerCase().includes(searchLapOrderVal)) ||
         (i.name && i.name.toLowerCase().includes(searchLapOrderVal)) ||
         (i.size && i.size.toLowerCase().includes(searchLapOrderVal)) ||
         (i.color && i.color.toLowerCase().includes(searchLapOrderVal)) ||
@@ -6719,7 +6963,8 @@
       tbodyOrder.innerHTML = filteredLapOrders.length ? filteredLapOrders.map(item => `
         <tr class="hover:bg-slate-50 transition border-b border-slate-100">
           <td class="px-3 py-2 font-mono text-slate-500">${item.date}</td>
-          <td class="px-3 py-2 font-bold text-slate-900">${item.name}</td>
+          <td class="px-3 py-2 text-slate-500">${escapeHtmlAttr(item.acc || '--')}</td>
+          <td class="px-3 py-2 font-bold text-slate-900">${item.name || '--'}</td>
           <td class="px-3 py-2 text-slate-600">${item.size || '--'}</td>
           <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 font-medium">${item.color || '--'}</span></td>
           <td class="px-3 py-2 text-center font-bold text-indigo-700 bg-indigo-50/40">${item.quantity || 1}</td>
@@ -6770,7 +7015,7 @@
             </button>
           </td>
         </tr>
-      `).join('') : `<tr><td colspan="16" class="py-6 text-center text-slate-400">Không có đơn Laptop nào</td></tr>`;
+      `).join('') : `<tr><td colspan="17" class="py-6 text-center text-slate-400">Không có đơn Laptop nào</td></tr>`;
 
       // 3. Sheet 2: Tồn Kho Lap
       const tbodyStock = document.getElementById('tbodyLapStock');
@@ -7640,7 +7885,17 @@
 
       document.getElementById('editPhoneId').value = item.id;
       document.getElementById('editPhoneDate').value = item.date || getLocalTodayVn();
-      document.getElementById('editPhoneAcc').value = item.acc || '';
+      populateAccountDropdowns();
+      const editPhoneAccSel = document.getElementById('editPhoneAcc');
+      if (editPhoneAccSel) {
+        if (item.acc && !Array.from(editPhoneAccSel.options).some(o => o.value === item.acc)) {
+          const opt = document.createElement('option');
+          opt.value = item.acc;
+          opt.textContent = item.acc;
+          editPhoneAccSel.appendChild(opt);
+        }
+        editPhoneAccSel.value = item.acc || '';
+      }
       document.getElementById('editPhoneName').value = item.name;
       document.getElementById('editPhoneCap').value = item.capacity;
       document.getElementById('editPhoneColor').value = item.color;
@@ -7763,6 +8018,17 @@
 
       document.getElementById('editLapId').value = item.id;
       document.getElementById('editLapDate').value = item.date || getLocalTodayVn();
+      populateAccountDropdowns();
+      const editLapAccSel = document.getElementById('editLapAcc');
+      if (editLapAccSel) {
+        if (item.acc && !Array.from(editLapAccSel.options).some(o => o.value === item.acc)) {
+          const opt = document.createElement('option');
+          opt.value = item.acc;
+          opt.textContent = item.acc;
+          editLapAccSel.appendChild(opt);
+        }
+        editLapAccSel.value = item.acc || '';
+      }
       document.getElementById('editLapName').value = item.name;
       document.getElementById('editLapSize').value = item.size || '';
       document.getElementById('editLapColor').value = item.color || '';
@@ -7823,6 +8089,7 @@
         if (!item) return;
 
         item.date = document.getElementById('editLapDate').value.trim();
+        item.acc = document.getElementById('editLapAcc')?.value.trim() || '';
         item.name = document.getElementById('editLapName').value.trim();
         item.size = document.getElementById('editLapSize').value.trim();
         item.color = document.getElementById('editLapColor').value.trim();
@@ -8808,7 +9075,7 @@
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Thiết bị:</span><span class="font-bold text-slate-800">${item.name}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Serial / IMEI:</span><span class="font-mono font-bold text-slate-800">${item.imei || '--'}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Mã Order US:</span><span class="font-bold text-slate-800">${item.order}</span></div>
-        <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Tài khoản Acc:</span><span class="font-bold text-slate-800">${item.acc || '--'}</span></div>
+        <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Tài khoản (acc):</span><span class="font-bold text-slate-800">${item.acc || '--'}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Thẻ thanh toán (Card):</span><span class="font-bold text-indigo-700">${item.card || '--'}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Tracking US:</span><span class="font-bold text-blue-600">${item.tracking || '--'}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Ngày đặt ban đầu:</span><span class="font-medium">${item.date}</span></div>
@@ -9133,6 +9400,7 @@
           lapSold,
           stockWarehouses,
           checkoutWarehouses,
+          orderAccounts,
           expenses,
           customers
         },
@@ -9472,6 +9740,7 @@
           checkoutWarehouses = (Array.isArray(sourceData.checkoutWarehouses) && sourceData.checkoutWarehouses.length)
             ? sourceData.checkoutWarehouses
             : JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
+          orderAccounts = Array.isArray(sourceData.orderAccounts) ? sourceData.orderAccounts : [];
           expenses = Array.isArray(sourceData.expenses) ? sourceData.expenses : [];
           customers = Array.isArray(sourceData.customers) ? sourceData.customers : [];
 
@@ -9495,6 +9764,7 @@
           window.lapSold = lapSold;
           window.stockWarehouses = stockWarehouses;
           window.checkoutWarehouses = checkoutWarehouses;
+          window.orderAccounts = orderAccounts;
           window.expenses = expenses;
           window.customers = customers;
 
@@ -9582,6 +9852,7 @@
       lapSold = [];
       stockWarehouses = JSON.parse(JSON.stringify(defaultStockWarehouses));
       checkoutWarehouses = JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
+      orderAccounts = [];
       expenses = [];
       customers = [];
       selectedCheckoutClient = 'ALL';
@@ -9599,6 +9870,7 @@
       window.lapSold = lapSold;
       window.stockWarehouses = stockWarehouses;
       window.checkoutWarehouses = checkoutWarehouses;
+      window.orderAccounts = orderAccounts;
       window.expenses = expenses;
       window.customers = customers;
 
@@ -9619,6 +9891,7 @@
         lapSold: [],
         stockWarehouses,
         checkoutWarehouses,
+        orderAccounts: [],
         expenses: [],
         customers: [],
         lastUpdated: new Date().toISOString(),
@@ -9957,6 +10230,7 @@ function jsonOut(obj, cb) {
       lightboxModal: () => window.closeLightbox?.(),
       stockWarehouseManagerModal: () => window.closeStockWarehouseManager?.(),
       checkoutWarehouseManagerModal: () => window.closeCheckoutWarehouseManager?.(),
+      accountManagerModal: () => window.closeAccountManager?.(),
       quickTrackingModal: () => window.closeQuickTrackingModal?.(),
       viewOrderTrackingModal: () => window.closeViewOrderTrackingModal?.(),
       changeWhModal: () => window.closeChangeWhModal?.(),
@@ -9981,6 +10255,7 @@ function jsonOut(obj, cb) {
       lightboxModal: 100,
       stockWarehouseManagerModal: 90,
       checkoutWarehouseManagerModal: 85,
+      accountManagerModal: 86,
       resetAllDataModal: 80,
       addManualDebtModal: 75,
       quickTrackingModal: 70
