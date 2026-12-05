@@ -185,18 +185,18 @@
           </h2>
           <span id="phonePeriodBadge" class="text-[11px] px-2.5 py-0.5 bg-blue-50 text-blue-700 font-medium rounded-md">Kỳ kế toán: Đang tính...</span>
         </div>
-        <form id="phoneOrderForm" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+        <form id="phoneOrderForm" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs" novalidate>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Ngày mua *</label>
-            <input type="date" id="pDate" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
+            <label class="block font-semibold text-slate-600 mb-1">Ngày mua</label>
+            <input type="date" id="pDate" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tài khoản (Acc)</label>
             <input type="text" id="pAcc" placeholder="vd: 16 pro" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Dòng iPhone *</label>
-            <select id="pName" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
+            <label class="block font-semibold text-slate-600 mb-1">Dòng iPhone</label>
+            <select id="pName" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
               <optgroup label="iPhone 17 Series">
                 <option value="17 prm">17 Pro Max</option>
                 <option value="17 pro">17 Pro</option>
@@ -272,20 +272,20 @@
             </select>
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Số lượng (SL) *</label>
-            <input type="number" min="1" value="1" id="pQuantity" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none font-bold text-blue-700">
+            <label class="block font-semibold text-slate-600 mb-1">Số lượng (SL)</label>
+            <input type="number" min="1" value="1" id="pQuantity" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none font-bold text-blue-700">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Seller</label>
             <input type="text" id="pSeller" value="Verizon" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Mã Order *</label>
-            <input type="text" id="pOrder" placeholder="vd: 22-15220-24179" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
+            <label class="block font-semibold text-slate-600 mb-1">Mã Order</label>
+            <input type="text" id="pOrder" placeholder="vd: 22-15220-24179" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Giá USD/cây ($) *</label>
-            <input type="number" step="0.01" id="pUsd" placeholder="274.86" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
+            <label class="block font-semibold text-slate-600 mb-1">Giá USD/cây ($)</label>
+            <input type="number" step="0.01" id="pUsd" placeholder="274.86" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tỷ giá (VNĐ/$)</label>
@@ -301,7 +301,7 @@
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="block font-semibold text-slate-600">Kho *</label>
+              <label class="block font-semibold text-slate-600">Kho</label>
               <button type="button" onclick="openCheckoutWarehouseManager()" title="Quản lý danh sách kho (Thêm, Sửa, Xóa)" class="text-blue-600 hover:text-blue-800 flex items-center gap-0.5 text-[10px] font-semibold cursor-pointer">
                 <i class="ph ph-gear text-xs"></i> Quản lý
               </button>
@@ -310,7 +310,11 @@
               <option value="Kho Oregon">Kho Oregon (OR)</option>
             </select>
           </div>
-          <div class="sm:col-span-3 lg:col-span-4 flex items-end">
+          <div class="sm:col-span-2 lg:col-span-2">
+            <label class="block font-semibold text-slate-600 mb-1">Link sản phẩm (URL)</label>
+            <input type="url" id="pLink" placeholder="https://ebay.com/... hoặc swappa.com/..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
+          </div>
+          <div class="sm:col-span-1 lg:col-span-2 flex items-end">
             <button type="submit" class="w-full bg-blue-600 text-white font-semibold py-1.5 px-4 rounded-lg hover:bg-blue-700 transition flex items-center justify-center gap-1.5 shadow-sm">
               <i class="ph ph-plus-circle text-base"></i>
               <span>Lưu Đơn iPhone Vào Bảng</span>
@@ -364,6 +368,7 @@
                 <th class="px-3 py-2.5">Kho</th>
                 <th class="px-3 py-2.5">Tracking US</th>
                 <th class="px-3 py-2.5">Trạng thái</th>
+                <th class="px-3 py-2.5 text-center">Link SP</th>
                 <th class="px-3 py-2.5 text-center">Trạng Thái Về Kho</th>
                 <th class="px-3 py-2.5 text-center">Thao tác</th>
               </tr>
@@ -402,6 +407,7 @@
                 <th class="px-3 py-2.5 text-right">Vốn máy</th>
                 <th class="px-3 py-2.5 text-right">Cước VC</th>
                 <th class="px-3 py-2.5 text-right font-bold text-slate-900">Tổng Vốn</th>
+                <th class="px-3 py-2.5 text-center">Link SP</th>
                 <th class="px-3 py-2.5 text-center">Xuất Bán</th>
                 <th class="px-3 py-2.5 text-center">Thao tác</th>
               </tr>
@@ -444,6 +450,7 @@
                 <th class="px-3 py-2.5 text-right">Tổng vốn</th>
                 <th class="px-3 py-2.5 text-right font-bold text-blue-700">Giá bán ra</th>
                 <th class="px-3 py-2.5 text-right font-extrabold text-emerald-700">Lãi / Lỗ</th>
+                <th class="px-3 py-2.5 text-center">Link SP</th>
                 <th class="px-3 py-2.5 text-center">Thao tác</th>
               </tr>
             </thead>
@@ -555,34 +562,34 @@
           <span class="w-2 h-2 rounded-full bg-violet-600"></span>
           + Lên Đơn Checkout Mới
         </h2>
-        <form id="freelancerForm" class="space-y-3 text-xs">
+        <form id="freelancerForm" class="space-y-3 text-xs" novalidate>
           <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">Ngày *</label>
-              <input type="date" id="freeDate" required class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none">
+              <label class="block font-semibold text-slate-600 mb-1">Ngày</label>
+              <input type="date" id="freeDate" class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none">
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">Tên Acc *</label>
-              <input type="text" id="freeAcc" placeholder="vd: acc-ebay-01..." required class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none">
+              <label class="block font-semibold text-slate-600 mb-1">Tên Acc</label>
+              <input type="text" id="freeAcc" placeholder="vd: acc-ebay-01..." class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none">
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">Mã Order *</label>
-              <input type="text" id="freeOrder" placeholder="vd: 22-19283-9918" required class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-mono">
+              <label class="block font-semibold text-slate-600 mb-1">Mã Order</label>
+              <input type="text" id="freeOrder" placeholder="vd: 22-19283-9918" class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-mono">
             </div>
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block font-semibold text-slate-600">Khách hàng *</label>
+                <label class="block font-semibold text-slate-600">Khách hàng</label>
                 <button type="button" onclick="switchMainModule('customer'); switchCustomerTab('checkout');" title="Mở danh bạ khách checkout" class="text-violet-600 hover:text-violet-800 text-[10px] font-semibold flex items-center gap-0.5">
                   <i class="ph ph-plus-circle"></i> + Thêm
                 </button>
               </div>
-              <select id="freeClient" required class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-semibold text-slate-800">
+              <select id="freeClient" class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-semibold text-slate-800">
                 <option value="">-- Chọn khách checkout --</option>
               </select>
             </div>
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block font-semibold text-slate-600">Kho *</label>
+                <label class="block font-semibold text-slate-600">Kho</label>
                 <button type="button" onclick="openCheckoutWarehouseManager()" title="Quản lý danh sách kho (Thêm, Sửa, Xóa)" class="text-violet-600 hover:text-violet-800 flex items-center gap-0.5 text-[10px] font-semibold">
                   <i class="ph ph-gear text-xs"></i> Quản lý
                 </button>
@@ -597,12 +604,12 @@
               </select>
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">Website *</label>
-              <input type="text" id="freeWebsite" value="ebay" placeholder="eBay, Amazon, Sephora..." required class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none">
+              <label class="block font-semibold text-slate-600 mb-1">Website</label>
+              <input type="text" id="freeWebsite" value="ebay" placeholder="eBay, Amazon, Sephora..." class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none">
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">Số USD ($) *</label>
-              <input type="number" step="0.01" id="freeUsd" placeholder="250.00" required class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-bold text-rose-600">
+              <label class="block font-semibold text-slate-600 mb-1">Số USD ($)</label>
+              <input type="number" step="0.01" id="freeUsd" placeholder="250.00" class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-bold text-rose-600">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Tỉ giá (VNĐ/$)</label>
@@ -613,8 +620,8 @@
               <input type="text" id="freeCostVnd" placeholder="Chờ tỉ giá..." readonly class="w-full h-[34px] px-2.5 py-1.5 border border-slate-200 bg-slate-50 rounded-lg font-bold text-slate-900 outline-none">
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">Thẻ thanh toán *</label>
-              <input type="text" id="freeCard" placeholder="mcm0282, 4084..." required class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-mono">
+              <label class="block font-semibold text-slate-600 mb-1">Thẻ thanh toán</label>
+              <input type="text" id="freeCard" placeholder="mcm0282, 4084..." class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-mono">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Tình trạng bank</label>
@@ -625,7 +632,7 @@
               </select>
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">Tình trạng đơn *</label>
+              <label class="block font-semibold text-slate-600 mb-1">Tình trạng đơn</label>
               <select id="freeOrderStatus" class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-semibold text-slate-800">
                 <option value="order">order</option>
                 <option value="chờ hoàn tiền">chờ hoàn tiền</option>
@@ -633,8 +640,8 @@
               </select>
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">Doanh thu đơn (VNĐ) *</label>
-              <input type="text" inputmode="numeric" data-vnd-input="true" id="freeRevenue" placeholder="vd: 6.800.000" required class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-bold text-blue-700">
+              <label class="block font-semibold text-slate-600 mb-1">Doanh thu đơn (VNĐ)</label>
+              <input type="text" inputmode="numeric" data-vnd-input="true" id="freeRevenue" placeholder="vd: 6.800.000" class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-bold text-blue-700">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Lợi nhuận (Tự tính)</label>
@@ -642,8 +649,12 @@
             </div>
           </div>
           
-          <div class="flex justify-end pt-1">
-            <button type="submit" id="btnSubmitCheckoutOrder" class="bg-violet-600 text-white font-bold py-2 px-6 rounded-xl hover:bg-violet-700 transition flex items-center justify-center gap-1.5 shadow-sm text-xs cursor-pointer">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 pt-1">
+            <div class="flex-1">
+              <label class="block font-semibold text-slate-600 mb-1">Link sản phẩm (URL)</label>
+              <input type="url" id="freeLink" placeholder="https://ebay.com/... hoặc link sản phẩm" class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none">
+            </div>
+            <button type="submit" id="btnSubmitCheckoutOrder" class="bg-violet-600 text-white font-bold h-[34px] px-6 rounded-xl hover:bg-violet-700 transition flex items-center justify-center gap-1.5 shadow-sm text-xs cursor-pointer shrink-0">
               <i class="ph ph-plus-circle text-base"></i>
               <span>Lưu Đơn Checkout</span>
             </button>
@@ -734,6 +745,7 @@
                 <th class="px-3 py-2.5">Khách hàng</th>
                 <th class="px-3 py-2.5">Kho</th>
                 <th class="px-3 py-2.5">Website</th>
+                <th class="px-3 py-2.5 text-center">Link SP</th>
                 <th class="px-3 py-2.5">Mã Tracking</th>
                 <th class="px-3 py-2.5 text-center">Trạng thái tracking</th>
                 <th class="px-3 py-2.5 text-right font-bold text-blue-700">Doanh thu</th>
@@ -930,14 +942,14 @@
           </h2>
           <span class="text-[11px] px-2 py-0.5 bg-indigo-50 text-indigo-700 font-semibold rounded">Kho mặc định: Lee Shop</span>
         </div>
-        <form id="lapOrderForm" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 text-xs">
+        <form id="lapOrderForm" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 text-xs" novalidate>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Ngày mua *</label>
-            <input type="date" id="lDate" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none">
+            <label class="block font-semibold text-slate-600 mb-1">Ngày mua</label>
+            <input type="date" id="lDate" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none">
           </div>
           <div class="sm:col-span-2">
-            <label class="block font-semibold text-slate-600 mb-1">Tên máy / Thiết bị (Gõ tự do) *</label>
-            <input type="text" id="lName" placeholder="vd: MacBook Pro, Dell XPS, Kindle..." required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none">
+            <label class="block font-semibold text-slate-600 mb-1">Tên máy / Thiết bị (Gõ tự do)</label>
+            <input type="text" id="lName" placeholder="vd: MacBook Pro, Dell XPS, Kindle..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Size / Cấu hình</label>
@@ -948,16 +960,16 @@
             <input type="text" id="lColor" placeholder="vd: Xám, Bạc, Đen..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Số lượng *</label>
-            <input type="number" min="1" value="1" id="lQuantity" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none font-bold text-indigo-700">
+            <label class="block font-semibold text-slate-600 mb-1">Số lượng</label>
+            <input type="number" min="1" value="1" id="lQuantity" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none font-bold text-indigo-700">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Mã Order *</label>
-            <input type="text" id="lOrder" placeholder="vd: 22-9981-12" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none">
+            <label class="block font-semibold text-slate-600 mb-1">Mã Order</label>
+            <input type="text" id="lOrder" placeholder="vd: 22-9981-12" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Giá USD/cây ($) *</label>
-            <input type="number" step="0.01" id="lUsd" placeholder="899.00" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none">
+            <label class="block font-semibold text-slate-600 mb-1">Giá USD/cây ($)</label>
+            <input type="number" step="0.01" id="lUsd" placeholder="899.00" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tỷ giá (VNĐ/$)</label>
@@ -973,7 +985,7 @@
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="block font-semibold text-slate-600">Kho *</label>
+              <label class="block font-semibold text-slate-600">Kho</label>
               <button type="button" onclick="openCheckoutWarehouseManager()" title="Quản lý danh sách kho (Thêm, Sửa, Xóa)" class="text-indigo-600 hover:text-indigo-800 flex items-center gap-0.5 text-[10px] font-semibold cursor-pointer">
                 <i class="ph ph-gear text-xs"></i> Quản lý
               </button>
@@ -1680,44 +1692,44 @@
         </h3>
         <button onclick="closeEditCheckoutModal()" class="text-slate-400 hover:text-slate-600"><i class="ph ph-x text-lg"></i></button>
       </div>
-      <form id="editCheckoutForm" class="space-y-3 text-xs">
+      <form id="editCheckoutForm" class="space-y-3 text-xs" novalidate>
         <input type="hidden" id="editCoId">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Ngày *</label>
-            <input type="text" id="editCoDate" placeholder="dd/mm/yyyy" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+            <label class="block font-semibold text-slate-600 mb-1">Ngày</label>
+            <input type="text" id="editCoDate" placeholder="dd/mm/yyyy" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Tên Acc *</label>
-            <input type="text" id="editCoAcc" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+            <label class="block font-semibold text-slate-600 mb-1">Tên Acc</label>
+            <input type="text" id="editCoAcc" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Mã Order *</label>
-            <input type="text" id="editCoOrder" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
+            <label class="block font-semibold text-slate-600 mb-1">Mã Order</label>
+            <input type="text" id="editCoOrder" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Khách hàng *</label>
-            <select id="editCoClient" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-semibold text-slate-800">
+            <label class="block font-semibold text-slate-600 mb-1">Khách hàng</label>
+            <select id="editCoClient" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-semibold text-slate-800">
               <option value="">-- Chọn khách checkout --</option>
             </select>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Kho *</label>
+            <label class="block font-semibold text-slate-600 mb-1">Kho</label>
             <select id="editCoWarehouse" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none"></select>
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Website *</label>
-            <input type="text" id="editCoWebsite" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+            <label class="block font-semibold text-slate-600 mb-1">Website</label>
+            <input type="text" id="editCoWebsite" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2.5">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Số USD ($) *</label>
-            <input type="number" step="0.01" id="editCoUsd" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-rose-600">
+            <label class="block font-semibold text-slate-600 mb-1">Số USD ($)</label>
+            <input type="number" step="0.01" id="editCoUsd" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-rose-600">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tỉ giá (VNĐ/$)</label>
@@ -1731,12 +1743,12 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="block font-semibold text-slate-600">Thẻ thanh toán *</label>
+              <label class="block font-semibold text-slate-600">Thẻ thanh toán</label>
               <button type="button" id="btnToggleEditCoSubCard" onclick="toggleEditCoSubCard(true)" class="text-[11px] font-bold text-amber-700 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded-md transition flex items-center gap-0.5 cursor-pointer">
                 <i class="ph ph-plus-circle"></i> Thêm thẻ phụ
               </button>
             </div>
-            <input type="text" id="editCoCard" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
+            <input type="text" id="editCoCard" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tình trạng bank</label>
@@ -1805,9 +1817,13 @@
             </select>
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Doanh thu đơn (VNĐ) *</label>
-            <input type="text" inputmode="numeric" data-vnd-input="true" id="editCoRevenue" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-blue-700">
+            <label class="block font-semibold text-slate-600 mb-1">Doanh thu đơn (VNĐ)</label>
+            <input type="text" inputmode="numeric" data-vnd-input="true" id="editCoRevenue" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-blue-700">
           </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Link sản phẩm (URL)</label>
+          <input type="url" id="editCoLink" placeholder="https://..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
         </div>
         <div class="pt-2 flex justify-end gap-2 border-t">
           <button type="button" onclick="closeEditCheckoutModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">Hủy</button>
@@ -1827,12 +1843,12 @@
         </h3>
         <button onclick="closeEditPhoneOrderModal()" class="text-slate-400 hover:text-slate-600"><i class="ph ph-x text-lg"></i></button>
       </div>
-      <form id="editPhoneOrderForm" class="space-y-3 text-xs">
+      <form id="editPhoneOrderForm" class="space-y-3 text-xs" novalidate>
         <input type="hidden" id="editPhoneId">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Ngày mua *</label>
-            <input type="text" id="editPhoneDate" placeholder="dd/mm/yyyy" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+            <label class="block font-semibold text-slate-600 mb-1">Ngày mua</label>
+            <input type="text" id="editPhoneDate" placeholder="dd/mm/yyyy" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tài khoản (Acc)</label>
@@ -1841,8 +1857,8 @@
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Dòng iPhone *</label>
-            <select id="editPhoneName" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+            <label class="block font-semibold text-slate-600 mb-1">Dòng iPhone</label>
+            <select id="editPhoneName" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
               <optgroup label="iPhone 17 Series">
                 <option value="17 prm">17 Pro Max</option>
                 <option value="17 pro">17 Pro</option>
@@ -1922,8 +1938,8 @@
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Mã Order *</label>
-            <input type="text" id="editPhoneOrder" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
+            <label class="block font-semibold text-slate-600 mb-1">Mã Order</label>
+            <input type="text" id="editPhoneOrder" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Seller</label>
@@ -1932,16 +1948,16 @@
         </div>
         <div class="grid grid-cols-3 gap-2.5">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Giá USD ($) *</label>
-            <input type="number" step="0.01" id="editPhoneUsd" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+            <label class="block font-semibold text-slate-600 mb-1">Giá USD ($)</label>
+            <input type="number" step="0.01" id="editPhoneUsd" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tỷ giá (VNĐ/$)</label>
             <input type="text" inputmode="numeric" data-vnd-input="true" id="editPhoneRate" value="25.400" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Cost VNĐ *</label>
-            <input type="text" inputmode="numeric" data-vnd-input="true" id="editPhoneCostVnd" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-slate-900">
+            <label class="block font-semibold text-slate-600 mb-1">Cost VNĐ</label>
+            <input type="text" inputmode="numeric" data-vnd-input="true" id="editPhoneCostVnd" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-slate-900">
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2.5">
@@ -1962,6 +1978,10 @@
           <label class="block font-semibold text-slate-600 mb-1">Trạng thái đơn (Nhập tay)</label>
           <input type="text" id="editPhoneCustomStatus" placeholder="vd: Đang ship US, Chờ bay..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
         </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Link sản phẩm (URL)</label>
+          <input type="url" id="editPhoneLink" placeholder="https://..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+        </div>
         <div class="pt-2 flex justify-end gap-2 border-t">
           <button type="button" onclick="closeEditPhoneOrderModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">Hủy</button>
           <button type="submit" class="px-4 py-1.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700">Lưu Thay Đổi</button>
@@ -1980,21 +2000,21 @@
         </h3>
         <button onclick="closeEditLapOrderModal()" class="text-slate-400 hover:text-slate-600"><i class="ph ph-x text-lg"></i></button>
       </div>
-      <form id="editLapOrderForm" class="space-y-3 text-xs">
+      <form id="editLapOrderForm" class="space-y-3 text-xs" novalidate>
         <input type="hidden" id="editLapId">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Ngày mua *</label>
-            <input type="text" id="editLapDate" placeholder="dd/mm/yyyy" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+            <label class="block font-semibold text-slate-600 mb-1">Ngày mua</label>
+            <input type="text" id="editLapDate" placeholder="dd/mm/yyyy" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Mã Order *</label>
-            <input type="text" id="editLapOrder" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
+            <label class="block font-semibold text-slate-600 mb-1">Mã Order</label>
+            <input type="text" id="editLapOrder" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
           </div>
         </div>
         <div>
-          <label class="block font-semibold text-slate-600 mb-1">Tên máy / Thiết bị (Gõ tự do) *</label>
-          <input type="text" id="editLapName" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+          <label class="block font-semibold text-slate-600 mb-1">Tên máy / Thiết bị (Gõ tự do)</label>
+          <input type="text" id="editLapName" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -2008,16 +2028,16 @@
         </div>
         <div class="grid grid-cols-3 gap-2.5">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Giá USD ($) *</label>
-            <input type="number" step="0.01" id="editLapUsd" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+            <label class="block font-semibold text-slate-600 mb-1">Giá USD ($)</label>
+            <input type="number" step="0.01" id="editLapUsd" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tỷ giá (VNĐ/$)</label>
             <input type="text" inputmode="numeric" data-vnd-input="true" id="editLapRate" value="25.400" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Cost VNĐ *</label>
-            <input type="text" inputmode="numeric" data-vnd-input="true" id="editLapCostVnd" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-slate-900">
+            <label class="block font-semibold text-slate-600 mb-1">Cost VNĐ</label>
+            <input type="text" inputmode="numeric" data-vnd-input="true" id="editLapCostVnd" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-slate-900">
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2.5">
@@ -2204,14 +2224,6 @@
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Mã Tracking US *</label>
           <input type="text" id="quickTrackInput" placeholder="vd: 1ZB7935..., TBA3029..., 94001..." required class="w-full px-2.5 py-2 border border-slate-300 rounded-lg outline-none font-mono font-bold text-slate-900 text-sm focus:ring-1 focus:ring-violet-500">
-        </div>
-        <div id="quickTrackStatusGroup">
-          <label class="block font-semibold text-slate-600 mb-1">Trạng thái tracking</label>
-          <select id="quickTrackStatus" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
-            <option value="chưa giao">chưa giao (đang đi)</option>
-            <option value="đã giao">đã giao (đến kho/khách)</option>
-            <option value="đã nhận">đã nhận</option>
-          </select>
         </div>
         <div class="pt-2 flex justify-between items-center border-t">
           <button type="button" id="btnRemoveTrackingQuick" onclick="removeTrackingQuickAction()" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 font-medium transition hidden flex items-center gap-1">
@@ -5249,7 +5261,7 @@
         tbodyRetailTrack.innerHTML = sortedRetailGroups.length ? sortedRetailGroups.map(group => {
           const groupHeaderRow = `
             <tr class="bg-sky-50/80 border-y border-sky-200/80">
-              <td colspan="10" class="px-3 py-1.5">
+              <td colspan="11" class="px-3 py-1.5">
                 <div class="flex items-center justify-between gap-2 text-[11px]">
                   <div class="flex items-center gap-2">
                     <i class="ph ph-user-circle text-sm text-sky-700"></i>
@@ -5274,6 +5286,9 @@
                 <td class="px-3 py-2 font-bold text-violet-700">${renderCheckoutClientNameHtml(item.client)}</td>
                 <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${item.warehouse || '--'}</span></td>
                 <td class="px-3 py-2 font-medium text-slate-700">${item.website || '--'}</td>
+                <td class="px-3 py-2 text-center">
+                  ${item.link ? `<a href="${escapeHtmlAttr(normalizeExternalUrl(item.link))}" target="_blank" rel="noopener noreferrer" title="${escapeHtmlAttr(item.link)}" class="text-blue-600 hover:text-blue-800 text-base"><i class="ph ph-link-simple"></i></a>` : '--'}
+                </td>
                 <td class="px-3 py-2 font-mono font-bold text-sky-700 select-all">
                   <div class="flex items-center gap-1.5">
                     <span>${escapeHtmlAttr(item.tracking)}</span>
@@ -5302,7 +5317,7 @@
             `;
           }).join('');
           return groupHeaderRow + groupRows;
-        }).join('') : `<tr><td colspan="10" class="py-8 text-center text-slate-400">Chưa có đơn nào có tracking đang chờ giao. Khi anh thêm tracking ở mục 1. Checkout, đơn sẽ tự động hiện tại đây.</td></tr>`;
+        }).join('') : `<tr><td colspan="11" class="py-8 text-center text-slate-400">Chưa có đơn nào có tracking đang chờ giao. Khi anh thêm tracking ở mục 1. Checkout, đơn sẽ tự động hiện tại đây.</td></tr>`;
       }
     }
 
@@ -5582,18 +5597,11 @@
         e.preventDefault();
         
         const dateInput = document.getElementById('freeDate').value;
-        if (!dateInput) {
-          showToast('Vui lòng chọn ngày mua!', 'error');
-          return;
-        }
-        const rawDate = dateInput.split('-');
-        const formattedDate = `${rawDate[2]}/${rawDate[1]}/${rawDate[0]}`;
+        const formattedDate = dateInput
+          ? (() => { const rawDate = dateInput.split('-'); return `${rawDate[2]}/${rawDate[1]}/${rawDate[0]}`; })()
+          : getLocalTodayVn();
 
         const clientVal = document.getElementById('freeClient').value.trim();
-        if (!clientVal) {
-          showToast('Vui lòng chọn khách hàng!', 'error');
-          return;
-        }
 
         const usd = parseFloat(document.getElementById('freeUsd').value) || 0;
         const rateRaw = document.getElementById('freeRate').value.trim();
@@ -5616,6 +5624,7 @@
           client: clientVal,
           warehouse: document.getElementById('freeWarehouse').value,
           website: document.getElementById('freeWebsite').value.trim(),
+          link: document.getElementById('freeLink')?.value.trim() || '',
           usd: usd,
           rate: rate,
           costVnd: costVnd,
@@ -5640,6 +5649,7 @@
         document.getElementById('freeAcc').value = '';
         document.getElementById('freeOrder').value = '';
         document.getElementById('freeWebsite').value = 'ebay';
+        if (document.getElementById('freeLink')) document.getElementById('freeLink').value = '';
         document.getElementById('freeUsd').value = '';
         document.getElementById('freeRate').value = '';
         document.getElementById('freeCard').value = '';
@@ -5656,12 +5666,9 @@
       phoneOrderFormEl.addEventListener('submit', (e) => {
         e.preventDefault();
         const dateInput = document.getElementById('pDate').value;
-        if (!dateInput) {
-          showToast('Vui lòng chọn ngày mua!', 'error');
-          return;
-        }
-        const rawDate = dateInput.split('-');
-        const formattedDate = `${rawDate[2]}/${rawDate[1]}/${rawDate[0]}`;
+        const formattedDate = dateInput
+          ? (() => { const rawDate = dateInput.split('-'); return `${rawDate[2]}/${rawDate[1]}/${rawDate[0]}`; })()
+          : getLocalTodayVn();
 
         const usd = parseFloat(document.getElementById('pUsd').value) || 0;
         const rate = parseVndInput(document.getElementById('pRate').value) || 25400;
@@ -5690,7 +5697,8 @@
             card: cardVal,
             warehouse: document.getElementById('pWarehouse')?.value || '',
             spend: 'chưa bank',
-            tracking: ''
+            tracking: '',
+            link: document.getElementById('pLink')?.value.trim() || ''
           };
           phoneOrders.unshift(newPhone);
         }
@@ -5705,6 +5713,7 @@
         document.getElementById('pUsd').value = '';
         document.getElementById('pCard').value = '';
         document.getElementById('pCostVnd').value = '';
+        if (document.getElementById('pLink')) document.getElementById('pLink').value = '';
         document.getElementById('pQuantity').value = 1;
 
         showToast(`Đã lưu ${quantity} đơn iPhone thành công!`);
@@ -5718,12 +5727,9 @@
       lapOrderFormEl.addEventListener('submit', (e) => {
         e.preventDefault();
         const dateInput = document.getElementById('lDate').value;
-        if (!dateInput) {
-          showToast('Vui lòng chọn ngày mua!', 'error');
-          return;
-        }
-        const rawDate = dateInput.split('-');
-        const formattedDate = `${rawDate[2]}/${rawDate[1]}/${rawDate[0]}`;
+        const formattedDate = dateInput
+          ? (() => { const rawDate = dateInput.split('-'); return `${rawDate[2]}/${rawDate[1]}/${rawDate[0]}`; })()
+          : getLocalTodayVn();
 
         const usd = parseFloat(document.getElementById('lUsd').value) || 0;
         const rate = parseVndInput(document.getElementById('lRate').value) || 25400;
@@ -5853,6 +5859,7 @@
       populateCheckoutWarehouseDropdowns();
       document.getElementById('editCoWarehouse').value = item.warehouse || (checkoutWarehouses[0] || 'Kho Oregon');
       document.getElementById('editCoWebsite').value = item.website || '';
+      if (document.getElementById('editCoLink')) document.getElementById('editCoLink').value = item.link || '';
       document.getElementById('editCoUsd').value = item.usd;
       document.getElementById('editCoRate').value = (item.rate !== undefined && item.rate !== null) ? formatVndNumber(item.rate) : '';
       document.getElementById('editCoCostVnd').value = (item.costVnd !== undefined && item.costVnd !== null) ? formatVndNumber(item.costVnd) : '';
@@ -5995,6 +6002,7 @@
         item.client = document.getElementById('editCoClient').value.trim();
         item.warehouse = document.getElementById('editCoWarehouse').value;
         item.website = document.getElementById('editCoWebsite').value.trim();
+        item.link = document.getElementById('editCoLink')?.value.trim() || '';
         item.usd = parseFloat(document.getElementById('editCoUsd').value) || 0;
 
         const subSection = document.getElementById('editCoSubCardSection');
@@ -6104,14 +6112,6 @@
 
       document.getElementById('quickTrackInput').value = item.tracking || '';
 
-      const statusGroup = document.getElementById('quickTrackStatusGroup');
-      if (type === 'checkout') {
-        if (statusGroup) statusGroup.classList.remove('hidden');
-        document.getElementById('quickTrackStatus').value = item.trackingStatus || 'chưa giao';
-      } else {
-        if (statusGroup) statusGroup.classList.add('hidden');
-      }
-
       const btnRemove = document.getElementById('btnRemoveTrackingQuick');
       if (btnRemove) {
         if (item.tracking) {
@@ -6210,7 +6210,7 @@
           const item = freelancerJobs.find(i => i.id === id);
           if (item) {
             item.tracking = newTracking;
-            item.trackingStatus = document.getElementById('quickTrackStatus').value;
+            if (!item.trackingStatus) item.trackingStatus = 'chưa giao';
             saveAll(true, `Cập nhật tracking Checkout: ${item.order}`);
             renderFreelancer();
             showToast(`Đã lưu Tracking cho đơn ${item.order}!`);
@@ -6462,8 +6462,8 @@
       const tbodyOrder = document.getElementById('tbodyPhoneOrder');
       const search = (document.getElementById('searchPhoneOrder').value || '').toLowerCase();
       const filteredOrders = phoneOrders.filter(i => 
-        i.name.toLowerCase().includes(search) || 
-        i.order.toLowerCase().includes(search) ||
+        (i.name || '').toLowerCase().includes(search) || 
+        (i.order || '').toLowerCase().includes(search) ||
         (i.card && i.card.toLowerCase().includes(search)) ||
         (i.warehouse && i.warehouse.toLowerCase().includes(search)) ||
         (i.tracking && i.tracking.toLowerCase().includes(search))
@@ -6510,6 +6510,9 @@
             <input type="text" value="${item.customStatus || ''}" placeholder="Nhập trạng thái..." onchange="updatePhoneCustomStatus('${item.id}', this.value)" class="px-2 py-1 border border-slate-200 rounded text-xs outline-none focus:border-blue-500 w-36 bg-slate-50/50 hover:bg-white focus:bg-white transition text-slate-800">
           </td>
           <td class="px-3 py-2 text-center">
+            ${item.link ? `<a href="${escapeHtmlAttr(normalizeExternalUrl(item.link))}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-800 text-base"><i class="ph ph-link-simple"></i></a>` : '--'}
+          </td>
+          <td class="px-3 py-2 text-center">
             <button onclick="openCheckinModal('phone', '${item.id}')" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-semibold text-[11px] hover:bg-emerald-700 shadow-sm transition">
               <i class="ph ph-package mr-1"></i>Nhận Kho & Cước
             </button>
@@ -6523,13 +6526,13 @@
             </button>
           </td>
         </tr>
-      `).join('') : `<tr><td colspan="18" class="py-6 text-center text-slate-400">Không có đơn hàng nào</td></tr>`;
+      `).join('') : `<tr><td colspan="19" class="py-6 text-center text-slate-400">Không có đơn hàng nào</td></tr>`;
 
       // 3. Bảng Tồn Kho Phone
       const tbodyStock = document.getElementById('tbodyPhoneStock');
       const searchStock = (document.getElementById('searchPhoneStock').value || '').toLowerCase();
       const filteredStock = phoneStock.filter(i => 
-        i.name.toLowerCase().includes(searchStock) || 
+        (i.name || '').toLowerCase().includes(searchStock) || 
         (i.imei && i.imei.toLowerCase().includes(searchStock)) ||
         (i.warehouse && i.warehouse.toLowerCase().includes(searchStock))
       );
@@ -6538,7 +6541,7 @@
       tbodyStock.innerHTML = groupedPhoneStock.length ? groupedPhoneStock.map(group => {
         const groupHeaderRow = `
           <tr class="bg-blue-50/60 border-y border-blue-100">
-            <td colspan="13" class="px-3 py-1.5">
+            <td colspan="14" class="px-3 py-1.5">
               <div class="flex items-center justify-between gap-2 text-[11px]">
                 <div class="flex items-center gap-2">
                   <span class="font-extrabold text-blue-800">${escapeHtmlAttr(group.name)}</span>
@@ -6593,6 +6596,9 @@
             <td class="px-3 py-2 text-right text-slate-600">${formatVnd(item.shippingFee)}</td>
             <td class="px-3 py-2 text-right font-extrabold text-slate-900">${formatVnd(total)}</td>
             <td class="px-3 py-2 text-center">
+              ${item.link ? `<a href="${escapeHtmlAttr(normalizeExternalUrl(item.link))}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline"><i class="ph ph-link-simple text-base"></i></a>` : '--'}
+            </td>
+            <td class="px-3 py-2 text-center">
               <button onclick="openPhoneSellModal('${item.id}')" class="px-2.5 py-1 rounded bg-amber-500 text-white font-semibold text-[11px] hover:bg-amber-600 shadow-sm transition">
                 <i class="ph ph-tag mr-1"></i>Xuất Bán
               </button>
@@ -6610,7 +6616,7 @@
         `;
         }).join('');
         return groupHeaderRow + itemRows;
-      }).join('') : `<tr><td colspan="13" class="py-6 text-center text-slate-400">Không có máy tồn kho nào</td></tr>`;
+      }).join('') : `<tr><td colspan="14" class="py-6 text-center text-slate-400">Không có máy tồn kho nào</td></tr>`;
 
       // 4. Bảng Sheet 3: Phone Đã Bán
       const tbodySold = document.getElementById('tbodyPhoneSold');
@@ -6635,6 +6641,9 @@
             <td class="px-3 py-2 text-right font-extrabold ${item.profit >= 0 ? 'text-emerald-700' : 'text-rose-700'}">
               ${item.profit >= 0 ? '+' : ''}${formatVnd(item.profit)}
             </td>
+            <td class="px-3 py-2 text-center">
+              ${item.link ? `<a href="${escapeHtmlAttr(normalizeExternalUrl(item.link))}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline"><i class="ph ph-link-simple text-base"></i></a>` : '--'}
+            </td>
             <td class="px-3 py-2 text-center space-x-1.5">
               <button onclick="openSoldDetailModal('phone', '${item.id}')" title="Xem chi tiết đơn bán" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded font-semibold text-[11px] text-slate-700 transition">
                 <i class="ph ph-eye"></i> Chi tiết
@@ -6645,7 +6654,7 @@
               <button onclick="deleteItem('phoneSold', '${item.id}')" title="Xóa" class="text-slate-400 hover:text-rose-600 transition"><i class="ph ph-trash text-sm"></i></button>
             </td>
           </tr>
-        `).join('') : `<tr><td colspan="10" class="py-6 text-center text-slate-400">Không có iPhone đã bán trong tháng này</td></tr>`;
+        `).join('') : `<tr><td colspan="11" class="py-6 text-center text-slate-400">Không có iPhone đã bán trong tháng này</td></tr>`;
       }
     }
 
@@ -7660,6 +7669,7 @@
       }
       document.getElementById('editPhoneTracking').value = item.tracking || '';
       document.getElementById('editPhoneCustomStatus').value = item.customStatus || '';
+      if (document.getElementById('editPhoneLink')) document.getElementById('editPhoneLink').value = item.link || '';
 
       document.getElementById('editPhoneOrderModal').classList.remove('hidden');
     };
@@ -7737,6 +7747,7 @@
         item.warehouse = document.getElementById('editPhoneWarehouse')?.value || '';
         item.tracking = document.getElementById('editPhoneTracking').value.trim();
         item.customStatus = document.getElementById('editPhoneCustomStatus').value.trim();
+        item.link = document.getElementById('editPhoneLink')?.value.trim() || '';
 
         saveAll(true, `Sửa đơn iPhone: ${item.order}`);
         renderPhone();
