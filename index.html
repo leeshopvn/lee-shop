@@ -586,7 +586,7 @@
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Website *</label>
-              <input type="text" id="freeWebsite" placeholder="eBay, Amazon, Sephora..." required class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none">
+              <input type="text" id="freeWebsite" value="ebay" placeholder="eBay, Amazon, Sephora..." required class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Số USD ($) *</label>
@@ -664,7 +664,15 @@
               <input type="text" id="searchFreelancer" placeholder="Tìm theo tên acc, mã order, khách, web, thẻ..." class="text-xs outline-none w-full sm:w-64">
             </div>
           </div>
-          <span class="text-xs text-slate-500">Bấm nút "Tình trạng đơn" sang Chờ hoàn tiền để chuyển đơn sang mục riêng</span>
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="text-slate-500 font-semibold flex items-center gap-1">
+              <i class="ph ph-calendar-blank text-violet-600 text-sm"></i> Lọc ngày:
+            </span>
+            <input type="date" id="filterCheckoutActiveDate" onchange="renderFreelancer()" class="px-2.5 py-1 border border-slate-200 rounded-lg outline-none text-xs font-semibold text-slate-700 bg-white focus:ring-1 focus:ring-violet-500">
+            <button type="button" id="btnClearCheckoutActiveDate" onclick="clearCheckoutDateFilter('active')" title="Xóa lọc ngày" class="hidden px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-[11px] transition cursor-pointer">
+              Tất cả
+            </button>
+          </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -702,9 +710,6 @@
               <input type="text" id="searchCheckoutRetailTrack" placeholder="Tìm theo mã order, tracking, khách, kho..." class="text-xs outline-none w-full sm:w-64">
             </div>
           </div>
-          <span class="text-xs text-sky-800 font-medium flex items-center gap-1">
-            <i class="ph ph-info text-sky-600"></i> Tự động hiện đơn đã thêm Tracking; chọn <strong>đã giao</strong> đơn sẽ tự ẩn khỏi mục này
-          </span>
         </div>
 
         <div class="overflow-x-auto">
@@ -3048,6 +3053,23 @@
     window.formatVnd = formatVnd;
     window.formatUsd = formatUsd;
 
+    const getLocalTodayIso = () => {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    };
+    const getLocalTodayVn = () => {
+      const now = new Date();
+      const d = String(now.getDate()).padStart(2, '0');
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const y = now.getFullYear();
+      return `${d}/${m}/${y}`;
+    };
+    window.getLocalTodayIso = getLocalTodayIso;
+    window.getLocalTodayVn = getLocalTodayVn;
+
     function formatVndInputElement(el) {
       if (!el) return;
       const raw = el.value;
@@ -4138,17 +4160,27 @@
       const freeClientSelect = document.getElementById('freeClient');
       const editCoClientSelect = document.getElementById('editCoClient');
 
-      // Lọc danh sách khách thuộc nhóm Khách Checkout
-      const checkoutCustList = customers.filter(c => c.category === 'checkout');
+      // Lọc danh sách khách thuộc nhóm Khách Checkout và sắp xếp công nợ nhiều từ trên xuống
+      const checkoutCustList = customers
+        .filter(c => c.category === 'checkout')
+        .map(c => ({ cust: c, fin: getCustomerFin(c) }))
+        .sort((a, b) => {
+          if (b.fin.debt !== a.fin.debt) return b.fin.debt - a.fin.debt;
+          if (b.fin.totalAmount !== a.fin.totalAmount) return b.fin.totalAmount - a.fin.totalAmount;
+          return (a.cust.name || '').localeCompare(b.cust.name || '', 'vi', { sensitivity: 'base' });
+        });
 
       const currentFreeVal = freeClientSelect ? freeClientSelect.value : '';
       const currentEditVal = editCoClientSelect ? editCoClientSelect.value : '';
 
       let optionsHtml = '<option value="">-- Chọn khách checkout --</option>';
       if (checkoutCustList.length > 0) {
-        optionsHtml += checkoutCustList.map(c => `
-          <option value="${c.name}">${c.name}${c.phone ? ` (${c.phone})` : ''}</option>
-        `).join('');
+        optionsHtml += checkoutCustList.map(({ cust: c, fin }) => {
+          const debtLabel = fin.debt > 0 ? ` — Nợ: ${formatVnd(fin.debt)}` : '';
+          return `
+          <option value="${escapeHtmlAttr(c.name)}">${escapeHtmlAttr(c.name)}${c.phone ? ` (${escapeHtmlAttr(c.phone)})` : ''}${debtLabel}</option>
+        `;
+        }).join('');
       } else {
         optionsHtml += '<option value="" disabled>Chưa có khách trong nhóm Khách Checkout</option>';
       }
@@ -4517,6 +4549,7 @@
         }
       });
 
+      syncDefaultDateInputs(false);
       if (mod === 'phone') renderPhone();
       if (mod === 'freelancer') {
         populateCheckoutCustomerDropdowns();
@@ -4641,6 +4674,8 @@
         saveAll(true, `Thêm ${newExp.category}: ${newExp.recipient}`);
         renderExpenses();
 
+        const expDateResetEl = document.getElementById('expDate');
+        if (expDateResetEl) { expDateResetEl.value = getLocalTodayIso(); delete expDateResetEl.dataset.userModified; }
         document.getElementById('expRecipient').value = '';
         document.getElementById('expAmount').value = '';
         document.getElementById('expRelatedOrder').value = '';
@@ -4747,6 +4782,21 @@
       if (parts.length !== 3) return false;
       return `${parts[1].padStart(2, '0')}/${parts[2]}` === monthFilter;
     }
+
+    function matchExactDateFilter(vnDateStr, isoDateFilter) {
+      if (!isoDateFilter) return true;
+      if (!vnDateStr) return false;
+      const parts = String(vnDateStr).trim().split('/');
+      if (parts.length !== 3) return false;
+      const itemIso = `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+      return itemIso === isoDateFilter;
+    }
+
+    window.clearCheckoutDateFilter = function() {
+      const el = document.getElementById('filterCheckoutActiveDate');
+      if (el) el.value = '';
+      renderFreelancer();
+    };
 
     // --- XỬ LÝ CHỌN LỌC RIÊNG TỪNG KHÁCH HÀNG CHECKOUT (SUB-TABS) ---
     window.setCheckoutClientFilter = function(clientName) {
@@ -4898,8 +4948,19 @@
         return true;
       });
 
-      // Danh sách hiển thị trên bảng (lọc thêm theo ô tìm kiếm)
-      const filteredActive = kpiActiveJobs.filter(i => {
+      const activeDateFilter = (document.getElementById('filterCheckoutActiveDate')?.value || '').trim();
+      const btnClearActiveDate = document.getElementById('btnClearCheckoutActiveDate');
+      if (btnClearActiveDate) btnClearActiveDate.classList.toggle('hidden', !activeDateFilter);
+
+      // Danh sách hiển thị trên bảng (nếu có chọn ngày cụ thể thì lọc trực tiếp theo ngày đó, kết hợp khách & ô tìm kiếm)
+      const baseActiveForTable = activeDateFilter
+        ? activeJobs.filter(i => {
+            if (selectedCheckoutClient !== 'ALL' && !(i.client && i.client.trim() === selectedCheckoutClient)) return false;
+            return matchExactDateFilter(i.date, activeDateFilter);
+          })
+        : kpiActiveJobs;
+
+      const filteredActive = baseActiveForTable.filter(i => {
         if (!search) return true;
         return (
           (i.acc && i.acc.toLowerCase().includes(search)) ||
@@ -5122,7 +5183,7 @@
         });
 
         tbodyRetailTrack.innerHTML = sortedRetailGroups.length ? sortedRetailGroups.map(group => {
-          const groupHeaderRow = group.items.length > 1 ? `
+          const groupHeaderRow = `
             <tr class="bg-sky-50/80 border-y border-sky-200/80">
               <td colspan="10" class="px-3 py-1.5">
                 <div class="flex items-center justify-between gap-2 text-[11px]">
@@ -5135,7 +5196,7 @@
                 </div>
               </td>
             </tr>
-          ` : '';
+          `;
           const groupRows = group.items.map(item => {
             const curTrackStatus = item.trackingStatus || 'chưa giao';
             const selectStyle = curTrackStatus === 'đã nhận'
@@ -5256,7 +5317,7 @@
       
       const costVnd = Number(item.costVnd) || 0;
       document.getElementById('rcCostLabel').textContent = formatVnd(costVnd);
-      document.getElementById('rcRefundDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('rcRefundDate').value = getLocalTodayIso();
       
       // Mặc định điền số tiền hoàn = cost gốc nếu có
       const refundInput = document.getElementById('rcRefundAmount');
@@ -5476,11 +5537,14 @@
         freelancerJobs.unshift(newJob);
         saveAll(false);
         updateCheckoutMonthFilterOptions();
+        populateCheckoutCustomerDropdowns();
         renderFreelancer();
 
+        const freeDateResetEl = document.getElementById('freeDate');
+        if (freeDateResetEl) { freeDateResetEl.value = getLocalTodayIso(); delete freeDateResetEl.dataset.userModified; }
         document.getElementById('freeAcc').value = '';
         document.getElementById('freeOrder').value = '';
-        document.getElementById('freeWebsite').value = '';
+        document.getElementById('freeWebsite').value = 'ebay';
         document.getElementById('freeUsd').value = '';
         document.getElementById('freeRate').value = '';
         document.getElementById('freeCard').value = '';
@@ -5538,6 +5602,8 @@
         saveAll(false);
         renderPhone();
 
+        const pDateResetEl = document.getElementById('pDate');
+        if (pDateResetEl) { pDateResetEl.value = getLocalTodayIso(); delete pDateResetEl.dataset.userModified; updatePhonePeriod(); }
         document.getElementById('pAcc').value = '';
         document.getElementById('pOrder').value = '';
         document.getElementById('pUsd').value = '';
@@ -5594,6 +5660,8 @@
         saveAll(false);
         renderLap();
 
+        const lDateResetEl = document.getElementById('lDate');
+        if (lDateResetEl) { lDateResetEl.value = getLocalTodayIso(); delete lDateResetEl.dataset.userModified; }
         document.getElementById('lName').value = '';
         document.getElementById('lSize').value = '';
         document.getElementById('lColor').value = '';
@@ -5668,7 +5736,7 @@
       populateCheckoutCustomerDropdowns();
 
       document.getElementById('editCoId').value = item.id;
-      document.getElementById('editCoDate').value = item.date;
+      document.getElementById('editCoDate').value = item.date || getLocalTodayVn();
       document.getElementById('editCoAcc').value = item.acc || '';
       document.getElementById('editCoOrder').value = item.order || '';
       
@@ -5844,6 +5912,7 @@
 
         saveAll(true, `Sửa đơn Checkout: ${item.order}`);
         updateCheckoutMonthFilterOptions();
+        populateCheckoutCustomerDropdowns();
         renderFreelancer();
         renderSummary();
         renderCustomers();
@@ -6116,14 +6185,9 @@
     if (lRate) lRate.addEventListener('input', calcLapCost);
     if (lQty) lQty.addEventListener('input', calcLapCost);
 
-    // --- SET NGÀY HIỆN TẠI VÀ KỲ KẾ TOÁN CHO PHONE ---
+    // --- SET NGÀY HIỆN TẠI (THỰC TẾ ĐỊA PHƯƠNG) VÀ KỲ KẾ TOÁN CHO TẤT CẢ FORM ---
     const pDate = document.getElementById('pDate');
-    const today = new Date().toISOString().split('T')[0];
-    if (pDate) pDate.value = today;
-    const lDateEl = document.getElementById('lDate');
-    if (lDateEl) lDateEl.value = today;
-    if (document.getElementById('freeDate')) document.getElementById('freeDate').value = today;
-    if (document.getElementById('expDate')) document.getElementById('expDate').value = today;
+    const defaultDateInputIds = ['pDate', 'lDate', 'freeDate', 'expDate'];
     function updatePhonePeriod() {
       if (!pDate) return;
       const parts = pDate.value.split('-');
@@ -6132,8 +6196,31 @@
         if (badge) badge.textContent = `Kỳ kế toán: Tháng ${parts[1]}/${parts[0]}`;
       }
     }
+    function syncDefaultDateInputs(force = false) {
+      const todayIso = getLocalTodayIso();
+      defaultDateInputIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (force || !el.value || el.dataset.userModified !== 'true') {
+          if (el.value !== todayIso) el.value = todayIso;
+        }
+      });
+      updatePhonePeriod();
+    }
+    defaultDateInputIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('change', () => {
+        el.dataset.userModified = (el.value && el.value !== getLocalTodayIso()) ? 'true' : 'false';
+      });
+    });
     if (pDate) pDate.addEventListener('change', updatePhonePeriod);
-    updatePhonePeriod();
+    syncDefaultDateInputs(true);
+    window.addEventListener('focus', () => syncDefaultDateInputs(false));
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) syncDefaultDateInputs(false);
+    });
+    setInterval(() => syncDefaultDateInputs(false), 60000);
 
 
     // Tự động nhóm các sản phẩm tồn kho có tên giống nhau và sắp xếp gần nhau
@@ -7383,7 +7470,7 @@
       if (!item) return;
 
       document.getElementById('editPhoneId').value = item.id;
-      document.getElementById('editPhoneDate').value = item.date;
+      document.getElementById('editPhoneDate').value = item.date || getLocalTodayVn();
       document.getElementById('editPhoneAcc').value = item.acc || '';
       document.getElementById('editPhoneName').value = item.name;
       document.getElementById('editPhoneCap').value = item.capacity;
@@ -7492,7 +7579,7 @@
       if (!item) return;
 
       document.getElementById('editLapId').value = item.id;
-      document.getElementById('editLapDate').value = item.date;
+      document.getElementById('editLapDate').value = item.date || getLocalTodayVn();
       document.getElementById('editLapName').value = item.name;
       document.getElementById('editLapSize').value = item.size || '';
       document.getElementById('editLapColor').value = item.color || '';
@@ -7681,7 +7768,7 @@
           } catch (err) {}
         }
 
-        const todayStr = new Date().toLocaleDateString('vi-VN');
+        const todayStr = getLocalTodayVn();
         const stockItem = {
           ...item,
           warehouse,
@@ -7736,7 +7823,7 @@
 
       checkChangeWhSelect();
       const transferDateEl = document.getElementById('changeWhTransferDate');
-      if (transferDateEl) transferDateEl.value = new Date().toISOString().split('T')[0];
+      if (transferDateEl) transferDateEl.value = getLocalTodayIso();
       document.getElementById('changeWhModal').classList.remove('hidden');
     };
 
@@ -7846,7 +7933,7 @@
       document.getElementById('lapSellItemName').textContent = `${item.name}${extraInfo} (IMEI/Serial: ${item.imei || 'Chưa có'})`;
       const totalCost = (Number(item.costVnd) || 0) + (Number(item.shippingFee) || 0);
       document.getElementById('lapSellItemCost').textContent = formatVnd(totalCost);
-      document.getElementById('lapSellDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('lapSellDate').value = getLocalTodayIso();
       document.getElementById('lapSellPrice').value = '';
       document.getElementById('lapSellProfitPreview').textContent = '0 đ';
 
@@ -8395,7 +8482,7 @@
       if (!c) return;
 
       document.getElementById('manualDebtClientLabel').textContent = `${c.name} (${c.phone || 'Chưa có SĐT'})`;
-      document.getElementById('manualDebtDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('manualDebtDate').value = getLocalTodayIso();
       document.getElementById('manualDebtAmount').value = '';
       document.getElementById('manualDebtReason').value = '';
       document.getElementById('manualDebtTracking').value = '';
@@ -8431,6 +8518,7 @@
         });
 
         saveAll(true, `Thêm nợ phát sinh (${c.name}): ${reason}`);
+        populateCheckoutCustomerDropdowns();
         renderCustomers();
         closeAddManualDebtModal();
         openCustomerHistoryModal(c.id);
@@ -8444,6 +8532,7 @@
 
       const removed = c.manualDebts.splice(idx, 1)[0];
       saveAll(true, `Xóa khoản nợ (${c.name}): ${removed.reason}`);
+      populateCheckoutCustomerDropdowns();
       renderCustomers();
       openCustomerHistoryModal(c.id);
       showToast(`Đã xóa khoản nợ "${removed.reason}"!`);
@@ -8456,7 +8545,7 @@
       document.getElementById('payCustId').value = id;
       document.getElementById('payCustName').textContent = `${c.name} (${c.phone || 'Chưa có SĐT'})`;
       document.getElementById('payAmount').value = '';
-      document.getElementById('payDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('payDate').value = getLocalTodayIso();
       document.getElementById('payNote').value = 'Chuyển khoản tiền hàng';
 
       document.getElementById('customerPaymentModal').classList.remove('hidden');
@@ -8479,6 +8568,7 @@
       c.payments.unshift({ amount, date: dateStr, note });
 
       saveAll(true, `Thu tiền khách ${c.name}: ${formatVnd(amount)}`);
+      populateCheckoutCustomerDropdowns();
       renderCustomers();
       closePaymentModal();
       showToast(`Đã thu ${formatVnd(amount)} từ khách ${c.name}!`);
@@ -9762,6 +9852,9 @@ function jsonOut(obj, cb) {
 
     // --- KHỞI CHẠY HỆ THỐNG BAN ĐẦU ---
     window.addEventListener('DOMContentLoaded', () => {
+      syncDefaultDateInputs(true);
+      const freeWebEl = document.getElementById('freeWebsite');
+      if (freeWebEl && !freeWebEl.value.trim()) freeWebEl.value = 'ebay';
       refreshAllViews();
       updateUndoRedoButtons();
       switchMainModule('summary');
