@@ -406,6 +406,7 @@
                 <th class="px-3 py-2.5 text-center">Ảnh máy</th>
                 <th class="px-3 py-2.5">Kho Lưu Trữ</th>
                 <th class="px-3 py-2.5">Ngày về kho</th>
+                <th class="px-3 py-2.5">Tài khoản (acc)</th>
                 <th class="px-3 py-2.5">Dòng máy</th>
                 <th class="px-3 py-2.5">Dung lượng</th>
                 <th class="px-3 py-2.5">Màu</th>
@@ -449,6 +450,7 @@
             <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 uppercase text-[10px] tracking-wider">
               <tr>
                 <th class="px-3 py-2.5">Ngày bán</th>
+                <th class="px-3 py-2.5">Tài khoản (acc)</th>
                 <th class="px-3 py-2.5">Dòng máy</th>
                 <th class="px-3 py-2.5">Dung lượng</th>
                 <th class="px-3 py-2.5">Màu</th>
@@ -1106,6 +1108,7 @@
                 <th class="px-3 py-2.5 text-center">Ảnh</th>
                 <th class="px-3 py-2.5">Kho Lưu Trữ</th>
                 <th class="px-3 py-2.5">Ngày nhập</th>
+                <th class="px-3 py-2.5">Tài khoản (acc)</th>
                 <th class="px-3 py-2.5">Tên máy / Thiết bị</th>
                 <th class="px-3 py-2.5">Size</th>
                 <th class="px-3 py-2.5">Màu</th>
@@ -1148,6 +1151,7 @@
             <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 uppercase text-[10px] tracking-wider">
               <tr>
                 <th class="px-3 py-2.5">Ngày bán</th>
+                <th class="px-3 py-2.5">Tài khoản (acc)</th>
                 <th class="px-3 py-2.5">Tên máy</th>
                 <th class="px-3 py-2.5">Size</th>
                 <th class="px-3 py-2.5">Màu</th>
@@ -2249,30 +2253,115 @@
     </div>
   </div>
 
-  <!-- MODAL QUẢN LÝ DANH SÁCH TÊN ACC -->
-  <div id="accountManagerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
-      <div class="flex items-center justify-between border-b pb-2 mb-3">
-        <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
-          <i class="ph ph-user-circle-gear text-violet-600 text-lg"></i>
-          Quản Lý Danh Sách Tài Khoản (acc)
-        </h3>
-        <button type="button" onclick="closeAccountManager()" class="text-slate-400 hover:text-slate-600"><i class="ph ph-x text-lg"></i></button>
+  <!-- MODAL QUẢN LÝ DANH SÁCH TÀI KHOẢN (ACC) -->
+  <div id="accountManagerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-4xl w-full p-4 sm:p-5 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between border-b pb-2.5 mb-3 shrink-0">
+        <div class="flex items-center gap-2">
+          <i class="ph ph-user-circle-gear text-violet-600 text-xl"></i>
+          <h3 class="font-bold text-sm sm:text-base text-slate-900">Quản Lý Danh Sách Tài Khoản (acc)</h3>
+          <span id="accountTotalCountBadge" class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[11px] font-bold font-mono">0</span>
+        </div>
+        <button type="button" onclick="closeAccountManager()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="ph ph-x text-lg"></i></button>
       </div>
-      <div class="space-y-3 text-xs">
-        <div class="flex items-center gap-1.5">
-          <input type="text" id="newAccountNameInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addAccountItem();}" placeholder="Nhập tên Acc mới (vd: acc-ebay-01)..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none focus:ring-1 focus:ring-violet-500">
-          <button type="button" onclick="addAccountItem()" class="px-3 py-1.5 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-lg shrink-0 transition flex items-center gap-1 cursor-pointer">
-            <i class="ph ph-plus-circle"></i> Thêm
-          </button>
+
+      <div class="overflow-y-auto space-y-3.5 pr-1 flex-1 text-xs">
+        <!-- FORM THÊM / SỬA TÀI KHOẢN (ACC) -->
+        <form id="accountManagerForm" class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5" novalidate>
+          <input type="hidden" id="accEditIndex" value="-1">
+          <div class="flex items-center justify-between">
+            <span id="accFormModeTitle" class="font-bold text-violet-800 flex items-center gap-1.5">
+              <i class="ph ph-plus-circle text-sm"></i> Thêm Tài Khoản (acc) Mới
+            </span>
+            <button type="button" id="btnCancelEditAccount" onclick="resetAccountManagerForm()" class="hidden px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-[11px] transition cursor-pointer">
+              Hủy sửa
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Mã Acc (Auto)</label>
+              <input type="text" id="accCodeInput" placeholder="ACC001" class="w-full px-2.5 py-1.5 border border-violet-300 bg-violet-50/50 rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono font-bold text-violet-800">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Phân loại</label>
+              <select id="accRegionInput" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-bold text-slate-800">
+                <option value="US">US</option>
+                <option value="VN">VN</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Tên acc</label>
+              <input type="text" id="accNameInput" placeholder="vd: ebay_us_01..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Mật khẩu</label>
+              <input type="text" id="accPasswordInput" placeholder="Mật khẩu acc..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Email</label>
+              <input type="text" id="accEmailInput" placeholder="email@gmail.com" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">MK Email</label>
+              <input type="text" id="accEmailPassInput" placeholder="Mật khẩu email..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">2FA</label>
+              <input type="text" id="acc2faInput" placeholder="Mã/Key 2FA..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Proxy</label>
+              <input type="text" id="accProxyInput" placeholder="ip:port:user:pass" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono">
+            </div>
+            <div class="col-span-2">
+              <label class="block font-semibold text-slate-600 mb-1">Mail khôi phục</label>
+              <input type="text" id="accRecoveryEmailInput" placeholder="recovery@gmail.com" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500">
+            </div>
+            <div class="col-span-2">
+              <label class="block font-semibold text-slate-600 mb-1">MK Mail khôi phục</label>
+              <input type="text" id="accRecoveryPassInput" placeholder="Mật khẩu mail khôi phục..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono">
+            </div>
+            <div class="col-span-2 sm:col-span-4">
+              <label class="block font-semibold text-slate-600 mb-1">Cookie</label>
+              <textarea id="accCookieInput" rows="2" placeholder="Dán chuỗi Cookie (nếu có)..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono text-[11px] resize-y"></textarea>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="submit" id="btnSaveAccountSubmit" class="px-4 py-1.5 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+              <i class="ph ph-plus-circle text-sm"></i>
+              <span>Thêm Tài Khoản (acc)</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- BỘ LỌC & DANH SÁCH TÀI KHOẢN HIỆN CÓ -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white flex-1 min-w-[200px]">
+              <i class="ph ph-magnifying-glass text-slate-400"></i>
+              <input type="text" id="searchAccountList" oninput="renderAccountManagerList()" placeholder="Tìm theo mã ACC, tên acc, email, proxy..." class="text-xs outline-none w-full">
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="filterAccountStatus" onchange="renderAccountManagerList()" class="px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none font-semibold text-slate-700 bg-white cursor-pointer">
+                <option value="ALL">Tất cả trạng thái</option>
+                <option value="ACTIVE">Đang hiển thị</option>
+                <option value="HIDDEN">Đã ẩn</option>
+              </select>
+              <select id="filterAccountRegion" onchange="renderAccountManagerList()" class="px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none font-semibold text-slate-700 bg-white cursor-pointer">
+                <option value="ALL">Tất cả (US & VN)</option>
+                <option value="US">Chỉ US</option>
+                <option value="VN">Chỉ VN</option>
+              </select>
+            </div>
+          </div>
+          <div id="accountListContainer" class="space-y-2"></div>
         </div>
-        <div class="border-t pt-2">
-          <label class="block font-semibold text-slate-600 mb-1.5">Danh sách Acc hiện có:</label>
-          <div id="accountListContainer" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
-        </div>
-        <div class="pt-2 border-t flex justify-end">
-          <button type="button" onclick="closeAccountManager()" class="px-4 py-1.5 bg-slate-800 text-white font-semibold rounded-lg hover:bg-slate-900 cursor-pointer">Xong</button>
-        </div>
+      </div>
+
+      <div class="pt-2.5 border-t mt-2.5 flex justify-end shrink-0">
+        <button type="button" onclick="closeAccountManager()" class="px-4 py-1.5 bg-slate-800 text-white font-semibold rounded-lg hover:bg-slate-900 text-xs cursor-pointer">Đóng</button>
       </div>
     </div>
   </div>
@@ -4697,29 +4786,149 @@
       showToast(`Đã xóa kho "${targetName}"!`);
     };
 
-    // --- QUẢN LÝ DANH SÁCH TÊN ACC (THÊM / SỬA / XÓA) ---
+    // --- QUẢN LÝ DANH SÁCH TÀI KHOẢN (ACC) ĐẦY ĐỦ THÔNG TIN ---
+    function getNextAccountCode(list = orderAccounts) {
+      let maxNum = 0;
+      (Array.isArray(list) ? list : []).forEach(item => {
+        const code = (typeof item === 'object' && item && item.code) ? String(item.code).trim().toUpperCase() : '';
+        const m = code.match(/^ACC(\d+)$/);
+        if (m) {
+          const num = parseInt(m[1], 10);
+          if (num > maxNum) maxNum = num;
+        }
+      });
+      return 'ACC' + String(maxNum + 1).padStart(3, '0');
+    }
+
+    function normalizeOrderAccounts(list) {
+      const normalized = [];
+      let nextSeq = 1;
+      // Tìm số ACC lớn nhất hiện có trước
+      (Array.isArray(list) ? list : []).forEach(raw => {
+        if (raw && typeof raw === 'object' && raw.code) {
+          const m = String(raw.code).trim().toUpperCase().match(/^ACC(\d+)$/);
+          if (m) nextSeq = Math.max(nextSeq, parseInt(m[1], 10) + 1);
+        }
+      });
+
+      (Array.isArray(list) ? list : []).forEach((raw, idx) => {
+        if (typeof raw === 'string') {
+          const clean = raw.trim();
+          if (!clean) return;
+          const autoCode = 'ACC' + String(nextSeq++).padStart(3, '0');
+          normalized.push({
+            id: 'ACC-' + Date.now() + '-' + idx,
+            code: autoCode,
+            region: 'US',
+            name: clean,
+            password: '',
+            email: '',
+            emailPassword: '',
+            twoFA: '',
+            proxy: '',
+            recoveryEmail: '',
+            recoveryEmailPassword: '',
+            cookie: '',
+            hidden: false
+          });
+        } else if (raw && typeof raw === 'object') {
+          const code = String(raw.code || '').trim().toUpperCase() || ('ACC' + String(nextSeq++).padStart(3, '0'));
+          normalized.push({
+            id: raw.id || ('ACC-' + Date.now() + '-' + idx),
+            code,
+            region: (raw.region === 'VN') ? 'VN' : 'US',
+            name: String(raw.name || '').trim(),
+            password: String(raw.password || '').trim(),
+            email: String(raw.email || '').trim(),
+            emailPassword: String(raw.emailPassword || '').trim(),
+            twoFA: String(raw.twoFA || '').trim(),
+            proxy: String(raw.proxy || '').trim(),
+            recoveryEmail: String(raw.recoveryEmail || '').trim(),
+            recoveryEmailPassword: String(raw.recoveryEmailPassword || '').trim(),
+            cookie: String(raw.cookie || '').trim(),
+            hidden: Boolean(raw.hidden)
+          });
+        }
+      });
+      return normalized;
+    }
+
+    function getAccountOptionText(accObj) {
+      if (!accObj) return '';
+      if (typeof accObj === 'string') return accObj;
+      const reg = accObj.region ? `[${accObj.region}]` : '';
+      return accObj.name ? `${accObj.code} ${reg} - ${accObj.name}` : `${accObj.code} ${reg}`;
+    }
+
+    function getAccountSelectValue(accObj) {
+      return getAccountOptionText(accObj);
+    }
+
+    function formatOrderAccountDisplay(accVal) {
+      const clean = String(accVal || '').trim();
+      if (!clean) return '--';
+      const cleanLower = clean.toLowerCase();
+      const found = (Array.isArray(orderAccounts) ? orderAccounts : []).find(a => {
+        if (!a || typeof a !== 'object') return false;
+        const full = getAccountOptionText(a).toLowerCase();
+        const legacy = (a.name ? `${a.code} - ${a.name}` : a.code).toLowerCase();
+        return cleanLower === full || cleanLower === legacy || cleanLower === (a.code || '').toLowerCase() || (a.name && cleanLower === a.name.toLowerCase());
+      });
+      return found ? getAccountOptionText(found) : clean;
+    }
+
     function populateAccountDropdowns() {
+      orderAccounts = normalizeOrderAccounts(orderAccounts);
+      window.orderAccounts = orderAccounts;
       const selectIds = ['freeAcc', 'pAcc', 'lAcc', 'editCoAcc', 'editPhoneAcc', 'editLapAcc'];
+      const visibleAccounts = orderAccounts.filter(acc => !acc.hidden);
+      const validValues = visibleAccounts.map(getAccountSelectValue);
       const optionsHtml = '<option value="">-- Chọn Acc --</option>' +
-        orderAccounts.map(acc => `<option value="${escapeHtmlAttr(acc)}">${escapeHtmlAttr(acc)}</option>`).join('');
+        visibleAccounts.map(acc => {
+          const val = getAccountSelectValue(acc);
+          const lbl = getAccountOptionText(acc);
+          return `<option value="${escapeHtmlAttr(val)}">${escapeHtmlAttr(lbl)}</option>`;
+        }).join('');
 
       selectIds.forEach(id => {
         const sel = document.getElementById(id);
         if (!sel) return;
         const currentVal = sel.value;
         sel.innerHTML = optionsHtml;
-        if (currentVal && orderAccounts.includes(currentVal)) {
+        if (currentVal && validValues.includes(currentVal)) {
           sel.value = currentVal;
         }
       });
     }
 
+    window.resetAccountManagerForm = function() {
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      setVal('accEditIndex', '-1');
+      setVal('accCodeInput', getNextAccountCode(orderAccounts));
+      setVal('accRegionInput', 'US');
+      setVal('accNameInput', '');
+      setVal('accPasswordInput', '');
+      setVal('accEmailInput', '');
+      setVal('accEmailPassInput', '');
+      setVal('acc2faInput', '');
+      setVal('accProxyInput', '');
+      setVal('accRecoveryEmailInput', '');
+      setVal('accRecoveryPassInput', '');
+      setVal('accCookieInput', '');
+
+      const titleEl = document.getElementById('accFormModeTitle');
+      if (titleEl) titleEl.innerHTML = '<i class="ph ph-plus-circle text-sm"></i> Thêm Tài Khoản (acc) Mới';
+      const btnSubmit = document.getElementById('btnSaveAccountSubmit');
+      if (btnSubmit) btnSubmit.innerHTML = '<i class="ph ph-plus-circle text-sm"></i><span>Thêm Tài Khoản (acc)</span>';
+      document.getElementById('btnCancelEditAccount')?.classList.add('hidden');
+    };
+
     window.openAccountManager = function() {
+      orderAccounts = normalizeOrderAccounts(orderAccounts);
+      resetAccountManagerForm();
       renderAccountManagerList();
-      const inp = document.getElementById('newAccountNameInput');
-      if (inp) inp.value = '';
       document.getElementById('accountManagerModal').classList.remove('hidden');
-      setTimeout(() => { if (inp) inp.focus(); }, 80);
+      setTimeout(() => { document.getElementById('accNameInput')?.focus(); }, 80);
     };
 
     window.closeAccountManager = function() {
@@ -4727,113 +4936,214 @@
       populateAccountDropdowns();
     };
 
+    window.copyAccountFieldValue = function(idx, fieldKey, label) {
+      const acc = orderAccounts[idx];
+      if (!acc || !acc[fieldKey]) return;
+      const ta = document.createElement('textarea');
+      ta.value = acc[fieldKey];
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(`Đã sao chép ${label} của ${acc.code}!`);
+    };
+
     function renderAccountManagerList() {
+      orderAccounts = normalizeOrderAccounts(orderAccounts);
       const container = document.getElementById('accountListContainer');
+      const countBadge = document.getElementById('accountTotalCountBadge');
+      if (countBadge) countBadge.textContent = String(orderAccounts.length);
       if (!container) return;
 
-      if (!orderAccounts.length) {
-        container.innerHTML = `<p class="text-slate-400 py-4 text-center">Chưa có tên Acc nào. Nhập tên Acc ở ô trên rồi bấm Thêm.</p>`;
+      const q = (document.getElementById('searchAccountList')?.value || '').trim().toLowerCase();
+      const regFilter = document.getElementById('filterAccountRegion')?.value || 'ALL';
+      const statusFilter = document.getElementById('filterAccountStatus')?.value || 'ALL';
+
+      const indexed = orderAccounts.map((acc, idx) => ({ acc, idx })).filter(({ acc }) => {
+        if (statusFilter === 'ACTIVE' && acc.hidden) return false;
+        if (statusFilter === 'HIDDEN' && !acc.hidden) return false;
+        if (regFilter !== 'ALL' && acc.region !== regFilter) return false;
+        if (!q) return true;
+        return (
+          (acc.code && acc.code.toLowerCase().includes(q)) ||
+          (acc.name && acc.name.toLowerCase().includes(q)) ||
+          (acc.email && acc.email.toLowerCase().includes(q)) ||
+          (acc.proxy && acc.proxy.toLowerCase().includes(q)) ||
+          (acc.recoveryEmail && acc.recoveryEmail.toLowerCase().includes(q))
+        );
+      });
+
+      if (!indexed.length) {
+        container.innerHTML = `<p class="text-slate-400 py-6 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">Chưa có tài khoản nào phù hợp. Nhập thông tin ở form phía trên rồi bấm Thêm.</p>`;
         return;
       }
 
-      container.innerHTML = orderAccounts.map((acc, idx) => `
-        <div class="flex items-center justify-between p-2 bg-slate-50 border border-slate-200 rounded-lg group hover:border-violet-300 transition">
-          <div class="flex-1 mr-2" id="acc-display-${idx}">
-            <span class="font-semibold text-slate-800 font-mono">${escapeHtmlAttr(acc)}</span>
+      const renderCopyChip = (idx, key, label, val) => {
+        if (!val) return '';
+        const preview = val.length > 26 ? val.slice(0, 26) + '…' : val;
+        return `<button type="button" onclick="copyAccountFieldValue(${idx}, '${key}', '${label}')" title="Bấm để copy ${label}: ${escapeHtmlAttr(val)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-violet-400 hover:bg-violet-50 text-[11px] text-slate-700 transition cursor-pointer max-w-full">
+          <span class="text-slate-400 font-semibold">${label}:</span>
+          <span class="font-mono font-medium text-slate-800 truncate max-w-[160px]">${escapeHtmlAttr(preview)}</span>
+          <i class="ph ph-copy text-[11px] text-violet-500 shrink-0"></i>
+        </button>`;
+      };
+
+      container.innerHTML = indexed.map(({ acc, idx }) => {
+        const regCls = acc.region === 'VN'
+          ? 'bg-rose-100 text-rose-700 border-rose-200'
+          : 'bg-blue-100 text-blue-700 border-blue-200';
+        const chips = [
+          renderCopyChip(idx, 'password', 'MK', acc.password),
+          renderCopyChip(idx, 'email', 'Email', acc.email),
+          renderCopyChip(idx, 'emailPassword', 'MK Email', acc.emailPassword),
+          renderCopyChip(idx, 'twoFA', '2FA', acc.twoFA),
+          renderCopyChip(idx, 'proxy', 'Proxy', acc.proxy),
+          renderCopyChip(idx, 'recoveryEmail', 'Mail KP', acc.recoveryEmail),
+          renderCopyChip(idx, 'recoveryEmailPassword', 'MK Mail KP', acc.recoveryEmailPassword),
+          renderCopyChip(idx, 'cookie', 'Cookie', acc.cookie)
+        ].filter(Boolean).join('');
+
+        const isHidden = Boolean(acc.hidden);
+        return `
+          <div class="p-3 ${isHidden ? 'bg-slate-100/80 border-slate-200 opacity-75' : 'bg-slate-50 border-slate-200 hover:border-violet-300'} border rounded-xl transition space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md ${isHidden ? 'bg-slate-500' : 'bg-violet-600'} text-white font-mono font-extrabold text-[11px]">${escapeHtmlAttr(acc.code)}</span>
+                <span class="px-2 py-0.5 rounded-md border font-bold text-[10px] ${regCls}">${escapeHtmlAttr(acc.region)}</span>
+                <span class="font-bold ${isHidden ? 'text-slate-500 line-through' : 'text-slate-900'} text-xs">${escapeHtmlAttr(acc.name || '(Chưa đặt tên acc)')}</span>
+                ${isHidden ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[10px]">Đã ẩn</span>' : ''}
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="startEditAccountItem(${idx})" title="Sửa đầy đủ thông tin Acc" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-violet-400 text-slate-600 hover:text-violet-700 font-semibold text-[11px] flex items-center gap-1 transition cursor-pointer">
+                  <i class="ph ph-pencil-simple text-xs"></i> Sửa
+                </button>
+                <button type="button" onclick="toggleHideAccountItem(${idx})" title="${isHidden ? 'Hiện lại tài khoản này khi lên đơn' : 'Ẩn tài khoản này khỏi danh sách chọn khi lên đơn'}" class="px-2 py-1 rounded-lg border font-semibold text-[11px] flex items-center gap-1 transition cursor-pointer ${isHidden ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100' : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'}">
+                  <i class="ph ${isHidden ? 'ph-eye' : 'ph-eye-slash'} text-xs"></i> ${isHidden ? 'Hiện lại' : 'Ẩn'}
+                </button>
+              </div>
+            </div>
+            ${chips ? `<div class="flex flex-wrap gap-1.5">${chips}</div>` : '<div class="text-[11px] text-slate-400 italic">Chưa nhập thông tin chi tiết</div>'}
           </div>
-          <div class="flex items-center gap-1">
-            <button type="button" onclick="startEditAccountItem(${idx})" title="Sửa tên Acc" class="p-1 rounded text-slate-500 hover:text-violet-600 hover:bg-violet-50 transition cursor-pointer">
-              <i class="ph ph-pencil-simple text-sm"></i>
-            </button>
-            <button type="button" onclick="deleteAccountItem(${idx})" title="Xóa Acc" class="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-              <i class="ph ph-trash text-sm"></i>
-            </button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
     window.renderAccountManagerList = renderAccountManagerList;
 
-    window.addAccountItem = function() {
-      const input = document.getElementById('newAccountNameInput');
-      const val = (input ? input.value : '').trim();
-      if (!val) {
-        showToast('Vui lòng nhập tên Acc!', 'error');
-        return;
-      }
-      if (orderAccounts.some(a => a.toLowerCase() === val.toLowerCase())) {
-        showToast('Tên Acc này đã tồn tại!', 'error');
-        return;
-      }
+    const accountManagerFormEl = document.getElementById('accountManagerForm');
+    if (accountManagerFormEl) {
+      accountManagerFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        orderAccounts = normalizeOrderAccounts(orderAccounts);
+        const editIdx = parseInt(document.getElementById('accEditIndex')?.value ?? '-1', 10);
+        const codeVal = (document.getElementById('accCodeInput')?.value || '').trim().toUpperCase() || getNextAccountCode(orderAccounts);
+        const regionVal = document.getElementById('accRegionInput')?.value === 'VN' ? 'VN' : 'US';
+        const nameVal = (document.getElementById('accNameInput')?.value || '').trim();
 
-      orderAccounts.push(val);
-      saveAll(true, `Thêm tên Acc: ${val}`);
-      populateAccountDropdowns();
-      renderAccountManagerList();
-      if (input) input.value = '';
-      showToast(`Đã thêm Acc "${val}" thành công!`);
-    };
+        const isDuplicateCode = orderAccounts.some((a, i) => i !== editIdx && a.code.toUpperCase() === codeVal);
+        if (isDuplicateCode) {
+          showToast(`Mã "${codeVal}" đã tồn tại! Vui lòng dùng mã khác.`, 'error');
+          return;
+        }
+
+        const newAccObj = {
+          id: (editIdx >= 0 && orderAccounts[editIdx]?.id) ? orderAccounts[editIdx].id : ('ACC-' + Date.now()),
+          code: codeVal,
+          region: regionVal,
+          name: nameVal,
+          password: (document.getElementById('accPasswordInput')?.value || '').trim(),
+          email: (document.getElementById('accEmailInput')?.value || '').trim(),
+          emailPassword: (document.getElementById('accEmailPassInput')?.value || '').trim(),
+          twoFA: (document.getElementById('acc2faInput')?.value || '').trim(),
+          proxy: (document.getElementById('accProxyInput')?.value || '').trim(),
+          recoveryEmail: (document.getElementById('accRecoveryEmailInput')?.value || '').trim(),
+          recoveryEmailPassword: (document.getElementById('accRecoveryPassInput')?.value || '').trim(),
+          cookie: (document.getElementById('accCookieInput')?.value || '').trim(),
+          hidden: (editIdx >= 0 && orderAccounts[editIdx]) ? Boolean(orderAccounts[editIdx].hidden) : false
+        };
+
+        if (editIdx >= 0 && editIdx < orderAccounts.length) {
+          const oldAcc = orderAccounts[editIdx];
+          const oldLabel = getAccountSelectValue(oldAcc);
+          const newLabel = getAccountSelectValue(newAccObj);
+          orderAccounts[editIdx] = newAccObj;
+
+          const oldLegacy = oldAcc.name ? `${oldAcc.code} - ${oldAcc.name}` : oldAcc.code;
+          if (oldLabel && newLabel && (oldLabel !== newLabel || oldLegacy !== newLabel)) {
+            [freelancerJobs, phoneOrders, phoneStock, phoneSold, lapOrders, lapStock, lapSold].forEach(list => {
+              list.forEach(item => {
+                if (item.acc === oldLabel || item.acc === oldLegacy || item.acc === oldAcc.code || (oldAcc.name && item.acc === oldAcc.name)) {
+                  item.acc = newLabel;
+                }
+              });
+            });
+          }
+
+          saveAll(true, `Cập nhật Tài khoản (acc): ${newLabel}`);
+          populateAccountDropdowns();
+          renderFreelancer();
+          renderPhone();
+          renderLap();
+          resetAccountManagerForm();
+          renderAccountManagerList();
+          showToast(`Đã cập nhật tài khoản "${newLabel}"!`);
+        } else {
+          orderAccounts.push(newAccObj);
+          const newLabel = getAccountSelectValue(newAccObj);
+          saveAll(true, `Thêm Tài khoản (acc): ${newLabel}`);
+          populateAccountDropdowns();
+          renderFreelancer();
+          renderPhone();
+          renderLap();
+          resetAccountManagerForm();
+          renderAccountManagerList();
+          showToast(`Đã thêm tài khoản "${newLabel}" thành công!`);
+        }
+      });
+    }
 
     window.startEditAccountItem = function(idx) {
-      const currentName = orderAccounts[idx];
-      const displayDiv = document.getElementById(`acc-display-${idx}`);
-      if (!displayDiv || currentName === undefined) return;
+      const acc = orderAccounts[idx];
+      if (!acc) return;
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+      setVal('accEditIndex', String(idx));
+      setVal('accCodeInput', acc.code);
+      setVal('accRegionInput', acc.region || 'US');
+      setVal('accNameInput', acc.name);
+      setVal('accPasswordInput', acc.password);
+      setVal('accEmailInput', acc.email);
+      setVal('accEmailPassInput', acc.emailPassword);
+      setVal('acc2faInput', acc.twoFA);
+      setVal('accProxyInput', acc.proxy);
+      setVal('accRecoveryEmailInput', acc.recoveryEmail);
+      setVal('accRecoveryPassInput', acc.recoveryEmailPassword);
+      setVal('accCookieInput', acc.cookie);
 
-      displayDiv.innerHTML = `
-        <div class="flex items-center gap-1.5 w-full">
-          <input type="text" id="input-edit-acc-${idx}" value="${escapeHtmlAttr(currentName)}" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditedAccountItem(${idx});}" class="w-full px-2 py-1 border border-violet-400 rounded outline-none font-semibold text-slate-900 bg-white font-mono">
-          <button type="button" onclick="saveEditedAccountItem(${idx})" class="px-2 py-1 bg-violet-600 text-white font-semibold rounded text-[11px] hover:bg-violet-700 shrink-0 cursor-pointer">Lưu</button>
-          <button type="button" onclick="renderAccountManagerList()" class="px-2 py-1 bg-slate-200 text-slate-700 font-semibold rounded text-[11px] hover:bg-slate-300 shrink-0 cursor-pointer">Hủy</button>
-        </div>
-      `;
-      const input = document.getElementById(`input-edit-acc-${idx}`);
-      if (input) {
-        input.focus();
-        input.select();
-      }
+      const titleEl = document.getElementById('accFormModeTitle');
+      if (titleEl) titleEl.innerHTML = `<i class="ph ph-pencil-simple text-sm"></i> Đang sửa: ${escapeHtmlAttr(acc.code)}${acc.name ? ' - ' + escapeHtmlAttr(acc.name) : ''}`;
+      const btnSubmit = document.getElementById('btnSaveAccountSubmit');
+      if (btnSubmit) btnSubmit.innerHTML = '<i class="ph ph-check-circle text-sm"></i><span>Lưu Thay Đổi Acc</span>';
+      document.getElementById('btnCancelEditAccount')?.classList.remove('hidden');
+
+      const formEl = document.getElementById('accountManagerForm');
+      if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('accNameInput')?.focus();
     };
 
-    window.saveEditedAccountItem = function(idx) {
-      const input = document.getElementById(`input-edit-acc-${idx}`);
-      if (!input) return;
-      const newName = input.value.trim();
-      const oldName = orderAccounts[idx];
+    window.toggleHideAccountItem = function(idx) {
+      const target = orderAccounts[idx];
+      if (!target) return;
+      const label = getAccountSelectValue(target);
+      target.hidden = !target.hidden;
 
-      if (!newName) {
-        showToast('Tên Acc không được để trống!', 'error');
-        return;
-      }
-      if (newName.toLowerCase() !== oldName.toLowerCase() && orderAccounts.some(a => a.toLowerCase() === newName.toLowerCase())) {
-        showToast('Tên Acc đã tồn tại, vui lòng chọn tên khác!', 'error');
-        return;
-      }
-
-      orderAccounts[idx] = newName;
-      // Đồng bộ đổi tên Acc trên các đơn Checkout, Phone và Laptop đang dùng Acc cũ
-      [freelancerJobs, phoneOrders, phoneStock, phoneSold, lapOrders, lapStock, lapSold].forEach(list => {
-        list.forEach(item => {
-          if (item.acc === oldName) item.acc = newName;
-        });
-      });
-
-      saveAll(true, `Đổi tên Tài khoản (acc): ${oldName} -> ${newName}`);
+      saveAll(true, `${target.hidden ? 'Ẩn' : 'Hiện lại'} Tài khoản (acc): ${label}`);
       populateAccountDropdowns();
       renderFreelancer();
       renderPhone();
       renderLap();
       renderAccountManagerList();
-      showToast(`Đã đổi tên Acc thành "${newName}"!`);
-    };
-
-    window.deleteAccountItem = function(idx) {
-      const targetName = orderAccounts[idx];
-      if (targetName === undefined) return;
-      orderAccounts.splice(idx, 1);
-
-      saveAll(true, `Xóa tên Acc: ${targetName}`);
-      populateAccountDropdowns();
-      renderAccountManagerList();
-      showToast(`Đã xóa Acc "${targetName}"!`);
+      showToast(target.hidden
+        ? `Đã ẩn tài khoản "${label}" khỏi danh sách chọn lên đơn (các đơn cũ vẫn giữ nguyên).`
+        : `Đã hiện lại tài khoản "${label}" trong danh sách chọn lên đơn!`);
     };
 
     // --- CHUYỂN PHÂN HỆ LỚN (Phone, Checkout, Lap, Customer, Summary) ---
@@ -4858,13 +5168,20 @@
       });
 
       syncDefaultDateInputs(false);
-      if (mod === 'phone') renderPhone();
+      if (mod === 'phone') {
+        populateAccountDropdowns();
+        renderPhone();
+      }
       if (mod === 'freelancer') {
+        populateAccountDropdowns();
         populateCheckoutCustomerDropdowns();
         renderFreelancer();
       }
       if (mod === 'expenses') renderExpenses();
-      if (mod === 'lap') renderLap();
+      if (mod === 'lap') {
+        populateAccountDropdowns();
+        renderLap();
+      }
       if (mod === 'customer') renderCustomers();
       if (mod === 'summary') renderSummary();
     };
@@ -5317,7 +5634,7 @@
           return `
             <tr class="hover:bg-slate-50 transition border-b border-slate-100 ${isRefundedCompleted ? 'bg-slate-50/70 text-slate-500' : ''}">
               <td class="px-3 py-2 font-mono text-slate-500">${item.date}</td>
-              <td class="px-3 py-2 font-semibold text-slate-800">${item.acc || '--'}</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">${escapeHtmlAttr(formatOrderAccountDisplay(item.acc))}</td>
               <td class="px-3 py-2 text-center">
                 <button onclick="toggleCheckoutOrderStatus('${item.id}')" title="Bấm để chuyển trạng thái đơn" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition ${
                   item.orderStatus === 'đã hoàn xong'
@@ -5405,7 +5722,7 @@
         tbodyRefund.innerHTML = refundJobs.length ? refundJobs.map(item => `
           <tr class="hover:bg-amber-50/40 transition border-b border-slate-100">
             <td class="px-3 py-2 font-mono text-slate-500">${item.date}</td>
-            <td class="px-3 py-2 font-semibold text-slate-800">${item.acc || '--'}</td>
+            <td class="px-3 py-2 font-semibold text-slate-800">${escapeHtmlAttr(formatOrderAccountDisplay(item.acc))}</td>
             <td class="px-3 py-2 font-mono font-bold text-slate-900">${item.order || '--'}</td>
             <td class="px-3 py-2 font-bold text-violet-700">${renderCheckoutClientNameHtml(item.client)}</td>
             <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${item.warehouse || '--'}</span></td>
@@ -5512,7 +5829,7 @@
             return `
               <tr class="hover:bg-sky-50/40 transition border-b border-slate-100">
                 <td class="px-3 py-2 font-mono text-slate-500">${item.date}</td>
-                <td class="px-3 py-2 font-semibold text-slate-800">${item.acc || '--'}</td>
+                <td class="px-3 py-2 font-semibold text-slate-800">${escapeHtmlAttr(formatOrderAccountDisplay(item.acc))}</td>
                 <td class="px-3 py-2 font-mono font-bold text-slate-900">${item.order || '--'}</td>
                 <td class="px-3 py-2 font-bold text-violet-700">${renderCheckoutClientNameHtml(item.client)}</td>
                 <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${item.warehouse || '--'}</span></td>
@@ -6076,13 +6393,14 @@
       populateAccountDropdowns();
       const editCoAccSel = document.getElementById('editCoAcc');
       if (editCoAccSel) {
-        if (item.acc && !Array.from(editCoAccSel.options).some(o => o.value === item.acc)) {
+        const resolvedAcc = item.acc ? formatOrderAccountDisplay(item.acc) : '';
+        if (resolvedAcc && !Array.from(editCoAccSel.options).some(o => o.value === resolvedAcc)) {
           const opt = document.createElement('option');
-          opt.value = item.acc;
-          opt.textContent = item.acc;
+          opt.value = resolvedAcc;
+          opt.textContent = resolvedAcc;
           editCoAccSel.appendChild(opt);
         }
-        editCoAccSel.value = item.acc || '';
+        editCoAccSel.value = resolvedAcc;
       }
       document.getElementById('editCoOrder').value = item.order || '';
       
@@ -6715,7 +7033,7 @@
       tbodyOrder.innerHTML = filteredOrders.length ? filteredOrders.map(item => `
         <tr class="hover:bg-slate-50 transition border-b border-slate-100">
           <td class="px-3 py-2 font-mono text-slate-500">${item.date}</td>
-          <td class="px-3 py-2 text-slate-500">${item.acc || '--'}</td>
+          <td class="px-3 py-2 font-medium text-slate-700">${escapeHtmlAttr(formatOrderAccountDisplay(item.acc))}</td>
           <td class="px-3 py-2 font-bold text-slate-900">${item.name}</td>
           <td class="px-3 py-2 text-slate-600">${item.capacity}</td>
           <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 font-medium">${item.color}</span></td>
@@ -6784,7 +7102,7 @@
       tbodyStock.innerHTML = groupedPhoneStock.length ? groupedPhoneStock.map(group => {
         const groupHeaderRow = `
           <tr class="bg-blue-50/60 border-y border-blue-100">
-            <td colspan="14" class="px-3 py-1.5">
+            <td colspan="15" class="px-3 py-1.5">
               <div class="flex items-center justify-between gap-2 text-[11px]">
                 <div class="flex items-center gap-2">
                   <span class="font-extrabold text-blue-800">${escapeHtmlAttr(group.name)}</span>
@@ -6823,6 +7141,7 @@
               ` : ''}
             </td>
             <td class="px-3 py-2 font-mono text-slate-500">${item.checkinDate || item.date}</td>
+            <td class="px-3 py-2 font-semibold text-slate-800">${escapeHtmlAttr(formatOrderAccountDisplay(item.acc))}</td>
             <td class="px-3 py-2 font-bold text-slate-900">${item.name}</td>
             <td class="px-3 py-2 text-slate-600">${item.capacity}</td>
             <td class="px-3 py-2">${item.color}</td>
@@ -6859,7 +7178,7 @@
         `;
         }).join('');
         return groupHeaderRow + itemRows;
-      }).join('') : `<tr><td colspan="14" class="py-6 text-center text-slate-400">Không có máy tồn kho nào</td></tr>`;
+      }).join('') : `<tr><td colspan="15" class="py-6 text-center text-slate-400">Không có máy tồn kho nào</td></tr>`;
 
       // 4. Bảng Sheet 3: Phone Đã Bán
       const tbodySold = document.getElementById('tbodyPhoneSold');
@@ -6867,6 +7186,7 @@
         tbodySold.innerHTML = filteredPhoneSold.length ? filteredPhoneSold.map(item => `
           <tr class="hover:bg-slate-50 transition border-b border-slate-100">
             <td class="px-3 py-2 font-mono text-slate-500">${item.soldDate}</td>
+            <td class="px-3 py-2 font-semibold text-slate-800">${escapeHtmlAttr(formatOrderAccountDisplay(item.acc))}</td>
             <td class="px-3 py-2 font-bold text-slate-900">${item.name}</td>
             <td class="px-3 py-2 text-slate-600">${item.capacity || '--'}</td>
             <td class="px-3 py-2">${item.color || '--'}</td>
@@ -6897,7 +7217,7 @@
               <button onclick="deleteItem('phoneSold', '${item.id}')" title="Xóa" class="text-slate-400 hover:text-rose-600 transition"><i class="ph ph-trash text-sm"></i></button>
             </td>
           </tr>
-        `).join('') : `<tr><td colspan="11" class="py-6 text-center text-slate-400">Không có iPhone đã bán trong tháng này</td></tr>`;
+        `).join('') : `<tr><td colspan="12" class="py-6 text-center text-slate-400">Không có iPhone đã bán trong tháng này</td></tr>`;
       }
     }
 
@@ -6963,7 +7283,7 @@
       tbodyOrder.innerHTML = filteredLapOrders.length ? filteredLapOrders.map(item => `
         <tr class="hover:bg-slate-50 transition border-b border-slate-100">
           <td class="px-3 py-2 font-mono text-slate-500">${item.date}</td>
-          <td class="px-3 py-2 text-slate-500">${escapeHtmlAttr(item.acc || '--')}</td>
+          <td class="px-3 py-2 font-medium text-slate-700">${escapeHtmlAttr(formatOrderAccountDisplay(item.acc))}</td>
           <td class="px-3 py-2 font-bold text-slate-900">${item.name || '--'}</td>
           <td class="px-3 py-2 text-slate-600">${item.size || '--'}</td>
           <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 font-medium">${item.color || '--'}</span></td>
@@ -7032,7 +7352,7 @@
       tbodyStock.innerHTML = groupedLapStock.length ? groupedLapStock.map(group => {
         const groupHeaderRow = `
           <tr class="bg-indigo-50/60 border-y border-indigo-100">
-            <td colspan="13" class="px-3 py-1.5">
+            <td colspan="14" class="px-3 py-1.5">
               <div class="flex items-center justify-between gap-2 text-[11px]">
                 <div class="flex items-center gap-2">
                   <span class="font-extrabold text-indigo-800">${escapeHtmlAttr(group.name)}</span>
@@ -7071,6 +7391,7 @@
               ` : ''}
             </td>
             <td class="px-3 py-2 font-mono text-slate-500">${item.checkinDate || item.date}</td>
+            <td class="px-3 py-2 font-semibold text-slate-800">${escapeHtmlAttr(formatOrderAccountDisplay(item.acc))}</td>
             <td class="px-3 py-2 font-bold text-slate-900">${item.name}</td>
             <td class="px-3 py-2 text-slate-600">${item.size || '--'}</td>
             <td class="px-3 py-2">${item.color || '--'}</td>
@@ -7106,13 +7427,14 @@
         `;
         }).join('');
         return groupHeaderRow + itemRows;
-      }).join('') : `<tr><td colspan="13" class="py-6 text-center text-slate-400">Không có thiết bị tồn kho</td></tr>`;
+      }).join('') : `<tr><td colspan="14" class="py-6 text-center text-slate-400">Không có thiết bị tồn kho</td></tr>`;
 
       // 4. Sheet 3: Đã Bán Lap
       const tbodySold = document.getElementById('tbodyLapSold');
       tbodySold.innerHTML = filteredLapSold.length ? filteredLapSold.map(item => `
         <tr class="hover:bg-slate-50 transition border-b border-slate-100">
           <td class="px-3 py-2 font-mono text-slate-500">${item.soldDate}</td>
+          <td class="px-3 py-2 font-semibold text-slate-800">${escapeHtmlAttr(formatOrderAccountDisplay(item.acc))}</td>
           <td class="px-3 py-2 font-bold text-slate-900">${item.name}</td>
           <td class="px-3 py-2 text-slate-600">${item.size || '--'}</td>
           <td class="px-3 py-2">${item.color || '--'}</td>
@@ -7143,7 +7465,7 @@
             <button onclick="deleteItem('lapSold', '${item.id}')" title="Xóa" class="text-slate-400 hover:text-rose-600 transition"><i class="ph ph-trash text-sm"></i></button>
           </td>
         </tr>
-      `).join('') : `<tr><td colspan="11" class="py-6 text-center text-slate-400">Chưa có máy nào đã bán</td></tr>`;
+      `).join('') : `<tr><td colspan="12" class="py-6 text-center text-slate-400">Chưa có máy nào đã bán</td></tr>`;
     }
 
     if (document.getElementById('searchLapOrder')) document.getElementById('searchLapOrder').addEventListener('input', renderLap);
@@ -7888,13 +8210,14 @@
       populateAccountDropdowns();
       const editPhoneAccSel = document.getElementById('editPhoneAcc');
       if (editPhoneAccSel) {
-        if (item.acc && !Array.from(editPhoneAccSel.options).some(o => o.value === item.acc)) {
+        const resolvedAcc = item.acc ? formatOrderAccountDisplay(item.acc) : '';
+        if (resolvedAcc && !Array.from(editPhoneAccSel.options).some(o => o.value === resolvedAcc)) {
           const opt = document.createElement('option');
-          opt.value = item.acc;
-          opt.textContent = item.acc;
+          opt.value = resolvedAcc;
+          opt.textContent = resolvedAcc;
           editPhoneAccSel.appendChild(opt);
         }
-        editPhoneAccSel.value = item.acc || '';
+        editPhoneAccSel.value = resolvedAcc;
       }
       document.getElementById('editPhoneName').value = item.name;
       document.getElementById('editPhoneCap').value = item.capacity;
@@ -8021,13 +8344,14 @@
       populateAccountDropdowns();
       const editLapAccSel = document.getElementById('editLapAcc');
       if (editLapAccSel) {
-        if (item.acc && !Array.from(editLapAccSel.options).some(o => o.value === item.acc)) {
+        const resolvedAcc = item.acc ? formatOrderAccountDisplay(item.acc) : '';
+        if (resolvedAcc && !Array.from(editLapAccSel.options).some(o => o.value === resolvedAcc)) {
           const opt = document.createElement('option');
-          opt.value = item.acc;
-          opt.textContent = item.acc;
+          opt.value = resolvedAcc;
+          opt.textContent = resolvedAcc;
           editLapAccSel.appendChild(opt);
         }
-        editLapAccSel.value = item.acc || '';
+        editLapAccSel.value = resolvedAcc;
       }
       document.getElementById('editLapName').value = item.name;
       document.getElementById('editLapSize').value = item.size || '';
@@ -9075,7 +9399,7 @@
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Thiết bị:</span><span class="font-bold text-slate-800">${item.name}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Serial / IMEI:</span><span class="font-mono font-bold text-slate-800">${item.imei || '--'}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Mã Order US:</span><span class="font-bold text-slate-800">${item.order}</span></div>
-        <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Tài khoản (acc):</span><span class="font-bold text-slate-800">${item.acc || '--'}</span></div>
+        <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Tài khoản (acc):</span><span class="font-bold text-slate-800">${escapeHtmlAttr(formatOrderAccountDisplay(item.acc))}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Thẻ thanh toán (Card):</span><span class="font-bold text-indigo-700">${item.card || '--'}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Tracking US:</span><span class="font-bold text-blue-600">${item.tracking || '--'}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Ngày đặt ban đầu:</span><span class="font-medium">${item.date}</span></div>
