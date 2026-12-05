@@ -1647,7 +1647,7 @@
         </div>
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Số Serial / IMEI máy (nếu có)</label>
-          <input type="text" id="checkinImei" placeholder="vd: 354892109283741..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
+          <input type="text" id="checkinImei" data-imei-input="true" placeholder="vd: 354892109283741..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
         </div>
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Tải ảnh máy / bill kiểm tra (nhiều ảnh)</label>
@@ -2193,7 +2193,7 @@
         </div>
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Số Serial / IMEI mới *</label>
-          <input type="text" id="editImeiInput" placeholder="vd: 354892109283741..." required class="w-full px-2.5 py-2 border border-slate-300 rounded-lg outline-none font-mono font-bold text-slate-900 focus:ring-1 focus:ring-blue-500 text-sm">
+          <input type="text" id="editImeiInput" data-imei-input="true" placeholder="vd: 354892109283741..." required class="w-full px-2.5 py-2 border border-slate-300 rounded-lg outline-none font-mono font-bold text-slate-900 focus:ring-1 focus:ring-blue-500 text-sm">
         </div>
         <div class="pt-2 flex justify-end gap-2 border-t">
           <button type="button" onclick="closeEditImeiModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">Hủy</button>
@@ -2219,7 +2219,7 @@
 
       <!-- VÙNG TẢI THÊM ẢNH MỚI CHO MÁY -->
       <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl mb-3 flex items-center justify-between gap-3 text-xs">
-        <input type="file" id="galleryUploadInput" accept="image/*" multiple capture="environment" class="w-full text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:bg-blue-50 file:text-blue-700 file:font-semibold">
+        <input type="file" id="galleryUploadInput" accept="image/*" multiple class="w-full text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:bg-blue-50 file:text-blue-700 file:font-semibold">
         <button type="button" onclick="uploadMorePhotosToPhoneStock()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold shrink-0 shadow-sm transition flex items-center gap-1">
           <i class="ph ph-upload-simple"></i> Tải Lên
         </button>
@@ -3454,11 +3454,39 @@
       try { el.setSelectionRange(newPos, newPos); } catch (e) {}
     }
 
+    function normalizeImeiValue(val) {
+      return String(val ?? '').replace(/\s+/g, '');
+    }
+
+    function formatImeiInputElement(el) {
+      if (!el) return '';
+      const raw = el.value || '';
+      const cleaned = normalizeImeiValue(raw);
+      if (cleaned !== raw) {
+        const selStart = el.selectionStart;
+        const charsBeforeCursor = selStart !== null ? normalizeImeiValue(raw.slice(0, selStart)).length : cleaned.length;
+        el.value = cleaned;
+        try { el.setSelectionRange(charsBeforeCursor, charsBeforeCursor); } catch (e) {}
+      }
+      return cleaned;
+    }
+
     // Tự động thêm dấu phân tách hàng nghìn ngay khi gõ vào bất kỳ ô nhập tiền VNĐ nào
+    // và tự động loại bỏ khoảng trắng cho ô nhập Serial / IMEI
     document.addEventListener('input', (e) => {
       const target = e.target;
-      if (target && target.matches && target.matches('input[data-vnd-input="true"]')) {
+      if (!target || !target.matches) return;
+      if (target.matches('input[data-vnd-input="true"]')) {
         formatVndInputElement(target);
+      } else if (target.matches('input[data-imei-input="true"], #checkinImei, #editImeiInput')) {
+        formatImeiInputElement(target);
+      }
+    }, true);
+
+    document.addEventListener('compositionend', (e) => {
+      const target = e.target;
+      if (target && target.matches && target.matches('input[data-imei-input="true"], #checkinImei, #editImeiInput')) {
+        formatImeiInputElement(target);
       }
     }, true);
 
@@ -8782,7 +8810,7 @@
         const warehouse = document.getElementById('checkinWarehouseSelect').value || FIXED_STOCK_WAREHOUSE;
 
         const shippingFee = parseVndInput(document.getElementById('checkinShippingFee').value);
-        const imei = document.getElementById('checkinImei').value.trim();
+        const imei = formatImeiInputElement(document.getElementById('checkinImei'));
 
         // Xử lý nén ảnh
         const files = document.getElementById('checkinPhotoFile').files;
@@ -8910,7 +8938,7 @@
       document.getElementById('editImeiItemType').value = type;
       const extra = type === 'phone' ? ` ${item.capacity} (${item.color})` : '';
       document.getElementById('editImeiItemTitle').textContent = `${item.name}${extra}`;
-      document.getElementById('editImeiInput').value = item.imei || '';
+      document.getElementById('editImeiInput').value = normalizeImeiValue(item.imei || '');
 
       document.getElementById('editImeiModal').classList.remove('hidden');
       setTimeout(() => document.getElementById('editImeiInput').focus(), 100);
@@ -8928,7 +8956,7 @@
       const item = list.find(i => i.id === id);
       if (!item) return;
 
-      const newImei = document.getElementById('editImeiInput').value.trim();
+      const newImei = formatImeiInputElement(document.getElementById('editImeiInput'));
       item.imei = newImei;
 
       saveAll(true, `Cập nhật IMEI/Serial: ${item.name}`);
