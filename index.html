@@ -5508,7 +5508,7 @@
         if (selectedCheckoutClient !== 'ALL') {
           banner.classList.remove('hidden');
           const clientObj = customers.find(c => c.name === selectedCheckoutClient);
-          const clientJobs = activeJobs.filter(j => j.client === selectedCheckoutClient);
+          const clientJobs = activeJobs.filter(j => j.client === selectedCheckoutClient && !isCheckoutOrderRefundState(j));
           const clientTotalUsd = clientJobs.reduce((s, j) => s + (Number(j.usd) || 0), 0);
           const clientTotalRev = clientJobs.reduce((s, j) => s + getEffectiveCheckoutRevenue(j), 0);
 
@@ -5541,12 +5541,7 @@
       const refundJobs = freelancerJobs.filter(i => (i.orderStatus || 'order') === 'chờ hoàn tiền');
 
       // Đếm số lượng đơn Checkout theo tháng đang chọn
-      const activeJobsInMonth = activeJobs.filter(i => {
-        if (monthFilter === 'ALL') return true;
-        if (!i.date) return false;
-        const parts = i.date.split('/');
-        return parts.length === 3 && (`${parts[1]}/${parts[2]}` === monthFilter);
-      });
+      const activeJobsInMonth = activeJobs.filter(i => matchMonthFilter(i.date, monthFilter));
 
       // Cập nhật các Tab con khách hàng theo tháng đang lọc
       renderCheckoutClientTabs(activeJobsInMonth, monthFilter);
@@ -5597,13 +5592,14 @@
         );
       });
 
-      // 1. Cập nhật thẻ KPI CHỈ TÍNH TRÊN ĐƠN ĐANG CHẠY (Bỏ qua đơn chờ hoàn tiền & không bị ảnh hưởng bởi ô tìm kiếm)
-      document.getElementById('kpiFreeJobsCount').textContent = `${kpiActiveJobs.length} đơn`;
+      // 1. Cập nhật thẻ KPI CHỈ TÍNH TRÊN ĐƠN HIỆU LỰC (Loại bỏ đơn chờ hoàn tiền & đã hoàn xong)
+      const kpiBillableJobs = kpiActiveJobs.filter(i => !isCheckoutOrderRefundState(i));
+      document.getElementById('kpiFreeJobsCount').textContent = `${kpiBillableJobs.length} đơn`;
       
-      const totalUsd = kpiActiveJobs.reduce((s, i) => s + (Number(i.usd) || 0), 0);
+      const totalUsd = kpiBillableJobs.reduce((s, i) => s + (Number(i.usd) || 0), 0);
       document.getElementById('kpiFreeTotalUsd').textContent = formatUsd(totalUsd);
 
-      const totalCost = kpiActiveJobs.reduce((s, i) => s + (Number(i.costVnd) || 0), 0);
+      const totalCost = kpiBillableJobs.reduce((s, i) => s + (Number(i.costVnd) || 0), 0);
       document.getElementById('kpiFreeTotalCost').textContent = formatVnd(totalCost);
 
       const totalRevenue = kpiActiveJobs.reduce((s, i) => s + getEffectiveCheckoutRevenue(i), 0);
@@ -7521,7 +7517,7 @@
         const clientNameClean = c.name.trim().toLowerCase();
         const relatedJobs = freelancerJobs.filter(j => 
           j.client && 
-          j.client.toLowerCase().includes(clientNameClean) && 
+          j.client.trim().toLowerCase() === clientNameClean && 
           !isCheckoutOrderRefundState(j)
         );
         
@@ -7623,7 +7619,7 @@
 
         if (isCheckout) {
           const clientNameClean = c.name.trim().toLowerCase();
-          const relatedJobs = freelancerJobs.filter(j => j.client && j.client.toLowerCase().includes(clientNameClean));
+          const relatedJobs = freelancerJobs.filter(j => j.client && j.client.trim().toLowerCase() === clientNameClean && !isCheckoutOrderRefundState(j));
           const jobCount = relatedJobs.length;
 
           return `
@@ -7822,9 +7818,10 @@
 
       const parts = dateStr.split('/');
       if (parts.length !== 3) return false;
-      const [day, m, y] = parts;
+      const [day, rawM, y] = parts;
+      const m = String(rawM || '').trim().padStart(2, '0');
 
-      if (summaryYearFilter !== 'ALL' && y !== summaryYearFilter) return false;
+      if (summaryYearFilter !== 'ALL' && String(y || '').trim() !== summaryYearFilter) return false;
       if (summaryMonthFilter !== 'ALL' && m !== summaryMonthFilter) return false;
 
       return true;
@@ -7852,8 +7849,8 @@
       const fLapOrders = lapOrders.filter(i => isDateInSummaryFilter(i.date));
       const fPhoneSold = phoneSold.filter(i => isDateInSummaryFilter(i.soldDate));
       const fLapSold = lapSold.filter(i => isDateInSummaryFilter(i.soldDate));
-      // LOẠI BỎ ĐƠN CHỜ HOÀN TIỀN KHỎI TÍNH TOÁN LỢI NHUẬN / DOANH THU KỲ
-      const fFreelancerJobs = freelancerJobs.filter(i => isDateInSummaryFilter(i.date) && (i.orderStatus || 'order') !== 'chờ hoàn tiền');
+      // LOẠI BỎ ĐƠN CHỜ HOÀN TIỀN & ĐÃ HOÀN XONG KHỎI TÍNH TOÁN DOANH THU / LỢI NHUẬN / USD KỲ
+      const fFreelancerJobs = freelancerJobs.filter(i => isDateInSummaryFilter(i.date) && !isCheckoutOrderRefundState(i));
       const fExpenses = expenses.filter(i => isDateInSummaryFilter(i.date));
 
       // 3. TÍNH TOÁN VỐN HÀNG HÓA (LUÔN HIỆN TỔNG TOÀN BỘ, KHÔNG LỌC THEO THÁNG/NĂM)
@@ -7950,8 +7947,10 @@
       const bannerNetProfitEl = document.getElementById('bannerNetProfit');
 
       const allRevenueInPeriod = totalDeviceRev + totalCheckoutRev;
-      const phoneUsd = fPhoneOrders.reduce((s, i) => s + (Number(i.usd) || 0), 0);
-      const lapUsd = fLapOrders.reduce((s, i) => s + (Number(i.usd) || 0), 0);
+      const fAllPhonesBoughtInPeriod = [...phoneOrders, ...phoneStock, ...phoneSold].filter(i => isDateInSummaryFilter(i.date));
+      const fAllLapsBoughtInPeriod = [...lapOrders, ...lapStock, ...lapSold].filter(i => isDateInSummaryFilter(i.date));
+      const phoneUsd = fAllPhonesBoughtInPeriod.reduce((s, i) => s + (Number(i.usd) || 0), 0);
+      const lapUsd = fAllLapsBoughtInPeriod.reduce((s, i) => s + (Number(i.usd) || 0), 0);
       const allUsdInPeriod = phoneUsd + lapUsd + totalCheckoutUsd;
 
       // Công thức: Lãi ròng = Lãi máy + Lãi checkout + Hoa hồng - Chi phí
@@ -7969,20 +7968,60 @@
       }
 
       // 8. ĐỐI SOÁT THẺ THANH TOÁN (CARD AUDIT)
+      // Gom đầy đủ mọi nguồn (Order, Tồn kho, Đã bán, Checkout kể cả chờ hoàn tiền);
+      // Mọi đơn "chưa bank" ở bất kỳ tháng nào đều luôn được tính để không bị sót nợ thẻ.
       const cardMap = {};
-      [...fPhoneOrders, ...fLapOrders, ...fFreelancerJobs].forEach(i => {
-        if (!i.card) return;
-        const c = i.card.trim();
-        if (!cardMap[c]) cardMap[c] = { count: 0, banked: 0, pending: 0 };
-        cardMap[c].count++;
-        const cost = Number(i.costVnd) || 0;
-        if (i.spend === 'đã bank' || i.spend === 'đã check') cardMap[c].banked += cost;
-        else cardMap[c].pending += cost;
+      const addCardEntry = (rawCardName, costAmt, isBankedFlag) => {
+        const cleanName = String(rawCardName || '').trim();
+        if (!cleanName) return;
+        const normKey = cleanName.toLowerCase();
+        if (!cardMap[normKey]) cardMap[normKey] = { label: cleanName, count: 0, banked: 0, pending: 0 };
+        cardMap[normKey].count++;
+        if (isBankedFlag) cardMap[normKey].banked += costAmt;
+        else cardMap[normKey].pending += costAmt;
+      };
+
+      const allCardItems = [
+        ...phoneOrders, ...phoneStock, ...phoneSold,
+        ...lapOrders, ...lapStock, ...lapSold,
+        ...freelancerJobs
+      ];
+
+      allCardItems.forEach(i => {
+        const spendVal = String(i.spend || 'chưa bank').trim().toLowerCase();
+        const isBanked = (spendVal === 'đã bank' || spendVal === 'đã check');
+        const inPeriod = isDateInSummaryFilter(i.date);
+
+        // Đơn đã bank chỉ tính trong kỳ đang chọn; đơn chưa bank luôn tính toàn bộ để không bị sót
+        if (isBanked && !inPeriod) return;
+
+        const totalItemCost = Number(i.costVnd) || 0;
+        const subCardName = (i.subCard && String(i.subCard).trim()) ? String(i.subCard).trim() : '';
+        const hasPaidSub = (i.subCardType === 'paid' && Number(i.subCardCostVnd) > 0 && subCardName);
+        const subCost = hasPaidSub ? Math.min(totalItemCost, Number(i.subCardCostVnd)) : 0;
+        const mainCost = Math.max(0, totalItemCost - subCost);
+
+        const mainCardName = (i.card && String(i.card).trim())
+          ? String(i.card).trim()
+          : ((!isBanked && (mainCost > 0 || (Number(i.usd) || 0) > 0)) ? 'Chưa điền thẻ' : '');
+
+        if (mainCardName) {
+          addCardEntry(mainCardName, mainCost, isBanked);
+        }
+        if (hasPaidSub) {
+          addCardEntry(subCardName, subCost, isBanked);
+        }
+      });
+
+      const sortedCards = Object.values(cardMap).sort((a, b) => {
+        if (b.pending !== a.pending) return b.pending - a.pending;
+        if (b.banked !== a.banked) return b.banked - a.banked;
+        return a.label.localeCompare(b.label, 'vi', { sensitivity: 'base' });
       });
 
       let totalCardBanked = 0;
       let totalCardPending = 0;
-      Object.values(cardMap).forEach(v => {
+      sortedCards.forEach(v => {
         totalCardBanked += v.banked;
         totalCardPending += v.pending;
       });
@@ -7993,16 +8032,16 @@
       if (kpiCardBnkEl) kpiCardBnkEl.textContent = `Đã bank: ${formatVnd(totalCardBanked)}`;
 
       const cardBadge = document.getElementById('sumCardCountBadge');
-      if (cardBadge) cardBadge.textContent = `${Object.keys(cardMap).length} thẻ`;
+      if (cardBadge) cardBadge.textContent = `${sortedCards.length} thẻ`;
 
       const unbankedBottom = document.getElementById('sumCardTotalUnbanked');
       if (unbankedBottom) unbankedBottom.textContent = formatVnd(totalCardPending);
 
       const tbodyCard = document.getElementById('tbodySummaryCards');
       if (tbodyCard) {
-        tbodyCard.innerHTML = Object.keys(cardMap).length ? Object.entries(cardMap).map(([k, v]) => `
+        tbodyCard.innerHTML = sortedCards.length ? sortedCards.map(v => `
           <tr class="border-b border-slate-100 hover:bg-slate-50">
-            <td class="py-1.5 px-2 font-mono font-bold text-slate-800">${k}</td>
+            <td class="py-1.5 px-2 font-mono font-bold text-slate-800">${escapeHtmlAttr(v.label)}</td>
             <td class="py-1.5 px-1 text-center font-medium">${v.count}</td>
             <td class="py-1.5 px-2 text-right text-emerald-700 font-semibold">${formatVnd(v.banked)}</td>
             <td class="py-1.5 px-2 text-right text-rose-600 font-bold">${formatVnd(v.pending)}</td>
@@ -8055,15 +8094,18 @@
       if (debtInCapEl) debtInCapEl.textContent = formatVnd(totalAllDebt);
       if (capBtmEl) capBtmEl.textContent = formatVnd(totalCapitalAll + totalAllDebt);
 
-      const ratioBase = totalCheckoutDebt + totalCapitalAll;
-      const ratioCheckoutPct = ratioBase > 0 ? Math.round((totalCheckoutDebt / ratioBase) * 100) : 0;
-      const ratioGoodsPct = ratioBase > 0 ? (100 - ratioCheckoutPct) : 0;
+      const ratioBase = totalAllDebt + totalCapitalAll;
+      const ratioDebtPct = ratioBase > 0 ? Math.round((totalAllDebt / ratioBase) * 100) : 0;
+      const ratioGoodsPct = ratioBase > 0 ? (100 - ratioDebtPct) : 0;
 
       const ratioLabel = document.getElementById('sumRatioOrderVsStock');
-      if (ratioLabel) ratioLabel.textContent = `Nợ checkout ${ratioCheckoutPct}% | Vốn hàng hóa ${ratioGoodsPct}%`;
+      if (ratioLabel) ratioLabel.textContent = `Công nợ ${ratioDebtPct}% | Vốn hàng hóa ${ratioGoodsPct}%`;
 
       const barOrder = document.getElementById('barOrderShare');
-      if (barOrder) barOrder.style.width = `${ratioCheckoutPct}%`;
+      if (barOrder) {
+        barOrder.style.width = `${ratioDebtPct}%`;
+        barOrder.title = 'Công nợ khách hàng phải thu';
+      }
 
       const barStock = document.getElementById('barStockShare');
       if (barStock) barStock.style.width = `${ratioGoodsPct}%`;
@@ -9064,7 +9106,7 @@
       if (isCheckout) {
         // Lấy danh sách các đơn Checkout thực tế từ freelancerJobs
         const clientNameClean = c.name.trim().toLowerCase();
-        const relatedJobs = freelancerJobs.filter(j => j.client && j.client.toLowerCase().includes(clientNameClean));
+        const relatedJobs = freelancerJobs.filter(j => j.client && j.client.trim().toLowerCase() === clientNameClean);
 
         let ordersHtml = relatedJobs.map(job => {
           const isRefunded = isCheckoutOrderRefundState(job);
