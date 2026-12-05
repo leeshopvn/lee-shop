@@ -299,7 +299,18 @@
             <label class="block font-semibold text-slate-600 mb-1">Thẻ thanh toán</label>
             <input type="text" id="pCard" placeholder="mcm0282, 4084..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
           </div>
-          <div class="sm:col-span-2 lg:col-span-5 flex items-end">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-semibold text-slate-600">Kho *</label>
+              <button type="button" onclick="openCheckoutWarehouseManager()" title="Quản lý danh sách kho (Thêm, Sửa, Xóa)" class="text-blue-600 hover:text-blue-800 flex items-center gap-0.5 text-[10px] font-semibold cursor-pointer">
+                <i class="ph ph-gear text-xs"></i> Quản lý
+              </button>
+            </div>
+            <select id="pWarehouse" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none">
+              <option value="Kho Oregon">Kho Oregon (OR)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3 lg:col-span-4 flex items-end">
             <button type="submit" class="w-full bg-blue-600 text-white font-semibold py-1.5 px-4 rounded-lg hover:bg-blue-700 transition flex items-center justify-center gap-1.5 shadow-sm">
               <i class="ph ph-plus-circle text-base"></i>
               <span>Lưu Đơn iPhone Vào Bảng</span>
@@ -350,6 +361,7 @@
                 <th class="px-3 py-2.5 text-right">Cost VNĐ</th>
                 <th class="px-3 py-2.5">Card</th>
                 <th class="px-3 py-2.5">Spend</th>
+                <th class="px-3 py-2.5">Kho</th>
                 <th class="px-3 py-2.5">Tracking US</th>
                 <th class="px-3 py-2.5">Trạng thái</th>
                 <th class="px-3 py-2.5 text-center">Trạng Thái Về Kho</th>
@@ -959,7 +971,18 @@
             <label class="block font-semibold text-slate-600 mb-1">Thẻ mua</label>
             <input type="text" id="lCard" placeholder="mcm4252..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none">
           </div>
-          <div class="sm:col-span-2 lg:col-span-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-semibold text-slate-600">Kho *</label>
+              <button type="button" onclick="openCheckoutWarehouseManager()" title="Quản lý danh sách kho (Thêm, Sửa, Xóa)" class="text-indigo-600 hover:text-indigo-800 flex items-center gap-0.5 text-[10px] font-semibold cursor-pointer">
+                <i class="ph ph-gear text-xs"></i> Quản lý
+              </button>
+            </div>
+            <select id="lWarehouse" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none">
+              <option value="Kho Oregon">Kho Oregon (OR)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-2">
             <label class="block font-semibold text-slate-600 mb-1">Link sản phẩm (URL)</label>
             <input type="url" id="lLink" placeholder="https://ebay.com/... hoặc bestbuy.com/..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 outline-none">
           </div>
@@ -1011,6 +1034,7 @@
                 <th class="px-3 py-2.5 text-right">Cost VNĐ</th>
                 <th class="px-3 py-2.5">Card</th>
                 <th class="px-3 py-2.5">Spend</th>
+                <th class="px-3 py-2.5">Kho</th>
                 <th class="px-3 py-2.5">Tracking US</th>
                 <th class="px-3 py-2.5">Trạng thái</th>
                 <th class="px-3 py-2.5 text-center">Link SP</th>
@@ -1723,16 +1747,28 @@
             </select>
           </div>
         </div>
-        <div id="editCoSubCardSection" class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl space-y-2 hidden">
+        <div id="editCoSubCardSection" class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl space-y-2.5 hidden">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold text-amber-900 flex items-center gap-1">
               <i class="ph ph-credit-card text-sm text-amber-600"></i>
-              Thẻ phụ <span class="font-normal text-amber-700">(tự trừ tiền thẻ chính, không tính vào Cost)</span>
+              Thẻ phụ
             </span>
             <button type="button" onclick="toggleEditCoSubCard(false)" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:underline flex items-center gap-0.5 cursor-pointer">
               <i class="ph ph-trash"></i> Xóa thẻ phụ
             </button>
           </div>
+          <input type="hidden" id="editCoSubCardType" value="paid">
+          <div class="grid grid-cols-2 gap-1.5 bg-white/80 p-1 rounded-lg border border-amber-200/90">
+            <button type="button" id="btnSubCardTypePaid" onclick="setEditCoSubCardType('paid')" class="px-2.5 py-1.5 rounded-md text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer bg-amber-600 text-white shadow-2xs">
+              <i class="ph ph-coins text-xs"></i> Có phí (Rate riêng)
+            </button>
+            <button type="button" id="btnSubCardTypeFree" onclick="setEditCoSubCardType('free')" class="px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition flex items-center justify-center gap-1 cursor-pointer text-slate-600 hover:bg-amber-50">
+              <i class="ph ph-gift text-xs"></i> Không phí (0 đ)
+            </button>
+          </div>
+          <p id="editCoSubCardTypeDesc" class="text-[10px] text-amber-800 leading-snug">
+            Nhập tiền USD &amp; rate riêng của thẻ phụ; Cost thẻ phụ sẽ tự động cộng vào Cost VNĐ của đơn.
+          </p>
           <div class="grid grid-cols-3 gap-2">
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Tên thẻ phụ</label>
@@ -1745,6 +1781,16 @@
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Thẻ chính còn ($)</label>
               <input type="text" id="editCoMainCardUsdPreview" readonly class="w-full px-2.5 py-1.5 border border-slate-200 bg-white/80 rounded-lg outline-none font-mono font-bold text-indigo-700">
+            </div>
+          </div>
+          <div id="editCoSubCardRateRow" class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Rate thẻ phụ (VNĐ/$)</label>
+              <input type="text" inputmode="numeric" data-vnd-input="true" id="editCoSubCardRate" placeholder="vd: 20.000" class="w-full px-2.5 py-1.5 border border-amber-300 bg-white rounded-lg outline-none font-mono font-semibold text-slate-800">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Cost thẻ phụ (+ vào Cost VNĐ)</label>
+              <input type="text" id="editCoSubCardCostPreview" readonly class="w-full px-2.5 py-1.5 border border-slate-200 bg-white/80 rounded-lg outline-none font-mono font-bold text-emerald-700">
             </div>
           </div>
           <p id="editCoSubCardWarn" class="text-[10px] text-rose-600 font-semibold hidden">Số tiền thẻ phụ vượt quá tổng USD của đơn, thẻ chính đang được giữ ở mức $0.00.</p>
@@ -1898,10 +1944,14 @@
             <input type="text" inputmode="numeric" data-vnd-input="true" id="editPhoneCostVnd" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-slate-900">
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Thẻ thanh toán</label>
             <input type="text" id="editPhoneCard" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Kho</label>
+            <select id="editPhoneWarehouse" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none"></select>
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tracking US</label>
@@ -1970,10 +2020,14 @@
             <input type="text" inputmode="numeric" data-vnd-input="true" id="editLapCostVnd" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-bold text-slate-900">
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Thẻ thanh toán</label>
             <input type="text" id="editLapCard" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Kho</label>
+            <select id="editLapWarehouse" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none"></select>
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Tracking US</label>
@@ -3069,6 +3123,24 @@
     };
     window.getLocalTodayIso = getLocalTodayIso;
     window.getLocalTodayVn = getLocalTodayVn;
+
+    function isCheckoutOrderRefundState(job) {
+      const st = ((job && job.orderStatus) || 'order').trim().toLowerCase();
+      return st === 'chờ hoàn tiền' || st === 'đã hoàn xong';
+    }
+    function getEffectiveCheckoutRevenue(job) {
+      if (!job || isCheckoutOrderRefundState(job)) return 0;
+      return Number(job.revenue) || 0;
+    }
+    function getEffectiveCheckoutProfit(job) {
+      if (!job || isCheckoutOrderRefundState(job)) return 0;
+      if (job.costVnd !== undefined && job.costVnd !== null && job.costVnd !== '') {
+        const rev = Number(job.revenue) || 0;
+        const cost = Number(job.costVnd) || 0;
+        return (job.profit !== undefined && job.profit !== null && job.profit !== '') ? Number(job.profit) : (rev - cost);
+      }
+      return 0;
+    }
 
     function formatVndInputElement(el) {
       if (!el) return;
@@ -4379,31 +4451,20 @@
 
     // --- QUẢN LÝ DANH SÁCH KHO CHO PHÂN HỆ CHECKOUT ---
     function populateCheckoutWarehouseDropdowns() {
-      const freeWhSelect = document.getElementById('freeWarehouse');
-      const editCoWhSelect = document.getElementById('editCoWarehouse');
+      const selectIds = ['freeWarehouse', 'editCoWarehouse', 'pWarehouse', 'lWarehouse', 'editPhoneWarehouse', 'editLapWarehouse'];
+      const optionsHtml = checkoutWarehouses.map(w => `<option value="${escapeHtmlAttr(w)}">${escapeHtmlAttr(w)}</option>`).join('');
 
-      const currentFreeVal = freeWhSelect ? freeWhSelect.value : '';
-      const currentEditVal = editCoWhSelect ? editCoWhSelect.value : '';
-
-      const optionsHtml = checkoutWarehouses.map(w => `<option value="${w}">${w}</option>`).join('');
-
-      if (freeWhSelect) {
-        freeWhSelect.innerHTML = optionsHtml;
-        if (checkoutWarehouses.includes(currentFreeVal)) {
-          freeWhSelect.value = currentFreeVal;
+      selectIds.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const currentVal = sel.value;
+        sel.innerHTML = optionsHtml;
+        if (checkoutWarehouses.includes(currentVal)) {
+          sel.value = currentVal;
         } else if (checkoutWarehouses.length) {
-          freeWhSelect.value = checkoutWarehouses[0];
+          sel.value = checkoutWarehouses[0];
         }
-      }
-
-      if (editCoWhSelect) {
-        editCoWhSelect.innerHTML = optionsHtml;
-        if (checkoutWarehouses.includes(currentEditVal)) {
-          editCoWhSelect.value = currentEditVal;
-        } else if (checkoutWarehouses.length) {
-          editCoWhSelect.value = checkoutWarehouses[0];
-        }
-      }
+      });
     }
 
     window.openCheckoutWarehouseManager = function() {
@@ -4500,16 +4561,20 @@
 
       checkoutWarehouses[idx] = newName;
 
-      // Đồng bộ đổi tên kho trên các đơn checkout đang gán kho cũ
-      freelancerJobs.forEach(job => {
-        if (job.warehouse === oldName) {
-          job.warehouse = newName;
-        }
+      // Đồng bộ đổi tên kho trên các đơn checkout, phone và laptop đang gán kho cũ
+      [freelancerJobs, phoneOrders, lapOrders].forEach(list => {
+        list.forEach(job => {
+          if (job.warehouse === oldName) {
+            job.warehouse = newName;
+          }
+        });
       });
 
-      saveAll(true, `Đổi tên kho Checkout: ${oldName} -> ${newName}`);
+      saveAll(true, `Đổi tên kho: ${oldName} -> ${newName}`);
       populateCheckoutWarehouseDropdowns();
       renderFreelancer();
+      renderPhone();
+      renderLap();
       renderCheckoutWarehouseManagerList();
       showToast(`Đã đổi tên kho thành "${newName}"!`);
     };
@@ -4884,7 +4949,7 @@
           const clientObj = customers.find(c => c.name === selectedCheckoutClient);
           const clientJobs = activeJobs.filter(j => j.client === selectedCheckoutClient);
           const clientTotalUsd = clientJobs.reduce((s, j) => s + (Number(j.usd) || 0), 0);
-          const clientTotalRev = clientJobs.reduce((s, j) => s + (Number(j.revenue) || 0), 0);
+          const clientTotalRev = clientJobs.reduce((s, j) => s + getEffectiveCheckoutRevenue(j), 0);
 
           document.getElementById('chkBannerClientName').innerHTML = renderCheckoutClientNameHtml(selectedCheckoutClient);
           document.getElementById('chkBannerClientPhone').textContent = clientObj?.phone || 'Khách Checkout';
@@ -4980,15 +5045,14 @@
       const totalCost = kpiActiveJobs.reduce((s, i) => s + (Number(i.costVnd) || 0), 0);
       document.getElementById('kpiFreeTotalCost').textContent = formatVnd(totalCost);
 
-      const totalRevenue = kpiActiveJobs.reduce((s, i) => s + (Number(i.revenue) || 0), 0);
+      const totalRevenue = kpiActiveJobs.reduce((s, i) => s + getEffectiveCheckoutRevenue(i), 0);
       document.getElementById('kpiFreeTotalIncome').textContent = formatVnd(totalRevenue);
 
       let pendingRateCount = 0;
       const totalProfit = kpiActiveJobs.reduce((s, i) => {
+        if (isCheckoutOrderRefundState(i)) return s;
         if (i.costVnd !== undefined && i.costVnd !== null && i.costVnd !== '') {
-          const rev = Number(i.revenue) || 0;
-          const cost = Number(i.costVnd) || 0;
-          return s + (i.profit !== undefined && i.profit !== null && i.profit !== '' ? Number(i.profit) : (rev - cost));
+          return s + getEffectiveCheckoutProfit(i);
         } else {
           pendingRateCount++;
         }
@@ -5048,7 +5112,7 @@
               </td>
               <td class="px-3 py-2 font-mono">
                 <div class="font-semibold text-indigo-700">${item.card || '--'}</div>
-                ${(item.subCard || (Number(item.subCardUsd) || 0) > 0) ? `<div class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded mt-0.5 inline-block leading-tight">+ ${escapeHtmlAttr(item.subCard || 'Thẻ phụ')}: -${formatUsd(Number(item.subCardUsd) || 0)}</div>` : ''}
+                ${(item.subCard || (Number(item.subCardUsd) || 0) > 0) ? `<div class="text-[10px] ${item.subCardType === 'paid' ? 'text-emerald-800 bg-emerald-50 border-emerald-200' : 'text-amber-700 bg-amber-50 border-amber-200'} border px-1.5 py-0.5 rounded mt-0.5 inline-block leading-tight">+ ${escapeHtmlAttr(item.subCard || 'Thẻ phụ')}: ${formatUsd(Number(item.subCardUsd) || 0)}${item.subCardType === 'paid' ? (item.subCardRate ? ` × ${Number(item.subCardRate).toLocaleString('vi-VN')}` : ' (có phí)') : ' (0 đ)'}</div>` : ''}
               </td>
               <td class="px-3 py-2 text-center">
                 <button onclick="toggleFreelancerPayment('${item.id}')" title="Bấm để chuyển: chưa bank -> đã bank -> đã check" class="px-2.5 py-0.5 rounded text-[11px] font-semibold transition ${
@@ -5112,7 +5176,7 @@
             </td>
             <td class="px-3 py-2 font-mono">
               <div class="font-semibold text-indigo-700">${item.card || '--'}</div>
-              ${(item.subCard || (Number(item.subCardUsd) || 0) > 0) ? `<div class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded mt-0.5 inline-block leading-tight">+ ${escapeHtmlAttr(item.subCard || 'Thẻ phụ')}: -${formatUsd(Number(item.subCardUsd) || 0)}</div>` : ''}
+              ${(item.subCard || (Number(item.subCardUsd) || 0) > 0) ? `<div class="text-[10px] ${item.subCardType === 'paid' ? 'text-emerald-800 bg-emerald-50 border-emerald-200' : 'text-amber-700 bg-amber-50 border-amber-200'} border px-1.5 py-0.5 rounded mt-0.5 inline-block leading-tight">+ ${escapeHtmlAttr(item.subCard || 'Thẻ phụ')}: ${formatUsd(Number(item.subCardUsd) || 0)}${item.subCardType === 'paid' ? (item.subCardRate ? ` × ${Number(item.subCardRate).toLocaleString('vi-VN')}` : ' (có phí)') : ' (0 đ)'}</div>` : ''}
             </td>
             <td class="px-3 py-2 text-center">
               <button onclick="toggleFreelancerPayment('${item.id}')" title="Bấm để đổi trạng thái thẻ" class="px-2 py-0.5 rounded text-[11px] font-semibold transition ${
@@ -5174,7 +5238,7 @@
           }
           const g = retailGroupsMap.get(normKey);
           g.items.push(item);
-          g.totalRevenue += (Number(item.revenue) || 0);
+          g.totalRevenue += getEffectiveCheckoutRevenue(item);
         });
         const sortedRetailGroups = Array.from(retailGroupsMap.values()).sort((a, b) => {
           if (b.items.length !== a.items.length) return b.items.length - a.items.length;
@@ -5225,7 +5289,7 @@
                     <option value="đã nhận" ${curTrackStatus === 'đã nhận' ? 'selected' : ''}>đã nhận</option>
                   </select>
                 </td>
-                <td class="px-3 py-2 text-right font-bold text-blue-700">${formatVnd(item.revenue || 0)}</td>
+                <td class="px-3 py-2 text-right font-bold text-blue-700">${formatVnd(getEffectiveCheckoutRevenue(item))}</td>
                 <td class="px-3 py-2 text-center space-x-1">
                   <button onclick="openEditCheckoutModal('${item.id}')" title="Sửa đơn" class="p-1 rounded hover:bg-violet-50 text-slate-500 hover:text-violet-600 transition">
                     <i class="ph ph-pencil-simple text-sm"></i>
@@ -5269,20 +5333,42 @@
 
       const curStatus = item.orderStatus || 'order';
       if (curStatus === 'order') {
+        if (item.originalRevenue === undefined && (Number(item.revenue) || 0) > 0) {
+          item.originalRevenue = Number(item.revenue) || 0;
+        }
         item.orderStatus = 'chờ hoàn tiền';
+        item.revenue = 0;
+        item.profit = 0;
         saveAll(true, `Chuyển đơn Checkout sang chờ hoàn tiền: ${item.order}`);
+        populateCheckoutCustomerDropdowns();
         renderFreelancer();
+        renderCustomers();
+        renderSummary();
         switchCheckoutTab('refund');
-        showToast(`Đã chuyển đơn "${item.order}" sang mục "Chờ Hoàn Tiền" (Loại bỏ doanh thu & lợi nhuận)!`);
+        showToast(`Đã chuyển đơn "${item.order}" sang mục "Chờ Hoàn Tiền" (Doanh thu & lợi nhuận = 0 đ)!`);
       } else if (curStatus === 'chờ hoàn tiền') {
         item.orderStatus = 'đã xong';
+        if (item.originalRevenue !== undefined && (Number(item.revenue) || 0) === 0) {
+          item.revenue = item.originalRevenue;
+          item.profit = (item.costVnd !== undefined && item.costVnd !== null) ? (item.revenue - item.costVnd) : null;
+        }
         saveAll(true, `Đánh dấu đơn Checkout đã xong: ${item.order}`);
+        populateCheckoutCustomerDropdowns();
         renderFreelancer();
+        renderCustomers();
+        renderSummary();
         showToast(`Tình trạng đơn chuyển sang: "${item.orderStatus}"`);
       } else {
         item.orderStatus = 'order';
+        if (curStatus === 'đã hoàn xong' && item.originalRevenue !== undefined && (Number(item.revenue) || 0) === 0) {
+          item.revenue = item.originalRevenue;
+          item.profit = (item.costVnd !== undefined && item.costVnd !== null) ? (item.revenue - item.costVnd) : null;
+        }
         saveAll(true, `Chuyển đơn Checkout về order: ${item.order}`);
+        populateCheckoutCustomerDropdowns();
         renderFreelancer();
+        renderCustomers();
+        renderSummary();
         showToast(`Tình trạng đơn chuyển sang: "${item.orderStatus}"`);
       }
     };
@@ -5301,7 +5387,10 @@
         }
       }
       saveAll(true, `Khôi phục đơn Checkout từ hoàn tiền: ${item.order}`);
+      populateCheckoutCustomerDropdowns();
       renderFreelancer();
+      renderCustomers();
+      renderSummary();
       switchCheckoutTab('active');
       showToast(`Đã khôi phục đơn "${item.order}" về mục Checkout!`);
     };
@@ -5418,8 +5507,11 @@
 
         saveAll(false);
         closeRefundCompleteModal();
+        populateCheckoutCustomerDropdowns();
         renderFreelancer();
         renderExpenses();
+        renderCustomers();
+        renderSummary();
         switchCheckoutTab('active');
 
         if (diffLoss > 0) {
@@ -5508,10 +5600,12 @@
         const hasRate = rateRaw !== '';
         const rate = hasRate ? parseVndInput(rateRaw) : null;
         const costVnd = (hasRate && usd) ? Math.round(usd * rate) : null;
-        const revenue = parseVndInput(document.getElementById('freeRevenue').value);
-        const profit = costVnd !== null ? (revenue - costVnd) : null;
+        const rawRevenue = parseVndInput(document.getElementById('freeRevenue').value);
         const spend = document.getElementById('freeSpend').value;
         const orderStatus = document.getElementById('freeOrderStatus') ? document.getElementById('freeOrderStatus').value : 'order';
+        const isRefundPendingNew = (orderStatus === 'chờ hoàn tiền' || orderStatus === 'đã hoàn xong');
+        const revenue = isRefundPendingNew ? 0 : rawRevenue;
+        const profit = isRefundPendingNew ? 0 : (costVnd !== null ? (revenue - costVnd) : null);
         const isBankedOrChecked = spend === 'đã bank' || spend === 'đã check';
 
         const newJob = {
@@ -5528,7 +5622,8 @@
           card: document.getElementById('freeCard').value.trim(),
           spend: spend,
           orderStatus: orderStatus,
-          bankedDate: isBankedOrChecked ? `${String(new Date().getDate()).padStart(2,'0')}/${String(new Date().getMonth()+1).padStart(2,'0')}/${new Date().getFullYear()}` : undefined,
+          bankedDate: isBankedOrChecked ? getLocalTodayVn() : undefined,
+          originalRevenue: isRefundPendingNew ? rawRevenue : undefined,
           revenue: revenue,
           profit: profit
         };
@@ -5593,6 +5688,7 @@
             rate: rate,
             costVnd: costVndPerUnit,
             card: cardVal,
+            warehouse: document.getElementById('pWarehouse')?.value || '',
             spend: 'chưa bank',
             tracking: ''
           };
@@ -5650,6 +5746,7 @@
             rate: rate,
             costVnd: costVndPerUnit,
             card: document.getElementById('lCard').value.trim(),
+            warehouse: document.getElementById('lWarehouse')?.value || '',
             spend: 'chưa bank',
             tracking: '',
             link: document.getElementById('lLink').value.trim()
@@ -5768,8 +5865,12 @@
       if (subToggleBtn) subToggleBtn.classList.toggle('hidden', hasSubCard);
       const subCardInp = document.getElementById('editCoSubCard');
       const subUsdInp = document.getElementById('editCoSubCardUsd');
+      const subRateInp = document.getElementById('editCoSubCardRate');
       if (subCardInp) subCardInp.value = item.subCard || '';
       if (subUsdInp) subUsdInp.value = (Number(item.subCardUsd) || 0) > 0 ? item.subCardUsd : '';
+      if (subRateInp) subRateInp.value = (Number(item.subCardRate) || 0) > 0 ? formatVndNumber(item.subCardRate) : '';
+      const initialSubType = hasSubCard ? (item.subCardType || ((Number(item.subCardRate) || 0) > 0 ? 'paid' : 'free')) : 'paid';
+      setEditCoSubCardType(initialSubType, false);
       updateEditCoMainCardPreview();
 
       if (document.getElementById('editCoSpend')) {
@@ -5787,14 +5888,44 @@
       document.getElementById('editCheckoutModal').classList.add('hidden');
     };
 
+    window.setEditCoSubCardType = function(type, recalc = true) {
+      const normalized = (type === 'free') ? 'free' : 'paid';
+      const typeInp = document.getElementById('editCoSubCardType');
+      const btnPaid = document.getElementById('btnSubCardTypePaid');
+      const btnFree = document.getElementById('btnSubCardTypeFree');
+      const rateRow = document.getElementById('editCoSubCardRateRow');
+      const descEl = document.getElementById('editCoSubCardTypeDesc');
+
+      if (typeInp) typeInp.value = normalized;
+      if (btnPaid) {
+        btnPaid.className = normalized === 'paid'
+          ? 'px-2.5 py-1.5 rounded-md text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer bg-amber-600 text-white shadow-2xs'
+          : 'px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition flex items-center justify-center gap-1 cursor-pointer text-slate-600 hover:bg-amber-50';
+      }
+      if (btnFree) {
+        btnFree.className = normalized === 'free'
+          ? 'px-2.5 py-1.5 rounded-md text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer bg-amber-600 text-white shadow-2xs'
+          : 'px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition flex items-center justify-center gap-1 cursor-pointer text-slate-600 hover:bg-amber-50';
+      }
+      if (rateRow) rateRow.classList.toggle('hidden', normalized !== 'paid');
+      if (descEl) {
+        descEl.textContent = normalized === 'paid'
+          ? 'Nhập tiền USD & rate riêng của thẻ phụ; Cost thẻ phụ sẽ tự động cộng vào Cost VNĐ của đơn.'
+          : 'Nhập tiền USD thẻ phụ (không phí); tự trừ vào thẻ chính và không cộng thêm Cost VNĐ.';
+      }
+      if (recalc) autoRecalcEditCheckout();
+    };
+
     window.toggleEditCoSubCard = function(show) {
       const subSection = document.getElementById('editCoSubCardSection');
       const subToggleBtn = document.getElementById('btnToggleEditCoSubCard');
       const subCardInp = document.getElementById('editCoSubCard');
       const subUsdInp = document.getElementById('editCoSubCardUsd');
+      const subRateInp = document.getElementById('editCoSubCardRate');
       if (show) {
         if (subSection) subSection.classList.remove('hidden');
         if (subToggleBtn) subToggleBtn.classList.add('hidden');
+        setEditCoSubCardType(document.getElementById('editCoSubCardType')?.value || 'paid', false);
         updateEditCoMainCardPreview();
         if (subCardInp) subCardInp.focus();
       } else {
@@ -5802,6 +5933,7 @@
         if (subToggleBtn) subToggleBtn.classList.remove('hidden');
         if (subCardInp) subCardInp.value = '';
         if (subUsdInp) subUsdInp.value = '';
+        if (subRateInp) subRateInp.value = '';
         autoRecalcEditCheckout();
       }
     };
@@ -5810,26 +5942,34 @@
       const u = parseFloat(document.getElementById('editCoUsd')?.value) || 0;
       const subSection = document.getElementById('editCoSubCardSection');
       const isSubOpen = subSection && !subSection.classList.contains('hidden');
+      const subType = isSubOpen ? (document.getElementById('editCoSubCardType')?.value || 'paid') : 'free';
       const subU = isSubOpen ? Math.max(0, parseFloat(document.getElementById('editCoSubCardUsd')?.value) || 0) : 0;
+      const subRateRaw = isSubOpen && subType === 'paid' ? (document.getElementById('editCoSubCardRate')?.value || '').trim() : '';
+      const subRate = subRateRaw !== '' ? parseVndInput(subRateRaw) : 0;
+      const subCostVnd = (isSubOpen && subType === 'paid' && subU > 0 && subRate > 0) ? Math.round(subU * subRate) : 0;
       const mainU = Math.max(0, Math.round((u - subU) * 100) / 100);
-      return { u, subU, mainU, isOver: subU > u && u > 0 };
+      return { u, subU, mainU, subType, subRate, subCostVnd, isOver: subU > u && u > 0 };
     }
 
     function updateEditCoMainCardPreview() {
-      const { mainU, isOver } = getEditCoMainCardUsd();
+      const { mainU, subCostVnd, isOver } = getEditCoMainCardUsd();
       const previewEl = document.getElementById('editCoMainCardUsdPreview');
+      const subCostPreviewEl = document.getElementById('editCoSubCardCostPreview');
       const warnEl = document.getElementById('editCoSubCardWarn');
       if (previewEl) previewEl.value = formatUsd(mainU);
+      if (subCostPreviewEl) subCostPreviewEl.value = subCostVnd > 0 ? `+${formatVnd(subCostVnd)}` : '0 đ';
       if (warnEl) warnEl.classList.toggle('hidden', !isOver);
     }
 
     function autoRecalcEditCheckout() {
-      const { mainU } = getEditCoMainCardUsd();
+      const { mainU, subType, subCostVnd } = getEditCoMainCardUsd();
       updateEditCoMainCardPreview();
       const rateRaw = document.getElementById('editCoRate').value.trim();
-      if (rateRaw !== '') {
-        const r = parseVndInput(rateRaw);
-        document.getElementById('editCoCostVnd').value = r ? formatVndNumber(Math.round(mainU * r)) : '';
+      const mainRate = rateRaw !== '' ? parseVndInput(rateRaw) : 0;
+      const mainCostVnd = mainRate > 0 ? Math.round(mainU * mainRate) : 0;
+      if (rateRaw !== '' || (subType === 'paid' && subCostVnd > 0)) {
+        const totalCost = mainCostVnd + subCostVnd;
+        document.getElementById('editCoCostVnd').value = totalCost > 0 ? formatVndNumber(totalCost) : '';
       }
     }
     const editCoUsdEl = document.getElementById('editCoUsd');
@@ -5838,6 +5978,8 @@
     if (editCoRateEl) editCoRateEl.addEventListener('input', autoRecalcEditCheckout);
     const editCoSubCardUsdEl = document.getElementById('editCoSubCardUsd');
     if (editCoSubCardUsdEl) editCoSubCardUsdEl.addEventListener('input', autoRecalcEditCheckout);
+    const editCoSubCardRateEl = document.getElementById('editCoSubCardRate');
+    if (editCoSubCardRateEl) editCoSubCardRateEl.addEventListener('input', autoRecalcEditCheckout);
 
     const editCheckoutFormEl = document.getElementById('editCheckoutForm');
     if (editCheckoutFormEl) {
@@ -5859,13 +6001,28 @@
         const isSubOpen = subSection && !subSection.classList.contains('hidden');
         const subCardVal = isSubOpen ? (document.getElementById('editCoSubCard')?.value || '').trim() : '';
         const subCardUsdVal = isSubOpen ? Math.max(0, Math.round((parseFloat(document.getElementById('editCoSubCardUsd')?.value) || 0) * 100) / 100) : 0;
+        const subCardTypeVal = isSubOpen ? (document.getElementById('editCoSubCardType')?.value || 'paid') : 'free';
+        const subCardRateRaw = (isSubOpen && subCardTypeVal === 'paid') ? (document.getElementById('editCoSubCardRate')?.value || '').trim() : '';
+        const subCardRateVal = subCardRateRaw !== '' ? parseVndInput(subCardRateRaw) : null;
+        const subCardCostVndVal = (subCardTypeVal === 'paid' && subCardUsdVal > 0 && subCardRateVal) ? Math.round(subCardUsdVal * subCardRateVal) : 0;
 
         if (subCardVal || subCardUsdVal > 0) {
           item.subCard = subCardVal;
           item.subCardUsd = subCardUsdVal;
+          item.subCardType = subCardTypeVal;
+          if (subCardTypeVal === 'paid' && subCardRateVal) {
+            item.subCardRate = subCardRateVal;
+            item.subCardCostVnd = subCardCostVndVal;
+          } else {
+            delete item.subCardRate;
+            delete item.subCardCostVnd;
+          }
         } else {
           delete item.subCard;
           delete item.subCardUsd;
+          delete item.subCardType;
+          delete item.subCardRate;
+          delete item.subCardCostVnd;
         }
 
         const effectiveMainUsd = Math.max(0, Math.round((item.usd - (item.subCardUsd || 0)) * 100) / 100);
@@ -5876,8 +6033,9 @@
         const costVal = document.getElementById('editCoCostVnd').value.trim();
         if (costVal !== '') {
           item.costVnd = parseVndInput(costVal);
-        } else if (item.rate !== null) {
-          item.costVnd = Math.round(effectiveMainUsd * item.rate);
+        } else if (item.rate !== null || subCardCostVndVal > 0) {
+          const mainCostVnd = item.rate !== null ? Math.round(effectiveMainUsd * item.rate) : 0;
+          item.costVnd = mainCostVnd + subCardCostVndVal;
         } else {
           item.costVnd = null;
         }
@@ -5901,13 +6059,18 @@
           item.orderStatus = document.getElementById('editCoOrderStatus').value;
         }
 
-        item.revenue = parseVndInput(document.getElementById('editCoRevenue').value);
-
-        // Tính lại lợi nhuận nếu có costVnd
-        if (item.costVnd !== null && item.costVnd !== undefined) {
-          item.profit = item.revenue - item.costVnd;
+        const editedRev = parseVndInput(document.getElementById('editCoRevenue').value);
+        if (isCheckoutOrderRefundState(item)) {
+          if (editedRev > 0) item.originalRevenue = editedRev;
+          item.revenue = 0;
+          item.profit = 0;
         } else {
-          item.profit = null;
+          item.revenue = editedRev;
+          if (item.costVnd !== null && item.costVnd !== undefined) {
+            item.profit = item.revenue - item.costVnd;
+          } else {
+            item.profit = null;
+          }
         }
 
         saveAll(true, `Sửa đơn Checkout: ${item.order}`);
@@ -6302,6 +6465,7 @@
         i.name.toLowerCase().includes(search) || 
         i.order.toLowerCase().includes(search) ||
         (i.card && i.card.toLowerCase().includes(search)) ||
+        (i.warehouse && i.warehouse.toLowerCase().includes(search)) ||
         (i.tracking && i.tracking.toLowerCase().includes(search))
       );
 
@@ -6327,6 +6491,7 @@
               <div class="text-[9px] text-slate-400 font-mono mt-0.5 leading-none">${item.bankedDate}</div>
             ` : ''}
           </td>
+          <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${escapeHtmlAttr(item.warehouse || '--')}</span></td>
           <td class="px-3 py-2 font-mono text-slate-700 select-all">
             ${item.tracking ? `
               <div class="flex items-center gap-1.5">
@@ -6358,7 +6523,7 @@
             </button>
           </td>
         </tr>
-      `).join('') : `<tr><td colspan="17" class="py-6 text-center text-slate-400">Không có đơn hàng nào</td></tr>`;
+      `).join('') : `<tr><td colspan="18" class="py-6 text-center text-slate-400">Không có đơn hàng nào</td></tr>`;
 
       // 3. Bảng Tồn Kho Phone
       const tbodyStock = document.getElementById('tbodyPhoneStock');
@@ -6538,6 +6703,7 @@
         (i.color && i.color.toLowerCase().includes(searchLapOrderVal)) ||
         (i.order && i.order.toLowerCase().includes(searchLapOrderVal)) ||
         (i.card && i.card.toLowerCase().includes(searchLapOrderVal)) ||
+        (i.warehouse && i.warehouse.toLowerCase().includes(searchLapOrderVal)) ||
         (i.tracking && i.tracking.toLowerCase().includes(searchLapOrderVal)) ||
         (i.customStatus && i.customStatus.toLowerCase().includes(searchLapOrderVal))
       );
@@ -6560,6 +6726,7 @@
               <div class="text-[9px] text-slate-400 font-mono mt-0.5 leading-none">${item.bankedDate}</div>
             ` : ''}
           </td>
+          <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${escapeHtmlAttr(item.warehouse || '--')}</span></td>
           <td class="px-3 py-2 font-mono text-slate-600">
             ${item.tracking ? `
               <div class="flex items-center gap-1.5">
@@ -6594,7 +6761,7 @@
             </button>
           </td>
         </tr>
-      `).join('') : `<tr><td colspan="15" class="py-6 text-center text-slate-400">Không có đơn Laptop nào</td></tr>`;
+      `).join('') : `<tr><td colspan="16" class="py-6 text-center text-slate-400">Không có đơn Laptop nào</td></tr>`;
 
       // 3. Sheet 2: Tồn Kho Lap
       const tbodyStock = document.getElementById('tbodyLapStock');
@@ -6773,16 +6940,16 @@
       let totalUsd = 0;
 
       if (isCheckoutCust) {
-        // Tự động gom các đơn Checkout của khách từ freelancerJobs, CHỈ TÍNH CÁC ĐƠN ĐANG CHẠY (BỎ ĐƠN CHỜ HOÀN TIỀN)
+        // Tự động gom các đơn Checkout của khách từ freelancerJobs (KHÔNG tính doanh thu cho đơn chờ hoàn tiền & đã hoàn xong)
         const clientNameClean = c.name.trim().toLowerCase();
         const relatedJobs = freelancerJobs.filter(j => 
           j.client && 
           j.client.toLowerCase().includes(clientNameClean) && 
-          (j.orderStatus || 'order') !== 'chờ hoàn tiền'
+          !isCheckoutOrderRefundState(j)
         );
         
-        // Doanh thu từ các đơn checkout của khách (đơn đã hoàn xong có revenue = 0 đ)
-        const jobsRevenue = relatedJobs.reduce((s, j) => s + (Number(j.revenue) || 0), 0);
+        // Doanh thu từ các đơn checkout của khách (đơn chờ hoàn tiền & đã hoàn xong = 0 đ)
+        const jobsRevenue = relatedJobs.reduce((s, j) => s + getEffectiveCheckoutRevenue(j), 0);
         totalUsd = relatedJobs.reduce((s, j) => s + (Number(j.usd) || 0), 0);
         
         const manualPurchases = purchases.reduce((sum, p) => sum + (Number(p.price) || 0), 0);
@@ -7168,15 +7335,8 @@
 
       // 5. DỊCH VỤ CHECKOUT US
       const totalCheckoutUsd = fFreelancerJobs.reduce((s, i) => s + (Number(i.usd) || 0), 0);
-      const totalCheckoutRev = fFreelancerJobs.reduce((s, i) => s + (Number(i.revenue) || 0), 0);
-      const totalCheckoutProfit = fFreelancerJobs.reduce((s, i) => {
-        if (i.costVnd !== undefined && i.costVnd !== null && i.costVnd !== '') {
-          const rev = Number(i.revenue) || 0;
-          const cost = Number(i.costVnd) || 0;
-          return s + (i.profit !== undefined && i.profit !== null && i.profit !== '' ? Number(i.profit) : (rev - cost));
-        }
-        return s;
-      }, 0);
+      const totalCheckoutRev = fFreelancerJobs.reduce((s, i) => s + getEffectiveCheckoutRevenue(i), 0);
+      const totalCheckoutProfit = fFreelancerJobs.reduce((s, i) => s + getEffectiveCheckoutProfit(i), 0);
 
       const kpiCoProfEl = document.getElementById('sumKpiCheckoutProfit');
       if (kpiCoProfEl) {
@@ -7487,6 +7647,17 @@
       document.getElementById('editPhoneRate').value = formatVndNumber(rate || 25400);
       document.getElementById('editPhoneCostVnd').value = formatVndNumber(item.costVnd);
       document.getElementById('editPhoneCard').value = item.card || '';
+      populateCheckoutWarehouseDropdowns();
+      const editPhoneWh = document.getElementById('editPhoneWarehouse');
+      if (editPhoneWh) {
+        if (item.warehouse && !Array.from(editPhoneWh.options).some(o => o.value === item.warehouse)) {
+          const opt = document.createElement('option');
+          opt.value = item.warehouse;
+          opt.textContent = item.warehouse;
+          editPhoneWh.appendChild(opt);
+        }
+        editPhoneWh.value = item.warehouse || (checkoutWarehouses[0] || '');
+      }
       document.getElementById('editPhoneTracking').value = item.tracking || '';
       document.getElementById('editPhoneCustomStatus').value = item.customStatus || '';
 
@@ -7563,6 +7734,7 @@
         item.rate = parseVndInput(document.getElementById('editPhoneRate').value) || 25400;
         item.costVnd = parseVndInput(document.getElementById('editPhoneCostVnd').value);
         item.card = document.getElementById('editPhoneCard').value.trim();
+        item.warehouse = document.getElementById('editPhoneWarehouse')?.value || '';
         item.tracking = document.getElementById('editPhoneTracking').value.trim();
         item.customStatus = document.getElementById('editPhoneCustomStatus').value.trim();
 
@@ -7594,6 +7766,17 @@
       document.getElementById('editLapRate').value = formatVndNumber(rate || 25400);
       document.getElementById('editLapCostVnd').value = formatVndNumber(item.costVnd);
       document.getElementById('editLapCard').value = item.card || '';
+      populateCheckoutWarehouseDropdowns();
+      const editLapWh = document.getElementById('editLapWarehouse');
+      if (editLapWh) {
+        if (item.warehouse && !Array.from(editLapWh.options).some(o => o.value === item.warehouse)) {
+          const opt = document.createElement('option');
+          opt.value = item.warehouse;
+          opt.textContent = item.warehouse;
+          editLapWh.appendChild(opt);
+        }
+        editLapWh.value = item.warehouse || (checkoutWarehouses[0] || '');
+      }
       document.getElementById('editLapTracking').value = item.tracking || '';
       document.getElementById('editLapCustomStatus').value = item.customStatus || '';
       document.getElementById('editLapLink').value = item.link || '';
@@ -7637,6 +7820,7 @@
         item.rate = parseVndInput(document.getElementById('editLapRate').value) || 25400;
         item.costVnd = parseVndInput(document.getElementById('editLapCostVnd').value);
         item.card = document.getElementById('editLapCard').value.trim();
+        item.warehouse = document.getElementById('editLapWarehouse')?.value || '';
         item.tracking = document.getElementById('editLapTracking').value.trim();
         item.customStatus = document.getElementById('editLapCustomStatus').value.trim();
         item.link = document.getElementById('editLapLink').value.trim();
@@ -8277,20 +8461,28 @@
         const clientNameClean = c.name.trim().toLowerCase();
         const relatedJobs = freelancerJobs.filter(j => j.client && j.client.toLowerCase().includes(clientNameClean));
 
-        let ordersHtml = relatedJobs.map(job => `
-          <div class="flex items-center justify-between p-2.5 bg-violet-50/50 border border-violet-100 rounded-lg">
+        let ordersHtml = relatedJobs.map(job => {
+          const isRefunded = isCheckoutOrderRefundState(job);
+          const effRev = getEffectiveCheckoutRevenue(job);
+          const statusTag = isRefunded
+            ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${job.orderStatus === 'đã hoàn xong' ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-800'}">${job.orderStatus}</span>`
+            : '';
+          return `
+          <div class="flex items-center justify-between p-2.5 ${isRefunded ? 'bg-slate-50 border-slate-200' : 'bg-violet-50/50 border-violet-100'} border rounded-lg">
             <div>
-              <p class="font-bold text-slate-900 flex items-center gap-1.5">
+              <p class="font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
                 <span class="font-mono text-violet-700 font-bold">${job.order || 'Order'}</span>
                 <span class="text-slate-500 font-normal">(${job.website || 'Web'} - ${job.warehouse || 'Kho'})</span>
+                ${statusTag}
               </p>
               <p class="text-[10px] text-slate-500 font-mono mt-0.5">
                 Ngày: ${job.date} | USD: <span class="text-rose-600 font-bold">${formatUsd(job.usd)}</span> | Tracking: ${job.tracking || 'Chưa có'}
               </p>
             </div>
-            <span class="font-bold text-blue-700 text-right">${formatVnd(job.revenue)}</span>
+            <span class="font-bold ${isRefunded ? 'text-slate-400' : 'text-blue-700'} text-right">${formatVnd(effRev)}</span>
           </div>
-        `).join('');
+        `;
+        }).join('');
 
         // Các khoản nợ/phát sinh thêm thủ công
         const manualDebts = c.manualDebts || [];
