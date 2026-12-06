@@ -3791,8 +3791,23 @@
 
     function persistUndoStacks() {
       try {
-        localStorage.setItem('lee_shop_undo_stack', JSON.stringify(undoStack));
-        localStorage.setItem('lee_shop_redo_stack', JSON.stringify(redoStack));
+        let saved = false;
+        while (!saved) {
+          try {
+            localStorage.setItem('lee_shop_undo_stack', JSON.stringify(undoStack));
+            localStorage.setItem('lee_shop_redo_stack', JSON.stringify(redoStack));
+            saved = true;
+          } catch (quotaErr) {
+            if (redoStack.length > 0) {
+              redoStack.shift();
+            } else if (undoStack.length > 1) {
+              undoStack.shift();
+            } else {
+              console.warn("Bộ nhớ localStorage đã đầy, không thể lưu thêm undo stack:", quotaErr);
+              break;
+            }
+          }
+        }
         
         // Đẩy song song lịch sử lên Firebase Realtime Database nếu đang kết nối Live
         if (rtdb && !isRemoteUpdate) {
@@ -3876,28 +3891,30 @@
 
     window.undoLastAction = function() {
       if (!undoStack.length) return;
-      const currentSnap = captureCurrentSnapshot('Trước khi hoàn tác');
+      const prevSnap = undoStack.pop();
+      const actionLabel = prevSnap.actionTitle || 'bước trước';
+      const currentSnap = captureCurrentSnapshot(actionLabel);
       redoStack.push(currentSnap);
       if (redoStack.length > MAX_HISTORY) redoStack.shift();
 
-      const prevSnap = undoStack.pop();
       applySnapshot(prevSnap);
       persistUndoStacks();
       updateUndoRedoButtons();
-      showToast(`Đã hoàn tác: ${prevSnap.actionTitle || 'bước trước'}!`);
+      showToast(`Đã hoàn tác: ${actionLabel}!`);
     };
 
     window.redoLastAction = function() {
       if (!redoStack.length) return;
-      const currentSnap = captureCurrentSnapshot('Trước khi làm lại');
+      const nextSnap = redoStack.pop();
+      const actionLabel = nextSnap.actionTitle || 'bước sau';
+      const currentSnap = captureCurrentSnapshot(actionLabel);
       undoStack.push(currentSnap);
       if (undoStack.length > MAX_HISTORY) undoStack.shift();
 
-      const nextSnap = redoStack.pop();
       applySnapshot(nextSnap);
       persistUndoStacks();
       updateUndoRedoButtons();
-      showToast(`Đã làm lại: ${nextSnap.actionTitle || 'bước sau'}!`);
+      showToast(`Đã làm lại: ${actionLabel}!`);
     };
 
     window.openBackupHistoryModal = function() {
