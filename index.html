@@ -420,6 +420,7 @@
               </tr>
             </thead>
             <tbody id="tbodyPhoneOrder" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="tfootPhoneOrder" class="bg-slate-50 border-t-2 border-slate-200 text-xs"></tfoot>
           </table>
         </div>
       </div>
@@ -772,6 +773,7 @@
               </tr>
             </thead>
             <tbody id="tbodyFreelancer" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="tfootFreelancer" class="bg-slate-50 border-t-2 border-slate-200 text-xs"></tfoot>
           </table>
         </div>
       </div>
@@ -1133,6 +1135,7 @@
               </tr>
             </thead>
             <tbody id="tbodyLapOrder" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="tfootLapOrder" class="bg-slate-50 border-t-2 border-slate-200 text-xs"></tfoot>
           </table>
         </div>
       </div>
@@ -5905,6 +5908,21 @@
           `;
         }).join('') : `<tr><td colspan="15" class="py-6 text-center text-slate-400">Không có đơn checkout nào đang chạy</td></tr>`;
       }
+      const tfootFreeEl = document.getElementById('tfootFreelancer');
+      if (tfootFreeEl) {
+        if (activeDateFilter && filteredActive.length) {
+          const filteredFreeUsdTotal = filteredActive.reduce((s, i) => s + (Number(i.usd) || 0), 0);
+          tfootFreeEl.innerHTML = `
+            <tr>
+              <td colspan="7" class="px-3 py-2.5 text-right font-bold text-slate-600 uppercase text-[10px] tracking-wider">Tổng (${filteredActive.length} đơn):</td>
+              <td class="px-3 py-2.5 text-right font-mono font-extrabold text-violet-700"><button type="button" data-usd="${filteredFreeUsdTotal}" data-usd-calc-trigger="1" onclick="openUsdCalcPopover(this)" title="Bấm để nhập công thức tính nhanh (VD: *0,88)" class="hover:underline cursor-pointer">${formatUsd(filteredFreeUsdTotal)}</button></td>
+              <td colspan="7"></td>
+            </tr>
+          `;
+        } else {
+          tfootFreeEl.innerHTML = '';
+        }
+      }
 
       // 3. BẢNG MỤC RIÊNG: CHỜ HOÀN TIỀN (HIỆN COST VNĐ LÚC CHI, BỎ DOANH THU & LỢI NHUẬN)
       const tbodyRefund = document.getElementById('tbodyCheckoutRefund');
@@ -7320,6 +7338,22 @@
         </tr>
       `).join('') : `<tr><td colspan="19" class="py-6 text-center text-slate-400">Không có đơn hàng nào</td></tr>`;
 
+      const tfootPhoneEl = document.getElementById('tfootPhoneOrder');
+      if (tfootPhoneEl) {
+        if (phoneOrderDateFilter && filteredOrders.length) {
+          const filteredPhoneUsdTotal = filteredOrders.reduce((s, i) => s + (Number(i.usd) || 0), 0);
+          tfootPhoneEl.innerHTML = `
+            <tr>
+              <td colspan="9" class="px-3 py-2.5 text-right font-bold text-slate-600 uppercase text-[10px] tracking-wider">Tổng (${filteredOrders.length} đơn):</td>
+              <td class="px-3 py-2.5 text-right font-mono font-extrabold text-blue-700"><button type="button" data-usd="${filteredPhoneUsdTotal}" data-usd-calc-trigger="1" onclick="openUsdCalcPopover(this)" title="Bấm để nhập công thức tính nhanh (VD: *0,88)" class="hover:underline cursor-pointer">${formatUsd(filteredPhoneUsdTotal)}</button></td>
+              <td colspan="9"></td>
+            </tr>
+          `;
+        } else {
+          tfootPhoneEl.innerHTML = '';
+        }
+      }
+
       // 3. Bảng Tồn Kho Phone
       const tbodyStock = document.getElementById('tbodyPhoneStock');
       const searchStock = (document.getElementById('searchPhoneStock').value || '').toLowerCase();
@@ -7577,6 +7611,22 @@
           </td>
         </tr>
       `).join('') : `<tr><td colspan="17" class="py-6 text-center text-slate-400">Không có đơn Laptop nào</td></tr>`;
+
+      const tfootLapEl = document.getElementById('tfootLapOrder');
+      if (tfootLapEl) {
+        if (lapOrderDateFilter && filteredLapOrders.length) {
+          const filteredLapUsdTotal = filteredLapOrders.reduce((s, i) => s + (Number(i.usd) || 0), 0);
+          tfootLapEl.innerHTML = `
+            <tr>
+              <td colspan="7" class="px-3 py-2.5 text-right font-bold text-slate-600 uppercase text-[10px] tracking-wider">Tổng (${filteredLapOrders.length} đơn):</td>
+              <td class="px-3 py-2.5 text-right font-mono font-extrabold text-indigo-700"><button type="button" data-usd="${filteredLapUsdTotal}" data-usd-calc-trigger="1" onclick="openUsdCalcPopover(this)" title="Bấm để nhập công thức tính nhanh (VD: *0,88)" class="hover:underline cursor-pointer">${formatUsd(filteredLapUsdTotal)}</button></td>
+              <td colspan="9"></td>
+            </tr>
+          `;
+        } else {
+          tfootLapEl.innerHTML = '';
+        }
+      }
 
       // 3. Sheet 2: Tồn Kho Lap
       const tbodyStock = document.getElementById('tbodyLapStock');
@@ -11283,6 +11333,122 @@ function jsonOut(obj, cb) {
       updateSheetSyncButtonUI();
       renderNotificationCenter();
       toggleCustCategoryFields();
+    });
+  </script>
+  <!-- POPOVER TÍNH NHANH CÔNG THỨC USD -->
+  <div id="usdCalcPopover" class="hidden fixed z-[90] bg-white border border-slate-200 rounded-xl shadow-xl p-3 w-72 text-xs">
+    <div class="flex items-center justify-between mb-2">
+      <span class="font-bold text-slate-800 flex items-center gap-1.5">
+        <i class="ph ph-calculator text-blue-600 text-sm"></i>
+        <span>Tính nhanh công thức USD</span>
+      </span>
+      <button type="button" onclick="closeUsdCalcPopover()" class="p-0.5 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-700 cursor-pointer">
+        <i class="ph ph-x text-sm"></i>
+      </button>
+    </div>
+    <div class="text-[11px] text-slate-500 mb-1.5 flex items-center justify-between">
+      <span>Tổng USD gốc:</span>
+      <span id="usdCalcBaseDisplay" class="font-mono font-bold text-slate-900">$0.00</span>
+    </div>
+    <input type="text" id="usdCalcInput" oninput="evaluateUsdCalc()" onkeydown="if(event.key==='Escape'){closeUsdCalcPopover();}" placeholder="VD: *0,88 hoặc *0,88*25500" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+    <div class="mt-2 p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <span class="text-[10px] text-slate-500 block">Kết quả</span>
+        <span id="usdCalcResult" class="font-mono font-extrabold text-sm text-emerald-700 break-all">--</span>
+      </div>
+      <button type="button" onclick="copyUsdCalcResult()" class="px-2.5 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-[11px] transition shrink-0 cursor-pointer">Copy</button>
+    </div>
+  </div>
+
+  <script>
+    let _usdCalcBaseValue = 0;
+    let _usdCalcLastResult = null;
+
+    window.openUsdCalcPopover = function(triggerEl) {
+      const pop = document.getElementById('usdCalcPopover');
+      const input = document.getElementById('usdCalcInput');
+      const baseEl = document.getElementById('usdCalcBaseDisplay');
+      if (!pop || !input || !baseEl || !triggerEl) return;
+
+      _usdCalcBaseValue = Number(triggerEl.dataset.usd) || 0;
+      baseEl.textContent = formatUsd(_usdCalcBaseValue);
+
+      pop.classList.remove('hidden');
+      const rect = triggerEl.getBoundingClientRect();
+      const popW = pop.offsetWidth || 288;
+      const popH = pop.offsetHeight || 160;
+      let left = rect.right - popW;
+      if (left < 8) left = 8;
+      if (left + popW > window.innerWidth - 8) left = window.innerWidth - popW - 8;
+      let top = rect.bottom + 6;
+      if (top + popH > window.innerHeight - 8) top = Math.max(8, rect.top - popH - 6);
+      pop.style.left = left + 'px';
+      pop.style.top = top + 'px';
+
+      input.focus();
+      input.select();
+      evaluateUsdCalc();
+    };
+
+    window.closeUsdCalcPopover = function() {
+      const pop = document.getElementById('usdCalcPopover');
+      if (pop) pop.classList.add('hidden');
+    };
+
+    window.evaluateUsdCalc = function() {
+      const input = document.getElementById('usdCalcInput');
+      const resEl = document.getElementById('usdCalcResult');
+      if (!input || !resEl) return;
+
+      let raw = (input.value || '').trim().replace(/,/g, '.').replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '');
+      if (!raw) {
+        _usdCalcLastResult = null;
+        resEl.textContent = '--';
+        resEl.className = 'font-mono font-extrabold text-sm text-slate-400 break-all';
+        return;
+      }
+
+      if (/^[+\-*/]/.test(raw)) {
+        raw = String(_usdCalcBaseValue) + raw;
+      }
+
+      if (!/^[0-9+\-*/().]+$/.test(raw)) {
+        _usdCalcLastResult = null;
+        resEl.textContent = 'Công thức không hợp lệ';
+        resEl.className = 'font-mono font-bold text-xs text-rose-600 break-all';
+        return;
+      }
+
+      try {
+        const val = Function('"use strict"; return (' + raw + ')')();
+        if (typeof val !== 'number' || !Number.isFinite(val)) {
+          throw new Error('NaN');
+        }
+        _usdCalcLastResult = val;
+        resEl.textContent = val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        resEl.className = 'font-mono font-extrabold text-sm text-emerald-700 break-all';
+      } catch (err) {
+        _usdCalcLastResult = null;
+        resEl.textContent = 'Công thức không hợp lệ';
+        resEl.className = 'font-mono font-bold text-xs text-rose-600 break-all';
+      }
+    };
+
+    window.copyUsdCalcResult = function() {
+      if (_usdCalcLastResult === null) return;
+      const text = _usdCalcLastResult.toFixed(2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          if (typeof showToast === 'function') showToast('Đã copy kết quả: ' + text, 'success');
+        }).catch(() => {});
+      }
+    };
+
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('usdCalcPopover');
+      if (!pop || pop.classList.contains('hidden')) return;
+      if (pop.contains(e.target) || e.target.closest('[data-usd-calc-trigger="1"]')) return;
+      closeUsdCalcPopover();
     });
   </script>
 </body>
