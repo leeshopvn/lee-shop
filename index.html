@@ -4512,9 +4512,11 @@
         addConsoleLog('LOCAL', `Đã phát tín hiệu sang các tab khác (Cập nhật đơn hàng).`);
       }
 
+      const cleanPayload = JSON.parse(JSON.stringify(payload));
+
       // 1. Lưu ngay vào LocalStorage làm bản đệm an toàn
       try {
-        localStorage.setItem('lee_shop_local_cache', JSON.stringify(payload));
+        localStorage.setItem('lee_shop_local_cache', JSON.stringify(cleanPayload));
       } catch (err) {}
 
       // 2. Đẩy thẳng lên Firebase Realtime Database
@@ -4524,7 +4526,7 @@
         let rtdbSuccess = false;
         try {
           const rtdbMainRef = ref(rtdb, `rooms/${syncRoomId}/main_data`);
-          await rtdbSet(rtdbMainRef, payload);
+          await rtdbSet(rtdbMainRef, cleanPayload);
           rtdbSuccess = true;
           isCloudActive = true;
           const elapsed = Date.now() - startTime;
@@ -4541,7 +4543,7 @@
         if (db) {
           try {
             const mainDocRef = doc(db, 'lee_shop_store', 'main_data');
-            await setDoc(mainDocRef, payload);
+            await setDoc(mainDocRef, cleanPayload);
           } catch (e) {
             console.warn("Lỗi lưu dự phòng Firestore:", e);
           }
@@ -6416,8 +6418,8 @@
           card: document.getElementById('freeCard').value.trim(),
           spend: spend,
           orderStatus: orderStatus,
-          bankedDate: isBankedOrChecked ? getLocalTodayVn() : undefined,
-          originalRevenue: isRefundPendingNew ? rawRevenue : undefined,
+          ...(isBankedOrChecked ? { bankedDate: getLocalTodayVn() } : {}),
+          ...(isRefundPendingNew ? { originalRevenue: rawRevenue } : {}),
           revenue: revenue,
           profit: profit
         };
