@@ -18,7 +18,7 @@
     (function() {
       try {
         var manifest = {
-          name: "Lee Shop - US Order Hub",
+          name: "Lee Shop",
           short_name: "Lee Shop",
           start_url: window.location.href,
           display: "standalone",
@@ -99,7 +99,6 @@
         <div class="min-w-0 flex items-center gap-2 flex-wrap">
           <h1 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-1.5 whitespace-nowrap">
             <span>LEE SHOP</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-semibold">US Order Hub</span>
           </h1>
           <span id="cloudStatusBadge" onclick="openSyncConsoleModal()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer hover:bg-emerald-100 transition shadow-xs whitespace-nowrap" title="Bấm để mở Console Real-Time & Cấu hình đồng bộ">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Đang kết nối Live
@@ -361,28 +360,36 @@
 
       <!-- TAB SHEET PHONE: SHEET 1 (ORDER) & SHEET 2 (TỒN KHO) -->
       <div class="flex items-center gap-1.5 sm:gap-2 border-b border-slate-200 overflow-x-auto no-scrollbar whitespace-nowrap">
-        <button id="tabPhoneOrder" onclick="switchPhoneTab('order')" class="px-4 py-2 border-b-2 border-blue-600 text-blue-700 font-bold text-xs flex items-center gap-2 transition">
-          <i class="ph ph-receipt"></i> Sheet 1: Đơn Đang Order
-          <span id="badgePhoneOrderCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-blue-100 text-blue-700 font-bold">0</span>
-        </button>
-        <button id="tabPhoneStock" onclick="switchPhoneTab('stock')" class="px-4 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-xs flex items-center gap-2 transition">
-          <i class="ph ph-package"></i> Sheet 2: Tổng Hợp Tồn Kho
+        <button id="tabPhoneStock" onclick="switchPhoneTab('stock')" class="px-4 py-2 border-b-2 border-blue-600 text-blue-700 font-bold text-xs flex items-center gap-2 transition">
+          <i class="ph ph-package"></i> Tổng Hợp Tồn Kho
           <span id="badgePhoneStockCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700 font-bold">0</span>
         </button>
+        <button id="tabPhoneOrder" onclick="switchPhoneTab('order')" class="px-4 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-xs flex items-center gap-2 transition">
+          <i class="ph ph-receipt"></i> Đơn Đang Order
+          <span id="badgePhoneOrderCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-blue-100 text-blue-700 font-bold">0</span>
+        </button>
         <button id="tabPhoneSold" onclick="switchPhoneTab('sold')" class="px-4 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-xs flex items-center gap-2 transition">
-          <i class="ph ph-tag"></i> Sheet 3: Đã Bán
+          <i class="ph ph-tag"></i> Đã Bán
           <span id="badgePhoneSoldCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-700 font-bold">0</span>
         </button>
       </div>
 
       <!-- BẢNG SHEET 1: ĐƠN PHONE ĐANG ORDER -->
-      <div id="sectionPhoneOrder" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div id="sectionPhoneOrder" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden hidden">
         <div class="p-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5">
             <i class="ph ph-magnifying-glass text-slate-400"></i>
             <input type="text" id="searchPhoneOrder" placeholder="Tìm theo dòng máy, mã order, thẻ, tracking..." class="text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none w-full sm:w-64 focus:ring-1 focus:ring-blue-500">
           </div>
-          <span class="text-xs text-slate-400">Ấn nút "Nhập Kho & Cước" khi hàng cập bến để chuyển sang Tồn Kho</span>
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="text-slate-500 font-semibold flex items-center gap-1">
+              <i class="ph ph-calendar-blank text-blue-600 text-sm"></i> Lọc ngày:
+            </span>
+            <input type="date" id="filterPhoneOrderDate" onchange="renderPhone()" class="px-2.5 py-1 border border-slate-200 rounded-lg outline-none text-xs font-semibold text-slate-700 bg-white focus:ring-1 focus:ring-blue-500">
+            <button type="button" id="btnClearPhoneOrderDate" onclick="clearPhoneDateFilter('order')" title="Xóa lọc ngày" class="hidden px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-[11px] transition cursor-pointer">
+              Tất cả
+            </button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs whitespace-nowrap">
@@ -415,14 +422,13 @@
       </div>
 
       <!-- BẢNG SHEET 2: PHONE TỒN KHO -->
-      <div id="sectionPhoneStock" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden hidden">
+      <div id="sectionPhoneStock" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <i class="ph ph-magnifying-glass text-slate-400"></i>
             <input type="text" id="searchPhoneStock" placeholder="Tìm theo tên máy, IMEI, kho..." class="text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none w-full sm:w-64 focus:ring-1 focus:ring-blue-500">
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs text-emerald-600 font-medium">Bấm vào tên Kho để đổi kho | Bấm ảnh để phóng to</span>
             <button type="button" onclick="openStockWarehouseManager()" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-semibold text-xs transition flex items-center gap-1 cursor-pointer">
               <i class="ph ph-gear"></i> Quản lý kho
             </button>
@@ -467,6 +473,15 @@
               <select id="filterPhoneSoldMonth" onchange="renderPhone()" class="px-2.5 py-1.5 border border-blue-300 rounded-lg outline-none font-bold text-xs text-blue-800 bg-blue-50/60 hover:bg-blue-50 focus:ring-1 focus:ring-blue-500 transition cursor-pointer">
                 <option value="ALL">Tất cả các tháng</option>
               </select>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="text-slate-500 font-semibold flex items-center gap-1">
+                <i class="ph ph-calendar-blank text-blue-600 text-sm"></i> Lọc ngày:
+              </span>
+              <input type="date" id="filterPhoneSoldDate" onchange="renderPhone()" class="px-2.5 py-1 border border-slate-200 rounded-lg outline-none text-xs font-semibold text-slate-700 bg-white focus:ring-1 focus:ring-blue-500">
+              <button type="button" id="btnClearPhoneSoldDate" onclick="clearPhoneDateFilter('sold')" title="Xóa lọc ngày" class="hidden px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-[11px] transition cursor-pointer">
+                Tất cả
+              </button>
             </div>
           </div>
           <div id="phoneSoldMonthProfitBox" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs">
@@ -601,7 +616,7 @@
           + Lên Đơn Checkout Mới
         </h2>
         <form id="freelancerForm" class="space-y-3 text-xs" novalidate>
-          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Ngày</label>
               <input type="date" id="freeDate" class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none">
@@ -667,22 +682,6 @@
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Thẻ thanh toán</label>
               <input type="text" id="freeCard" placeholder="mcm0282, 4084..." class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-mono">
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Spend</label>
-              <select id="freeSpend" class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none">
-                <option value="chưa bank">Chưa bank</option>
-                <option value="đã bank">Đã bank</option>
-                <option value="đã check">Đã check</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Tình trạng đơn</label>
-              <select id="freeOrderStatus" class="w-full h-[34px] px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500 outline-none font-semibold text-slate-800">
-                <option value="order">order</option>
-                <option value="chờ hoàn tiền">chờ hoàn tiền</option>
-                <option value="đã xong">đã xong</option>
-              </select>
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Doanh thu đơn (VNĐ)</label>
@@ -775,7 +774,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <div class="flex items-center gap-1.5 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white">
               <i class="ph ph-magnifying-glass text-slate-400"></i>
-              <input type="text" id="searchCheckoutRetailTrack" placeholder="Tìm theo mã order, tracking, khách, kho..." class="text-xs outline-none w-full sm:w-64">
+              <input type="text" id="searchCheckoutRetailTrack" placeholder="Tìm theo mã order, tracking, khách, kho, thẻ..." class="text-xs outline-none w-full sm:w-64">
             </div>
           </div>
         </div>
@@ -805,10 +804,13 @@
       <!-- BẢNG MỤC RIÊNG: CHỜ HOÀN TIỀN (BỎ DOANH THU & LỢI NHUẬN) -->
       <div id="sectionCheckoutRefund" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden hidden">
         <div class="p-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-amber-50/50">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
             <h3 class="text-xs font-bold text-amber-900 uppercase tracking-wider">Danh Sách Đơn Chờ Hoàn Tiền (Refund Pending)</h3>
-            <span class="text-[11px] text-slate-500">Đơn ở mục này không tính vào doanh thu và lợi nhuận</span>
+            <div class="flex items-center gap-1.5 border border-amber-200 rounded-lg px-2.5 py-1 bg-white">
+              <i class="ph ph-magnifying-glass text-slate-400"></i>
+              <input type="text" id="searchCheckoutRefund" placeholder="Tìm theo acc, mã order, khách, web, thẻ..." class="text-xs outline-none w-full sm:w-56">
+            </div>
           </div>
           <div class="flex items-center gap-3 text-xs">
             <div>
@@ -1065,28 +1067,36 @@
 
       <!-- TAB SHEET LAP & MORE: 1. ĐƠN ORDER, 2. TỒN KHO, 3. ĐÃ BÁN -->
       <div class="flex items-center gap-1.5 sm:gap-2 border-b border-slate-200 overflow-x-auto no-scrollbar whitespace-nowrap">
-        <button id="tabLapOrder" onclick="switchLapTab('order')" class="px-4 py-2 border-b-2 border-indigo-600 text-indigo-700 font-bold text-xs flex items-center gap-2 transition">
-          <i class="ph ph-receipt"></i> Sheet 1: Đơn Đang Order
-          <span id="badgeLapOrderCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-indigo-100 text-indigo-700 font-bold">0</span>
-        </button>
-        <button id="tabLapStock" onclick="switchLapTab('stock')" class="px-4 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-xs flex items-center gap-2 transition">
-          <i class="ph ph-package"></i> Sheet 2: Tổng Hợp Tồn Kho
+        <button id="tabLapStock" onclick="switchLapTab('stock')" class="px-4 py-2 border-b-2 border-indigo-600 text-indigo-700 font-bold text-xs flex items-center gap-2 transition">
+          <i class="ph ph-package"></i> Tổng Hợp Tồn Kho
           <span id="badgeLapStockCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700 font-bold">0</span>
         </button>
+        <button id="tabLapOrder" onclick="switchLapTab('order')" class="px-4 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-xs flex items-center gap-2 transition">
+          <i class="ph ph-receipt"></i> Đơn Đang Order
+          <span id="badgeLapOrderCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-indigo-100 text-indigo-700 font-bold">0</span>
+        </button>
         <button id="tabLapSold" onclick="switchLapTab('sold')" class="px-4 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-xs flex items-center gap-2 transition">
-          <i class="ph ph-tag"></i> Sheet 3: Đã Bán
+          <i class="ph ph-tag"></i> Đã Bán
           <span id="badgeLapSoldCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-700 font-bold">0</span>
         </button>
       </div>
 
       <!-- BẢNG LAP SHEET 1: ĐƠN ĐANG ORDER -->
-      <div id="sectionLapOrder" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div id="sectionLapOrder" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden hidden">
         <div class="p-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5">
             <i class="ph ph-magnifying-glass text-slate-400"></i>
             <input type="text" id="searchLapOrder" placeholder="Tìm theo tên máy, mã order, thẻ, tracking..." class="text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none w-full sm:w-64 focus:ring-1 focus:ring-indigo-500">
           </div>
-          <span class="text-xs text-slate-400">Ấn nút "Nhận Kho" khi hàng cập bến để chuyển sang Tồn Kho</span>
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="text-slate-500 font-semibold flex items-center gap-1">
+              <i class="ph ph-calendar-blank text-indigo-600 text-sm"></i> Lọc ngày:
+            </span>
+            <input type="date" id="filterLapOrderDate" onchange="renderLap()" class="px-2.5 py-1 border border-slate-200 rounded-lg outline-none text-xs font-semibold text-slate-700 bg-white focus:ring-1 focus:ring-indigo-500">
+            <button type="button" id="btnClearLapOrderDate" onclick="clearLapDateFilter('order')" title="Xóa lọc ngày" class="hidden px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-[11px] transition cursor-pointer">
+              Tất cả
+            </button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs whitespace-nowrap">
@@ -1117,14 +1127,13 @@
       </div>
 
       <!-- BẢNG LAP SHEET 2: TỒN KHO -->
-      <div id="sectionLapStock" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden hidden">
+      <div id="sectionLapStock" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <i class="ph ph-magnifying-glass text-slate-400"></i>
             <input type="text" id="searchLapStock" placeholder="Tìm theo tên máy, Serial/IMEI, kho..." class="text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none w-full sm:w-64 focus:ring-1 focus:ring-indigo-500">
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs text-emerald-600 font-medium">Bấm vào tên Kho để đổi kho | Bấm ảnh để phóng to</span>
             <button type="button" onclick="openStockWarehouseManager()" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-semibold text-xs transition flex items-center gap-1 cursor-pointer">
               <i class="ph ph-gear"></i> Quản lý kho
             </button>
@@ -1137,8 +1146,6 @@
                 <th class="px-3 py-2.5 text-center">Ảnh</th>
                 <th class="px-3 py-2.5">Kho Lưu Trữ</th>
                 <th class="px-3 py-2.5">Ngày nhập</th>
-                <th class="px-3 py-2.5">Tài khoản (acc)</th>
-                <th class="px-3 py-2.5">Tên máy / Thiết bị</th>
                 <th class="px-3 py-2.5">Size</th>
                 <th class="px-3 py-2.5">Màu</th>
                 <th class="px-3 py-2.5">Serial / IMEI</th>
@@ -1168,6 +1175,15 @@
               <select id="filterLapSoldMonth" onchange="renderLap()" class="px-2.5 py-1.5 border border-indigo-300 rounded-lg outline-none font-bold text-xs text-indigo-800 bg-indigo-50/60 hover:bg-indigo-50 focus:ring-1 focus:ring-indigo-500 transition cursor-pointer">
                 <option value="ALL">Tất cả các tháng</option>
               </select>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="text-slate-500 font-semibold flex items-center gap-1">
+                <i class="ph ph-calendar-blank text-indigo-600 text-sm"></i> Lọc ngày:
+              </span>
+              <input type="date" id="filterLapSoldDate" onchange="renderLap()" class="px-2.5 py-1 border border-slate-200 rounded-lg outline-none text-xs font-semibold text-slate-700 bg-white focus:ring-1 focus:ring-indigo-500">
+              <button type="button" id="btnClearLapSoldDate" onclick="clearLapDateFilter('sold')" title="Xóa lọc ngày" class="hidden px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-[11px] transition cursor-pointer">
+                Tất cả
+              </button>
             </div>
           </div>
           <div id="lapSoldMonthProfitBox" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs">
@@ -2238,13 +2254,24 @@
     </div>
   </div>
 
-  <!-- MODAL 7: LIGHTBOX PHÓNG TO ẢNH THIẾT BỊ -->
-  <div id="lightboxModal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-    <button onclick="closeLightbox()" class="absolute top-4 right-4 text-white text-2xl hover:text-slate-300 z-10"><i class="ph ph-x"></i></button>
-    <div class="max-w-2xl w-full flex flex-col items-center">
-      <img id="lightboxImg" src="" alt="Ảnh thiết bị" class="max-h-[75vh] w-auto object-contain rounded-xl shadow-2xl">
-      <div id="lightboxThumbnails" class="flex items-center gap-2 mt-3 overflow-x-auto p-1"></div>
+  <!-- MODAL 7: LIGHTBOX PHÓNG TO ẢNH THIẾT BỊ (FULL MÀN) -->
+  <div id="lightboxModal" onclick="if(event.target === this) closeLightbox()" class="fixed inset-0 bg-black/95 backdrop-blur-md z-[120] flex flex-col items-center justify-center p-2 sm:p-4 hidden">
+    <button id="lightboxManageBtn" onclick="openGalleryFromLightbox()" class="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-1.5 transition z-10 hidden" title="Thêm hoặc xóa ảnh">
+      <i class="ph ph-images"></i> Quản lý ảnh
+    </button>
+    <button onclick="closeLightbox()" class="absolute top-3 right-3 sm:top-4 sm:right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl flex items-center justify-center transition z-10" title="Đóng (Esc)">
+      <i class="ph ph-x"></i>
+    </button>
+    <div onclick="if(event.target === this) closeLightbox()" class="w-full flex-1 min-h-0 flex items-center justify-center relative">
+      <button id="lightboxPrevBtn" onclick="stepLightbox(-1)" class="absolute left-1 sm:left-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 text-white text-xl flex items-center justify-center transition z-10 hidden" title="Ảnh trước">
+        <i class="ph ph-caret-left"></i>
+      </button>
+      <img id="lightboxImg" src="" alt="Ảnh thiết bị" class="max-w-[96vw] max-h-[86vh] w-auto h-auto object-contain rounded-lg shadow-2xl select-none">
+      <button id="lightboxNextBtn" onclick="stepLightbox(1)" class="absolute right-1 sm:right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 text-white text-xl flex items-center justify-center transition z-10 hidden" title="Ảnh sau">
+        <i class="ph ph-caret-right"></i>
+      </button>
     </div>
+    <div id="lightboxThumbnails" class="shrink-0 flex items-center gap-2 mt-2 overflow-x-auto p-1 max-w-[96vw]"></div>
   </div>
 
   <!-- MODAL QUẢN LÝ KHO LƯU TRỮ (PHONE & LAPTOP) -->
@@ -2621,7 +2648,7 @@
         <button type="button" onclick="closeRevertStockToOrderModal()" class="text-slate-400 hover:text-slate-600"><i class="ph ph-x"></i></button>
       </div>
       <div class="space-y-2 text-xs text-slate-600">
-        <p>Bạn có chắc muốn chuyển thiết bị sau từ <strong>Tồn Kho</strong> về lại <strong>Sheet 1: Đơn Đang Order</strong> không?</p>
+        <p>Bạn có chắc muốn chuyển thiết bị sau từ <strong>Tồn Kho</strong> về lại <strong>Đơn Đang Order</strong> không?</p>
         <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
           <div class="flex justify-between gap-2">
             <span class="text-slate-500">Máy:</span>
@@ -2664,7 +2691,7 @@
         <button onclick="closeRevertConfirmModal()" class="text-slate-400 hover:text-slate-600"><i class="ph ph-x"></i></button>
       </div>
       <div class="space-y-2 text-xs text-slate-600">
-        <p>Bạn có chắc muốn hoàn tác thiết bị sau về lại <strong>Sheet 2: Tồn Kho</strong> không?</p>
+        <p>Bạn có chắc muốn hoàn tác thiết bị sau về lại <strong>Tồn Kho</strong> không?</p>
         <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
           <div class="flex justify-between">
             <span class="text-slate-500">Máy:</span>
@@ -5571,6 +5598,20 @@
       renderFreelancer();
     };
 
+    window.clearPhoneDateFilter = function(tab) {
+      const map = { order: 'filterPhoneOrderDate', stock: 'filterPhoneStockDate', sold: 'filterPhoneSoldDate' };
+      const el = document.getElementById(map[tab]);
+      if (el) el.value = '';
+      renderPhone();
+    };
+
+    window.clearLapDateFilter = function(tab) {
+      const map = { order: 'filterLapOrderDate', stock: 'filterLapStockDate', sold: 'filterLapSoldDate' };
+      const el = document.getElementById(map[tab]);
+      if (el) el.value = '';
+      renderLap();
+    };
+
     // --- XỬ LÝ CHỌN LỌC RIÊNG TỪNG KHÁCH HÀNG CHECKOUT (SUB-TABS) ---
     window.setCheckoutClientFilter = function(clientName) {
       selectedCheckoutClient = clientName || 'ALL';
@@ -5681,7 +5722,7 @@
 
     function renderFreelancer() {
       const monthFilter = document.getElementById('filterCheckoutMonth') ? document.getElementById('filterCheckoutMonth').value : 'ALL';
-      const search = (document.getElementById('searchFreelancer') ? document.getElementById('searchFreelancer').value : '').toLowerCase();
+      const search = (document.getElementById('searchFreelancer') ? document.getElementById('searchFreelancer').value : '').trim().toLowerCase();
 
       // Tách bạch: Đơn đang chạy (order, đã xong) và Đơn Chờ hoàn tiền
       const activeJobs = freelancerJobs.filter(i => (i.orderStatus || 'order') !== 'chờ hoàn tiền');
@@ -5731,11 +5772,14 @@
       const filteredActive = baseActiveForTable.filter(i => {
         if (!search) return true;
         return (
-          (i.acc && i.acc.toLowerCase().includes(search)) ||
-          (i.order && i.order.toLowerCase().includes(search)) ||
-          (i.client && i.client.toLowerCase().includes(search)) ||
-          (i.website && i.website.toLowerCase().includes(search)) ||
-          (i.card && i.card.toLowerCase().includes(search))
+          String(i.acc || '').toLowerCase().includes(search) ||
+          String(i.order || '').toLowerCase().includes(search) ||
+          String(i.client || '').toLowerCase().includes(search) ||
+          String(i.website || '').toLowerCase().includes(search) ||
+          String(i.card || '').toLowerCase().includes(search) ||
+          String(i.subCard || '').toLowerCase().includes(search) ||
+          String(i.warehouse || '').toLowerCase().includes(search) ||
+          String(i.tracking || '').toLowerCase().includes(search)
         );
       });
 
@@ -5862,8 +5906,18 @@
       if (refundTotalUsdEl) refundTotalUsdEl.textContent = formatUsd(totalRefundUsd);
       if (refundTotalCostEl) refundTotalCostEl.textContent = formatVnd(totalRefundCost);
 
+      const refundSearch = (document.getElementById('searchCheckoutRefund') ? document.getElementById('searchCheckoutRefund').value : '').trim().toLowerCase();
+      const searchedRefundJobs = refundSearch ? refundJobs.filter(i =>
+        String(i.acc || '').toLowerCase().includes(refundSearch) ||
+        String(i.order || '').toLowerCase().includes(refundSearch) ||
+        String(i.client || '').toLowerCase().includes(refundSearch) ||
+        String(i.website || '').toLowerCase().includes(refundSearch) ||
+        String(i.warehouse || '').toLowerCase().includes(refundSearch) ||
+        String(i.card || '').toLowerCase().includes(refundSearch) ||
+        String(i.subCard || '').toLowerCase().includes(refundSearch)
+      ) : refundJobs;
       if (tbodyRefund) {
-        tbodyRefund.innerHTML = refundJobs.length ? refundJobs.map(item => `
+        tbodyRefund.innerHTML = searchedRefundJobs.length ? searchedRefundJobs.map(item => `
           <tr class="hover:bg-amber-50/40 transition border-b border-slate-100">
             <td class="px-3 py-2 font-mono text-slate-500">${item.date}</td>
             <td class="px-3 py-2 font-semibold text-slate-800">${escapeHtmlAttr(formatOrderAccountDisplay(item.acc))}</td>
@@ -5920,15 +5974,18 @@
       // 4. BẢNG MỤC RIÊNG: ĐƠN KHÁCH LẺ (ĐÃ THÊM TRACKING & CHƯA GIAO)
       const tbodyRetailTrack = document.getElementById('tbodyCheckoutRetailTrack');
       if (tbodyRetailTrack) {
-        const retailSearch = (document.getElementById('searchCheckoutRetailTrack') ? document.getElementById('searchCheckoutRetailTrack').value : '').toLowerCase();
+        const retailSearch = (document.getElementById('searchCheckoutRetailTrack') ? document.getElementById('searchCheckoutRetailTrack').value : '').trim().toLowerCase();
         const filteredRetailTrack = retailTrackJobs.filter(i => {
           let matchClient = true;
           if (selectedCheckoutClient !== 'ALL') {
             matchClient = (i.client && i.client.trim() === selectedCheckoutClient);
           }
           const matchSearch =
-            (i.acc && i.acc.toLowerCase().includes(retailSearch)) ||
-            (i.order && i.order.toLowerCase().includes(retailSearch)) ||
+            !retailSearch ||
+            String(i.card || '').toLowerCase().includes(retailSearch) ||
+            String(i.subCard || '').toLowerCase().includes(retailSearch) ||
+            String(i.acc || '').toLowerCase().includes(retailSearch) ||
+            String(i.order || '').toLowerCase().includes(retailSearch) ||
             (i.client && i.client.toLowerCase().includes(retailSearch)) ||
             (i.warehouse && i.warehouse.toLowerCase().includes(retailSearch)) ||
             (i.website && i.website.toLowerCase().includes(retailSearch)) ||
@@ -6034,6 +6091,9 @@
     }
     if (document.getElementById('searchCheckoutRetailTrack')) {
       document.getElementById('searchCheckoutRetailTrack').addEventListener('input', renderFreelancer);
+    }
+    if (document.getElementById('searchCheckoutRefund')) {
+      document.getElementById('searchCheckoutRefund').addEventListener('input', renderFreelancer);
     }
 
     // Toggle tình trạng đơn Checkout: order -> chờ hoàn tiền -> đã xong
@@ -6305,8 +6365,8 @@
         const rate = hasRate ? parseVndInput(rateRaw) : null;
         const costVnd = (hasRate && usd) ? Math.round(usd * rate) : null;
         const rawRevenue = parseVndInput(document.getElementById('freeRevenue').value);
-        const spend = document.getElementById('freeSpend').value;
-        const orderStatus = document.getElementById('freeOrderStatus') ? document.getElementById('freeOrderStatus').value : 'order';
+        const spend = 'chưa bank';
+        const orderStatus = 'order';
         const isRefundPendingNew = (orderStatus === 'chờ hoàn tiền' || orderStatus === 'đã hoàn xong');
         const revenue = isRefundPendingNew ? 0 : rawRevenue;
         const profit = isRefundPendingNew ? 0 : (costVnd !== null ? (revenue - costVnd) : null);
@@ -6996,7 +7056,7 @@
     };
 
     // --- CHUYỂN SHEET TAB PHONE ---
-    let currentPhoneTab = 'order';
+    let currentPhoneTab = 'stock';
     window.switchPhoneTab = function(tab) {
       currentPhoneTab = tab;
       ['order', 'stock', 'sold'].forEach(t => {
@@ -7013,7 +7073,7 @@
     };
 
     // --- CHUYỂN SHEET TAB LAP & MORE ---
-    let currentLapTab = 'order';
+    let currentLapTab = 'stock';
     window.switchLapTab = function(tab) {
       currentLapTab = tab;
       ['order', 'stock', 'sold'].forEach(t => {
@@ -7142,8 +7202,13 @@
       const kpiPhoneTotalCapEl = document.getElementById('kpiPhoneTotalCapital');
       if (kpiPhoneTotalCapEl) kpiPhoneTotalCapEl.textContent = formatVnd(totalOrderCost + totalStockCost);
       const phoneSoldMonthFilter = document.getElementById('filterPhoneSoldMonth') ? document.getElementById('filterPhoneSoldMonth').value : 'ALL';
+      const phoneSoldDateFilter = (document.getElementById('filterPhoneSoldDate')?.value || '').trim();
+      const btnClearPhoneSoldDate = document.getElementById('btnClearPhoneSoldDate');
+      if (btnClearPhoneSoldDate) btnClearPhoneSoldDate.classList.toggle('hidden', !phoneSoldDateFilter);
       const searchPhoneSoldVal = (document.getElementById('searchPhoneSold')?.value || '').toLowerCase();
-      const monthPhoneSold = phoneSold.filter(i => matchMonthFilter(i.soldDate, phoneSoldMonthFilter));
+      const monthPhoneSold = phoneSoldDateFilter
+        ? phoneSold.filter(i => matchExactDateFilter(i.soldDate, phoneSoldDateFilter))
+        : phoneSold.filter(i => matchMonthFilter(i.soldDate, phoneSoldMonthFilter));
       const filteredPhoneSold = monthPhoneSold.filter(i => {
         if (!searchPhoneSoldVal) return true;
         return (i.name && i.name.toLowerCase().includes(searchPhoneSoldVal)) ||
@@ -7170,14 +7235,20 @@
 
       // 2. Bảng Orders Phone
       const tbodyOrder = document.getElementById('tbodyPhoneOrder');
-      const search = (document.getElementById('searchPhoneOrder').value || '').toLowerCase();
-      const filteredOrders = phoneOrders.filter(i => 
-        (i.name || '').toLowerCase().includes(search) || 
-        (i.order || '').toLowerCase().includes(search) ||
-        (i.card && i.card.toLowerCase().includes(search)) ||
-        (i.warehouse && i.warehouse.toLowerCase().includes(search)) ||
-        (i.tracking && i.tracking.toLowerCase().includes(search))
-      );
+      const phoneOrderDateFilter = (document.getElementById('filterPhoneOrderDate')?.value || '').trim();
+      const btnClearPhoneOrderDate = document.getElementById('btnClearPhoneOrderDate');
+      if (btnClearPhoneOrderDate) btnClearPhoneOrderDate.classList.toggle('hidden', !phoneOrderDateFilter);
+      const search = (document.getElementById('searchPhoneOrder').value || '').trim().toLowerCase();
+      const filteredOrders = phoneOrders.filter(i => {
+        if (phoneOrderDateFilter && !matchExactDateFilter(i.date, phoneOrderDateFilter)) return false;
+        if (!search) return true;
+        return String(i.name || '').toLowerCase().includes(search) || 
+          String(i.acc || '').toLowerCase().includes(search) ||
+          String(i.order || '').toLowerCase().includes(search) ||
+          String(i.card || '').toLowerCase().includes(search) ||
+          String(i.warehouse || '').toLowerCase().includes(search) ||
+          String(i.tracking || '').toLowerCase().includes(search);
+      });
 
       tbodyOrder.innerHTML = filteredOrders.length ? filteredOrders.map(item => `
         <tr class="hover:bg-slate-50 transition border-b border-slate-100">
@@ -7269,7 +7340,7 @@
           <tr class="hover:bg-slate-50 transition border-b border-slate-100">
             <td class="px-3 py-2 text-center">
               ${photoCount > 0 ? `
-                <div class="relative inline-block group cursor-pointer" onclick="openPhonePhotoGallery('${item.id}')">
+                <div class="relative inline-block group cursor-pointer" onclick="openLightbox('${item.id}', 'phone')" title="Bấm để phóng to ảnh">
                   <img src="${item.photos[0]}" class="w-9 h-9 rounded-lg object-cover mx-auto border border-slate-200 group-hover:opacity-85 shadow-sm transition">
                   <span class="absolute -top-1 -right-1.5 px-1 py-0.2 bg-blue-600 text-white text-[9px] font-bold rounded-full border border-white">
                     ${photoCount}
@@ -7318,7 +7389,7 @@
               <button onclick="openDetailModal('phone', '${item.id}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded font-semibold text-[11px] text-slate-700 transition">
                 <i class="ph ph-eye"></i> Chi tiết
               </button>
-              <button onclick="openRevertStockToOrderModal('phone', '${item.id}')" title="Hoàn tác về Sheet 1: Đơn Đang Order" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 rounded font-semibold text-[11px] text-amber-700 border border-amber-200 transition cursor-pointer">
+              <button onclick="openRevertStockToOrderModal('phone', '${item.id}')" title="Hoàn tác về Đơn Đang Order" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 rounded font-semibold text-[11px] text-amber-700 border border-amber-200 transition cursor-pointer">
                 <i class="ph ph-arrow-u-up-left"></i> Về Order
               </button>
               <button onclick="deleteItem('phoneStock', '${item.id}')" class="text-slate-400 hover:text-rose-600 transition"><i class="ph ph-trash text-sm"></i></button>
@@ -7389,8 +7460,13 @@
       const kpiLapTotalCapEl = document.getElementById('kpiLapTotalCapital');
       if (kpiLapTotalCapEl) kpiLapTotalCapEl.textContent = formatVnd(totalLapOrderCost + totalLapStockCost);
       const lapSoldMonthFilter = document.getElementById('filterLapSoldMonth') ? document.getElementById('filterLapSoldMonth').value : 'ALL';
+      const lapSoldDateFilter = (document.getElementById('filterLapSoldDate')?.value || '').trim();
+      const btnClearLapSoldDate = document.getElementById('btnClearLapSoldDate');
+      if (btnClearLapSoldDate) btnClearLapSoldDate.classList.toggle('hidden', !lapSoldDateFilter);
       const searchLapSoldVal = (document.getElementById('searchLapSold')?.value || '').toLowerCase();
-      const monthLapSold = lapSold.filter(i => matchMonthFilter(i.soldDate, lapSoldMonthFilter));
+      const monthLapSold = lapSoldDateFilter
+        ? lapSold.filter(i => matchExactDateFilter(i.soldDate, lapSoldDateFilter))
+        : lapSold.filter(i => matchMonthFilter(i.soldDate, lapSoldMonthFilter));
       const filteredLapSold = monthLapSold.filter(i => {
         if (!searchLapSoldVal) return true;
         return (i.name && i.name.toLowerCase().includes(searchLapSoldVal)) ||
@@ -7417,18 +7493,23 @@
 
       // 2. Sheet 1: Orders Lap
       const tbodyOrder = document.getElementById('tbodyLapOrder');
-      const searchLapOrderVal = (document.getElementById('searchLapOrder')?.value || '').toLowerCase();
-      const filteredLapOrders = lapOrders.filter(i =>
-        (i.acc && i.acc.toLowerCase().includes(searchLapOrderVal)) ||
-        (i.name && i.name.toLowerCase().includes(searchLapOrderVal)) ||
-        (i.size && i.size.toLowerCase().includes(searchLapOrderVal)) ||
-        (i.color && i.color.toLowerCase().includes(searchLapOrderVal)) ||
-        (i.order && i.order.toLowerCase().includes(searchLapOrderVal)) ||
-        (i.card && i.card.toLowerCase().includes(searchLapOrderVal)) ||
-        (i.warehouse && i.warehouse.toLowerCase().includes(searchLapOrderVal)) ||
-        (i.tracking && i.tracking.toLowerCase().includes(searchLapOrderVal)) ||
-        (i.customStatus && i.customStatus.toLowerCase().includes(searchLapOrderVal))
-      );
+      const lapOrderDateFilter = (document.getElementById('filterLapOrderDate')?.value || '').trim();
+      const btnClearLapOrderDate = document.getElementById('btnClearLapOrderDate');
+      if (btnClearLapOrderDate) btnClearLapOrderDate.classList.toggle('hidden', !lapOrderDateFilter);
+      const searchLapOrderVal = (document.getElementById('searchLapOrder')?.value || '').trim().toLowerCase();
+      const filteredLapOrders = lapOrders.filter(i => {
+        if (lapOrderDateFilter && !matchExactDateFilter(i.date, lapOrderDateFilter)) return false;
+        if (!searchLapOrderVal) return true;
+        return String(i.acc || '').toLowerCase().includes(searchLapOrderVal) ||
+          String(i.name || '').toLowerCase().includes(searchLapOrderVal) ||
+          String(i.size || '').toLowerCase().includes(searchLapOrderVal) ||
+          String(i.color || '').toLowerCase().includes(searchLapOrderVal) ||
+          String(i.order || '').toLowerCase().includes(searchLapOrderVal) ||
+          String(i.card || '').toLowerCase().includes(searchLapOrderVal) ||
+          String(i.warehouse || '').toLowerCase().includes(searchLapOrderVal) ||
+          String(i.tracking || '').toLowerCase().includes(searchLapOrderVal) ||
+          String(i.customStatus || '').toLowerCase().includes(searchLapOrderVal);
+      });
       tbodyOrder.innerHTML = filteredLapOrders.length ? filteredLapOrders.map(item => `
         <tr class="hover:bg-slate-50 transition border-b border-slate-100">
           <td class="px-3 py-2 font-mono text-slate-500">${item.date}</td>
@@ -7501,7 +7582,7 @@
       tbodyStock.innerHTML = groupedLapStock.length ? groupedLapStock.map(group => {
         const groupHeaderRow = `
           <tr class="bg-indigo-50/60 border-y border-indigo-100">
-            <td colspan="14" class="px-3 py-1.5">
+            <td colspan="12" class="px-3 py-1.5">
               <div class="flex items-center justify-between gap-2 text-[11px]">
                 <div class="flex items-center gap-2">
                   <span class="font-extrabold text-indigo-800">${escapeHtmlAttr(group.name)}</span>
@@ -7519,7 +7600,7 @@
           <tr class="hover:bg-slate-50 transition border-b border-slate-100">
             <td class="px-3 py-2 text-center">
               ${photoCount > 0 ? `
-                <div class="relative inline-block group cursor-pointer" onclick="openLapPhotoGallery('${item.id}')">
+                <div class="relative inline-block group cursor-pointer" onclick="openLightbox('${item.id}', 'lap')" title="Bấm để phóng to ảnh">
                   <img src="${item.photos[0]}" class="w-9 h-9 rounded-lg object-cover mx-auto border border-slate-200 group-hover:opacity-85 shadow-sm transition">
                   <span class="absolute -top-1 -right-1.5 px-1 py-0.2 bg-indigo-600 text-white text-[9px] font-bold rounded-full border border-white">
                     ${photoCount}
@@ -7540,8 +7621,6 @@
               ` : ''}
             </td>
             <td class="px-3 py-2 font-mono text-slate-500">${item.checkinDate || item.date}</td>
-            <td class="px-3 py-2 font-semibold text-slate-800">${escapeHtmlAttr(formatOrderAccountDisplay(item.acc))}</td>
-            <td class="px-3 py-2 font-bold text-slate-900">${item.name}</td>
             <td class="px-3 py-2 text-slate-600">${item.size || '--'}</td>
             <td class="px-3 py-2">${item.color || '--'}</td>
             <td class="px-3 py-2">
@@ -7567,7 +7646,7 @@
               <button onclick="openDetailModal('lap', '${item.id}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded font-semibold text-[11px] text-slate-700 transition">
                 Chi tiết
               </button>
-              <button onclick="openRevertStockToOrderModal('lap', '${item.id}')" title="Hoàn tác về Sheet 1: Đơn Đang Order" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 rounded font-semibold text-[11px] text-amber-700 border border-amber-200 transition cursor-pointer">
+              <button onclick="openRevertStockToOrderModal('lap', '${item.id}')" title="Hoàn tác về Đơn Đang Order" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 rounded font-semibold text-[11px] text-amber-700 border border-amber-200 transition cursor-pointer">
                 <i class="ph ph-arrow-u-up-left"></i> Về Order
               </button>
               <button onclick="deleteItem('lapStock', '${item.id}')" class="text-slate-400 hover:text-rose-600 transition"><i class="ph ph-trash text-sm"></i></button>
@@ -7576,7 +7655,7 @@
         `;
         }).join('');
         return groupHeaderRow + itemRows;
-      }).join('') : `<tr><td colspan="14" class="py-6 text-center text-slate-400">Không có thiết bị tồn kho</td></tr>`;
+      }).join('') : `<tr><td colspan="12" class="py-6 text-center text-slate-400">Không có thiết bị tồn kho</td></tr>`;
 
       // 4. Sheet 3: Đã Bán Lap
       const tbodySold = document.getElementById('tbodyLapSold');
@@ -9103,10 +9182,12 @@
       const photos = item.photos || [];
       const photosHtml = photos.length ? `
         <div class="pt-2 border-t">
-          <p class="font-semibold text-slate-700 mb-1.5 flex items-center justify-between">
+          <div class="font-semibold text-slate-700 mb-1.5 flex items-center justify-between gap-2">
             <span><i class="ph ph-images text-indigo-600"></i> Ảnh máy đã lưu (${photos.length}):</span>
-            <span class="text-[10px] text-slate-400 font-normal">Bấm ảnh để phóng to</span>
-          </p>
+            <button type="button" onclick="copyDetailItemPhotos('${id}', '${type}', 'sold')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer" title="Sao chép toàn bộ ảnh của máy này">
+              <i class="ph ph-copy"></i> Sao chép ảnh
+            </button>
+          </div>
           <div class="grid grid-cols-4 gap-1.5">
             ${photos.map((p, idx) => `
               <img src="${p}" onclick="openLightboxFromDetail('${id}', '${type}', 'sold', ${idx})" class="w-full h-14 object-cover rounded-lg border border-slate-200 cursor-pointer hover:opacity-85 shadow-sm transition">
@@ -9649,10 +9730,12 @@
       const photos = item.photos || [];
       const photosHtml = photos.length ? `
         <div class="pt-2 border-t">
-          <p class="font-semibold text-slate-700 mb-1.5 flex items-center justify-between">
+          <div class="font-semibold text-slate-700 mb-1.5 flex items-center justify-between gap-2">
             <span><i class="ph ph-images text-indigo-600"></i> Ảnh máy đã lưu (${photos.length}):</span>
-            <span class="text-[10px] text-slate-400 font-normal">Bấm ảnh để phóng to</span>
-          </p>
+            <button type="button" onclick="copyDetailItemPhotos('${id}', '${type}', 'stock')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer" title="Sao chép toàn bộ ảnh của máy này">
+              <i class="ph ph-copy"></i> Sao chép ảnh
+            </button>
+          </div>
           <div class="grid grid-cols-4 gap-1.5">
             ${photos.map((p, idx) => `
               <img src="${p}" onclick="openLightboxFromDetail('${id}', '${type}', 'stock', ${idx})" class="w-full h-14 object-cover rounded-lg border border-slate-200 cursor-pointer hover:opacity-85 shadow-sm transition">
@@ -9680,6 +9763,52 @@
       document.getElementById('detailModal').classList.remove('hidden');
     };
 
+    let lightboxPhotos = [];
+    let lightboxIndex = 0;
+    let lightboxContext = null;
+
+    function renderLightboxView() {
+      if (!lightboxPhotos.length) return;
+      if (lightboxIndex < 0) lightboxIndex = lightboxPhotos.length - 1;
+      if (lightboxIndex >= lightboxPhotos.length) lightboxIndex = 0;
+
+      const mainImg = document.getElementById('lightboxImg');
+      mainImg.src = lightboxPhotos[lightboxIndex];
+
+      const prevBtn = document.getElementById('lightboxPrevBtn');
+      const nextBtn = document.getElementById('lightboxNextBtn');
+      const showNav = lightboxPhotos.length > 1;
+      if (prevBtn) prevBtn.classList.toggle('hidden', !showNav);
+      if (nextBtn) nextBtn.classList.toggle('hidden', !showNav);
+
+      const manageBtn = document.getElementById('lightboxManageBtn');
+      if (manageBtn) manageBtn.classList.toggle('hidden', !(lightboxContext && lightboxContext.canManage));
+
+      const thumbDiv = document.getElementById('lightboxThumbnails');
+      thumbDiv.innerHTML = showNav ? lightboxPhotos.map((p, i) => `
+        <img onclick="setLightboxIndex(${i})" src="${p}" class="w-12 h-12 object-cover rounded-lg border-2 ${i === lightboxIndex ? 'border-blue-500 scale-105' : 'border-white/40 opacity-75'} cursor-pointer hover:opacity-100 hover:border-white transition shrink-0">
+      `).join('') : '';
+    }
+
+    window.setLightboxIndex = function(idx) {
+      lightboxIndex = idx;
+      renderLightboxView();
+    };
+
+    window.stepLightbox = function(delta) {
+      if (lightboxPhotos.length <= 1) return;
+      lightboxIndex += delta;
+      renderLightboxView();
+    };
+
+    window.openGalleryFromLightbox = function() {
+      if (!lightboxContext || !lightboxContext.canManage) return;
+      const { id, type } = lightboxContext;
+      closeLightbox();
+      if (type === 'phone') openPhonePhotoGallery(id);
+      else openLapPhotoGallery(id);
+    };
+
     window.openLightboxFromDetail = function(id, type, status, idx) {
       let list;
       if (status === 'sold') list = type === 'phone' ? phoneSold : lapSold;
@@ -9688,14 +9817,10 @@
       const item = list.find(i => i.id === id);
       if (!item || !item.photos || !item.photos.length) return;
 
-      const mainImg = document.getElementById('lightboxImg');
-      mainImg.src = item.photos[idx] || item.photos[0];
-
-      const thumbDiv = document.getElementById('lightboxThumbnails');
-      thumbDiv.innerHTML = item.photos.map((p, i) => `
-        <img onclick="document.getElementById('lightboxImg').src='${p}'" src="${p}" class="w-12 h-12 object-cover rounded-lg border-2 ${i === idx ? 'border-indigo-500' : 'border-white/50'} cursor-pointer hover:border-white transition">
-      `).join('');
-
+      lightboxPhotos = item.photos;
+      lightboxIndex = idx || 0;
+      lightboxContext = { id, type, canManage: status !== 'sold' };
+      renderLightboxView();
       document.getElementById('lightboxModal').classList.remove('hidden');
     };
 
@@ -9706,20 +9831,74 @@
       const item = list.find(i => i.id === id);
       if (!item || !item.photos || !item.photos.length) return;
 
-      const mainImg = document.getElementById('lightboxImg');
-      mainImg.src = item.photos[0];
-
-      const thumbDiv = document.getElementById('lightboxThumbnails');
-      thumbDiv.innerHTML = item.photos.map((p, idx) => `
-        <img onclick="document.getElementById('lightboxImg').src='${p}'" src="${p}" class="w-12 h-12 object-cover rounded-lg border-2 border-white/50 cursor-pointer hover:border-white transition">
-      `).join('');
-
+      lightboxPhotos = item.photos;
+      lightboxIndex = 0;
+      lightboxContext = { id, type, canManage: true };
+      renderLightboxView();
       document.getElementById('lightboxModal').classList.remove('hidden');
     };
 
     window.closeLightbox = () => document.getElementById('lightboxModal').classList.add('hidden');
 
     // ==================== QUẢN LÝ KHO LƯU TRỮ ẢNH MÁY IPHONE ====================
+    let copiedDetailPhotos = [];
+
+    async function imageSrcToPngBlob(src) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = src;
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      return await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    }
+
+    window.copyDetailItemPhotos = async function(id, type, status = 'stock') {
+      const list = status === 'sold'
+        ? (type === 'phone' ? phoneSold : lapSold)
+        : (type === 'phone' ? phoneStock : lapStock);
+      const item = list.find(i => i.id === id);
+      if (!item || !item.photos || !item.photos.length) {
+        showToast('Máy này chưa có ảnh để sao chép!', 'error');
+        return;
+      }
+      copiedDetailPhotos = [...item.photos];
+
+      let clipboardCopied = false;
+      if (navigator.clipboard && window.ClipboardItem) {
+        try {
+          const blobs = await Promise.all(item.photos.map(p => imageSrcToPngBlob(p)));
+          const validBlobs = blobs.filter(Boolean);
+          if (validBlobs.length === 1) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': validBlobs[0] })]);
+            clipboardCopied = true;
+          } else if (validBlobs.length > 1) {
+            try {
+              await navigator.clipboard.write(validBlobs.map(b => new ClipboardItem({ 'image/png': b })));
+              clipboardCopied = true;
+            } catch (multiErr) {
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': validBlobs[0] })]);
+              clipboardCopied = true;
+            }
+          }
+        } catch (err) {
+          clipboardCopied = false;
+        }
+      }
+
+      if (clipboardCopied) {
+        showToast(`Đã sao chép toàn bộ ${item.photos.length} ảnh của máy!`);
+      } else {
+        showToast(`Đã lưu tạm ${item.photos.length} ảnh của máy để sao chép!`);
+      }
+    };
+
     let currentGalleryPhoneId = null;
     let currentGalleryType = 'phone';
 
@@ -9826,14 +10005,10 @@
       const item = list.find(i => i.id === currentGalleryPhoneId);
       if (!item || !item.photos || !item.photos.length) return;
 
-      const mainImg = document.getElementById('lightboxImg');
-      mainImg.src = item.photos[idx] || item.photos[0];
-
-      const thumbDiv = document.getElementById('lightboxThumbnails');
-      thumbDiv.innerHTML = item.photos.map((p, i) => `
-        <img onclick="document.getElementById('lightboxImg').src='${p}'" src="${p}" class="w-12 h-12 object-cover rounded-lg border-2 ${i === idx ? 'border-blue-500' : 'border-white/50'} cursor-pointer hover:border-white transition">
-      `).join('');
-
+      lightboxPhotos = item.photos;
+      lightboxIndex = idx || 0;
+      lightboxContext = { id: currentGalleryPhoneId, type: currentGalleryType, canManage: false };
+      renderLightboxView();
       document.getElementById('lightboxModal').classList.remove('hidden');
     };
 
