@@ -205,14 +205,16 @@
       </div>
 
       <!-- FORM NHẬP ĐƠN NHANH PHONE -->
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-            + Nhập đơn iPhone mới từ US
-          </h2>
+      <div class="bg-white p-2.5 sm:p-3 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="toggleOrderForm('phoneOrderFormWrapper', this)" aria-expanded="false" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+            <i class="ph ph-plus-circle text-sm"></i>
+            <span>Lên đơn iPhone mới</span>
+            <i class="ph ph-caret-down text-[11px] order-toggle-caret transition-transform duration-200"></i>
+          </button>
           <span id="phonePeriodBadge" class="text-[11px] px-2.5 py-0.5 bg-blue-50 text-blue-700 font-medium rounded-md">Kỳ kế toán: Đang tính...</span>
         </div>
+        <div id="phoneOrderFormWrapper" class="hidden mt-3 pt-3 border-t border-slate-100">
         <form id="phoneOrderForm" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs" novalidate>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Ngày mua</label>
@@ -356,6 +358,7 @@
             </button>
           </div>
         </form>
+        </div>
       </div>
 
       <!-- TAB SHEET PHONE: SHEET 1 (ORDER) & SHEET 2 (TỒN KHO) -->
@@ -610,11 +613,15 @@
       </div>
 
       <!-- FORM LÊN ĐƠN CHECKOUT -->
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <h2 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-violet-600"></span>
-          + Lên Đơn Checkout Mới
-        </h2>
+      <div class="bg-white p-2.5 sm:p-3 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="toggleOrderForm('freelancerFormWrapper', this)" aria-expanded="false" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+            <i class="ph ph-plus-circle text-sm"></i>
+            <span>Lên đơn Checkout mới</span>
+            <i class="ph ph-caret-down text-[11px] order-toggle-caret transition-transform duration-200"></i>
+          </button>
+        </div>
+        <div id="freelancerFormWrapper" class="hidden mt-3 pt-3 border-t border-slate-100">
         <form id="freelancerForm" class="space-y-3 text-xs" novalidate>
           <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
             <div>
@@ -704,6 +711,7 @@
             </button>
           </div>
         </form>
+        </div>
       </div>
 
       <!-- THANH CHUYỂN TAB CON CHECKOUT: CHECKOUT | ĐƠN KHÁCH LẺ | CHỜ HOÀN TIỀN -->
@@ -981,14 +989,16 @@
       </div>
 
       <!-- FORM NHẬP ĐƠN NHANH LAP & MORE (Tên máy gõ tự do, có link SP) -->
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
-            + Nhập đơn Laptop & Thiết bị khác (Nhập tên tự do)
-          </h2>
+      <div class="bg-white p-2.5 sm:p-3 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="toggleOrderForm('lapOrderFormWrapper', this)" aria-expanded="false" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+            <i class="ph ph-plus-circle text-sm"></i>
+            <span>Lên đơn mua hàng mới</span>
+            <i class="ph ph-caret-down text-[11px] order-toggle-caret transition-transform duration-200"></i>
+          </button>
           <span class="text-[11px] px-2 py-0.5 bg-indigo-50 text-indigo-700 font-semibold rounded">Kho mặc định: Lee Shop</span>
         </div>
+        <div id="lapOrderFormWrapper" class="hidden mt-3 pt-3 border-t border-slate-100">
         <form id="lapOrderForm" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 text-xs" novalidate>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Ngày mua</label>
@@ -1063,6 +1073,7 @@
             </button>
           </div>
         </form>
+        </div>
       </div>
 
       <!-- TAB SHEET LAP & MORE: 1. ĐƠN ORDER, 2. TỒN KHO, 3. ĐÃ BÁN -->
@@ -11246,6 +11257,18 @@ function jsonOut(obj, cb) {
         }
       }
     });
+
+    window.toggleOrderForm = function(wrapperId, btnEl) {
+      const wrapper = document.getElementById(wrapperId);
+      if (!wrapper) return;
+      const willOpen = wrapper.classList.contains('hidden');
+      wrapper.classList.toggle('hidden', !willOpen);
+      if (btnEl) {
+        btnEl.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        const caret = btnEl.querySelector('.order-toggle-caret');
+        if (caret) caret.classList.toggle('rotate-180', willOpen);
+      }
+    };
 
     // --- KHỞI CHẠY HỆ THỐNG BAN ĐẦU ---
     window.addEventListener('DOMContentLoaded', () => {
