@@ -1677,7 +1677,7 @@
         </div>
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Số Serial / IMEI máy (nếu có)</label>
-          <input type="text" id="checkinImei" data-imei-input="true" placeholder="vd: 354892109283741..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono">
+          <input type="text" id="checkinImei" data-imei-input="true" placeholder="vd: 354892109283741..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono uppercase placeholder:normal-case">
         </div>
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Tải ảnh máy / bill kiểm tra (nhiều ảnh)</label>
@@ -2223,7 +2223,7 @@
         </div>
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Số Serial / IMEI mới *</label>
-          <input type="text" id="editImeiInput" data-imei-input="true" placeholder="vd: 354892109283741..." required class="w-full px-2.5 py-2 border border-slate-300 rounded-lg outline-none font-mono font-bold text-slate-900 focus:ring-1 focus:ring-blue-500 text-sm">
+          <input type="text" id="editImeiInput" data-imei-input="true" placeholder="vd: 354892109283741..." required class="w-full px-2.5 py-2 border border-slate-300 rounded-lg outline-none font-mono font-bold text-slate-900 focus:ring-1 focus:ring-blue-500 text-sm uppercase placeholder:normal-case">
         </div>
         <div class="pt-2 flex justify-end gap-2 border-t">
           <button type="button" onclick="closeEditImeiModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">Hủy</button>
@@ -3496,7 +3496,7 @@
     }
 
     function normalizeImeiValue(val) {
-      return String(val ?? '').replace(/\s+/g, '');
+      return String(val ?? '').replace(/\s+/g, '').toUpperCase();
     }
 
     function formatImeiInputElement(el) {
@@ -3513,7 +3513,7 @@
     }
 
     // Tự động thêm dấu phân tách hàng nghìn ngay khi gõ vào bất kỳ ô nhập tiền VNĐ nào
-    // và tự động loại bỏ khoảng trắng cho ô nhập Serial / IMEI
+    // và tự động loại bỏ khoảng trắng + viết hoa cho ô nhập Serial / IMEI
     document.addEventListener('input', (e) => {
       const target = e.target;
       if (!target || !target.matches) return;
@@ -9489,62 +9489,103 @@
       document.getElementById('histTotalDebt').textContent = formatVnd(debt);
 
       const pList = document.getElementById('histPurchasesList');
+
+      const parseVnDateMs = (dateStr) => {
+        if (!dateStr) return 0;
+        const str = String(dateStr).trim();
+        const vnParts = str.split('/');
+        if (vnParts.length === 3) {
+          const d = Number(vnParts[0]), m = Number(vnParts[1]), y = Number(vnParts[2]);
+          if (d && m && y) return new Date(y, m - 1, d).getTime();
+        }
+        const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (isoMatch) {
+          return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3])).getTime();
+        }
+        const t = Date.parse(str);
+        return Number.isNaN(t) ? 0 : t;
+      };
+      const extractIdTs = (idStr) => {
+        if (!idStr) return 0;
+        const m = String(idStr).match(/(\d{10,})/);
+        return m ? Number(m[1]) : 0;
+      };
       
       if (isCheckout) {
-        // Lấy danh sách các đơn Checkout thực tế từ freelancerJobs
+        // Lấy danh sách các đơn Checkout thực tế từ freelancerJobs và các khoản nợ/phát sinh thêm, sắp xếp mới nhất lên trên
         const clientNameClean = c.name.trim().toLowerCase();
         const relatedJobs = freelancerJobs.filter(j => j.client && j.client.trim().toLowerCase() === clientNameClean);
-
-        let ordersHtml = relatedJobs.map(job => {
-          const isRefunded = isCheckoutOrderRefundState(job);
-          const effRev = getEffectiveCheckoutRevenue(job);
-          const statusTag = isRefunded
-            ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${job.orderStatus === 'đã hoàn xong' ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-800'}">${job.orderStatus}</span>`
-            : '';
-          return `
-          <div class="flex items-center justify-between p-2.5 ${isRefunded ? 'bg-slate-50 border-slate-200' : 'bg-violet-50/50 border-violet-100'} border rounded-lg">
-            <div>
-              <p class="font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
-                <span class="font-mono text-violet-700 font-bold">${job.order || 'Order'}</span>
-                <span class="text-slate-500 font-normal">(${job.website || 'Web'} - ${job.warehouse || 'Kho'})</span>
-                ${statusTag}
-              </p>
-              <p class="text-[10px] text-slate-500 font-mono mt-0.5">
-                Ngày: ${job.date} | USD: <span class="text-rose-600 font-bold">${formatUsd(job.usd)}</span> | Tracking: ${job.tracking || 'Chưa có'}
-              </p>
-            </div>
-            <span class="font-bold ${isRefunded ? 'text-slate-400' : 'text-blue-700'} text-right">${formatVnd(effRev)}</span>
-          </div>
-        `;
-        }).join('');
-
-        // Các khoản nợ/phát sinh thêm thủ công
         const manualDebts = c.manualDebts || [];
-        let manualDebtsHtml = manualDebts.map((item, idx) => `
-          <div class="flex items-center justify-between p-2.5 bg-rose-50/60 border border-rose-200 rounded-lg">
-            <div>
-              <p class="font-bold text-rose-900 flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded bg-rose-200 text-rose-800 text-[10px] font-bold">Nợ thêm</span>
-                <span>${item.reason}</span>
-              </p>
-              <p class="text-[10px] text-slate-500 font-mono mt-0.5">
-                Ngày thêm: ${item.date} ${item.tracking ? `| Tracking: <span class="font-bold text-slate-700">${item.tracking}</span>` : ''}
-              </p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-rose-700 text-right">+${formatVnd(item.amount)}</span>
-              <button type="button" onclick="deleteManualDebt('${c.id}', ${idx})" title="Xóa khoản nợ này" class="p-1 text-slate-400 hover:text-rose-600 rounded transition">
-                <i class="ph ph-trash text-sm"></i>
-              </button>
-            </div>
-          </div>
-        `).join('');
 
-        pList.innerHTML = (ordersHtml || manualDebtsHtml) 
-          ? (ordersHtml + manualDebtsHtml) 
-          : `<p class="text-slate-400 py-3 text-center">Chưa có đơn checkout hoặc khoản nợ nào</p>`;
+        const combinedEntries = [
+          ...relatedJobs.map((job, idx) => ({
+            kind: 'job',
+            job,
+            dateMs: parseVnDateMs(job.date),
+            tieMs: extractIdTs(job.id),
+            orderIdx: idx
+          })),
+          ...manualDebts.map((item, idx) => ({
+            kind: 'debt',
+            item,
+            origIdx: idx,
+            dateMs: parseVnDateMs(item.date),
+            tieMs: extractIdTs(item.id),
+            orderIdx: idx
+          }))
+        ].sort((a, b) => (b.dateMs - a.dateMs) || (b.tieMs - a.tieMs) || (a.orderIdx - b.orderIdx));
+
+        pList.innerHTML = combinedEntries.length ? combinedEntries.map(entry => {
+          if (entry.kind === 'job') {
+            const job = entry.job;
+            const isRefunded = isCheckoutOrderRefundState(job);
+            const effRev = getEffectiveCheckoutRevenue(job);
+            const statusTag = isRefunded
+              ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${job.orderStatus === 'đã hoàn xong' ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-800'}">${job.orderStatus}</span>`
+              : '';
+            return `
+            <div class="flex items-center justify-between p-2.5 ${isRefunded ? 'bg-slate-50 border-slate-200' : 'bg-violet-50/50 border-violet-100'} border rounded-lg">
+              <div>
+                <p class="font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono text-violet-700 font-bold">${job.order || 'Order'}</span>
+                  <span class="text-slate-500 font-normal">(${job.website || 'Web'} - ${job.warehouse || 'Kho'})</span>
+                  ${statusTag}
+                </p>
+                <p class="text-[10px] text-slate-500 font-mono mt-0.5">
+                  Ngày: ${job.date} | USD: <span class="text-rose-600 font-bold">${formatUsd(job.usd)}</span> | Tracking: ${job.tracking || 'Chưa có'}
+                </p>
+              </div>
+              <span class="font-bold ${isRefunded ? 'text-slate-400' : 'text-blue-700'} text-right">${formatVnd(effRev)}</span>
+            </div>
+          `;
+          }
+          const item = entry.item;
+          return `
+            <div class="flex items-center justify-between p-2.5 bg-rose-50/60 border border-rose-200 rounded-lg">
+              <div>
+                <p class="font-bold text-rose-900 flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-rose-200 text-rose-800 text-[10px] font-bold">Nợ thêm</span>
+                  <span>${item.reason}</span>
+                </p>
+                <p class="text-[10px] text-slate-500 font-mono mt-0.5">
+                  Ngày thêm: ${item.date} ${item.tracking ? `| Tracking: <span class="font-bold text-slate-700">${item.tracking}</span>` : ''}
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-rose-700 text-right">+${formatVnd(item.amount)}</span>
+                <button type="button" onclick="deleteManualDebt('${c.id}', ${entry.origIdx})" title="Xóa khoản nợ này" class="p-1 text-slate-400 hover:text-rose-600 rounded transition">
+                  <i class="ph ph-trash text-sm"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('') : `<p class="text-slate-400 py-3 text-center">Chưa có đơn checkout hoặc khoản nợ nào</p>`;
       } else {
-        pList.innerHTML = (c.purchases && c.purchases.length) ? c.purchases.map(p => `
+        const sortedPurchases = (c.purchases && c.purchases.length)
+          ? c.purchases.map((p, idx) => ({ p, dateMs: parseVnDateMs(p.date), orderIdx: idx }))
+              .sort((a, b) => (b.dateMs - a.dateMs) || (a.orderIdx - b.orderIdx))
+          : [];
+        pList.innerHTML = sortedPurchases.length ? sortedPurchases.map(({ p }) => `
           <div class="flex items-center justify-between p-2 bg-slate-50 border border-slate-200 rounded-lg">
             <div>
               <p class="font-bold text-slate-900">${p.name}</p>
