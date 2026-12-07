@@ -1433,7 +1433,7 @@
           <span class="text-xs text-slate-500 font-bold uppercase tracking-tight">2. Vốn Hàng Hóa</span>
           <div class="mt-2.5">
             <p id="sumKpiTotalCapital" class="text-lg font-extrabold text-blue-700">0 đ</p>
-            <p id="sumKpiCapitalBreakdown" class="text-[10px] text-slate-500 mt-0.5 truncate">Order + Tồn kho + Cước</p>
+            <p id="sumKpiCapitalBreakdown" class="text-[10px] text-slate-500 mt-0.5 truncate">Order + Tồn kho</p>
           </div>
         </div>
 
@@ -1513,12 +1513,6 @@
                   <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Vốn thiết bị sẵn trong kho:
                 </span>
                 <span id="sumStockOnlyCapital" class="font-bold text-emerald-700">0 đ</span>
-              </div>
-              <div class="flex justify-between py-1 border-b border-slate-100">
-                <span class="text-slate-600 flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-amber-500"></span> Cước vận chuyển đã nạp kho:
-                </span>
-                <span id="sumShippingFeesDetailed" class="font-bold text-amber-700">0 đ</span>
               </div>
               <div class="flex justify-between py-1 border-b border-slate-100">
                 <span class="text-slate-600 flex items-center gap-1.5">
@@ -8201,21 +8195,18 @@
       const lShip = lapStock.reduce((s, i) => s + (Number(i.shippingFee) || 0), 0);
       const totalShipping = pShip + lShip;
 
-      const totalCapitalAll = totalOrderCost + totalStockCostOnly + totalShipping;
+      const totalCapitalAll = totalOrderCost + totalStockCostOnly;
 
       const kpiCapEl = document.getElementById('sumKpiTotalCapital');
       if (kpiCapEl) kpiCapEl.textContent = formatVnd(totalCapitalAll);
       const capBkEl = document.getElementById('sumKpiCapitalBreakdown');
-      if (capBkEl) capBkEl.textContent = `Order: ${formatVnd(totalOrderCost)} | Kho: ${formatVnd(totalStockCostOnly + totalShipping)}`;
+      if (capBkEl) capBkEl.textContent = `Order: ${formatVnd(totalOrderCost)} | Kho: ${formatVnd(totalStockCostOnly)}`;
 
       const goodsOrderCostEl = document.getElementById('sumGoodsOrderCost');
       if (goodsOrderCostEl) goodsOrderCostEl.textContent = formatVnd(totalOrderCost);
 
       const stockCapEl = document.getElementById('sumStockOnlyCapital');
       if (stockCapEl) stockCapEl.textContent = formatVnd(totalStockCostOnly);
-
-      const shipEl = document.getElementById('sumShippingFeesDetailed');
-      if (shipEl) shipEl.textContent = formatVnd(totalShipping);
 
       const capBtmEl = document.getElementById('sumTotalCapitalBottom');
       if (capBtmEl) capBtmEl.textContent = formatVnd(totalCapitalAll);
