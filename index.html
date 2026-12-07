@@ -1412,75 +1412,56 @@
         </div>
       </div>
 
-      <!-- 7 THẺ KPI TRỤ CỘT HỆ THỐNG -->
-      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
-        <!-- 1. VỐN ĐANG CÓ -->
-        <div class="bg-white p-3.5 rounded-xl border border-sky-200/90 shadow-sm flex flex-col justify-between hover:border-sky-400 transition">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-xs text-sky-700 font-bold uppercase tracking-tight">1. Vốn Đang Có</span>
-            <div class="flex items-center gap-0.5 shrink-0">
-              <button type="button" onclick="openAvailableCapitalModal()" title="Nhập / sửa vốn đang có" class="p-1 rounded-md text-sky-600 hover:bg-sky-50 hover:text-sky-800 transition cursor-pointer">
-                <i class="ph ph-pencil-simple text-xs font-bold"></i>
-              </button>
-              <button type="button" id="btnClearAvailableCapitalQuick" onclick="clearAllAvailableCapital()" title="Xóa vốn đang có về 0" class="hidden p-1 rounded-md text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer">
-                <i class="ph ph-trash text-xs"></i>
-              </button>
-            </div>
-          </div>
-          <div class="mt-2.5 cursor-pointer" onclick="openAvailableCapitalModal()" title="Bấm để nhập, sửa hoặc xóa vốn đang có">
-            <p id="sumKpiAvailableCapital" class="text-lg font-extrabold text-sky-700">0 đ</p>
-            <p id="sumKpiAvailableCapitalSub" class="text-[10px] text-slate-500 mt-0.5 truncate">Ngày nhập: --</p>
-          </div>
-        </div>
-
-        <!-- 2. VỐN HÀNG HÓA -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-blue-400 transition">
-          <span class="text-xs text-slate-500 font-bold uppercase tracking-tight">2. Vốn Hàng Hóa</span>
+      <!-- 6 THẺ KPI TRỤ CỘT HỆ THỐNG -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <!-- 1. TỔNG TÀI SẢN (VỐN CAM KẾT LƯU ĐỘNG + VỐN KHẢ DỤNG) -->
+        <div class="bg-white p-3.5 rounded-xl border border-sky-200/90 shadow-sm flex flex-col justify-between">
+          <span class="text-xs text-sky-700 font-bold uppercase tracking-tight">1. Tổng Tài Sản</span>
           <div class="mt-2.5">
-            <p id="sumKpiTotalCapital" class="text-lg font-extrabold text-blue-700">0 đ</p>
-            <p id="sumKpiCapitalBreakdown" class="text-[10px] text-slate-500 mt-0.5 truncate">Order + Tồn kho</p>
+            <p id="sumKpiTotalAssets" class="text-lg font-extrabold text-sky-700">0 đ</p>
+            <p id="sumKpiTotalAssetsSub" class="text-[10px] text-slate-500 mt-0.5 truncate">Cam kết + Khả dụng</p>
           </div>
         </div>
 
-        <!-- 3. LÃI BÁN MÁY -->
+        <!-- 2. LÃI BÁN MÁY -->
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-emerald-400 transition">
-          <span class="text-xs text-slate-500 font-bold uppercase tracking-tight">3. Lãi Bán Máy</span>
+          <span class="text-xs text-slate-500 font-bold uppercase tracking-tight">2. Lãi Bán Máy</span>
           <div class="mt-2.5">
             <p id="sumKpiDeviceProfit" class="text-lg font-extrabold text-emerald-600">0 đ</p>
             <p id="sumKpiDeviceRevenue" class="text-[10px] text-slate-500 mt-0.5 truncate">Doanh số: 0 đ</p>
           </div>
         </div>
 
-        <!-- 4. LÃI CHECKOUT -->
+        <!-- 3. LÃI CHECKOUT -->
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-violet-400 transition">
-          <span class="text-xs text-slate-500 font-bold uppercase tracking-tight">4. Lãi Checkout</span>
+          <span class="text-xs text-slate-500 font-bold uppercase tracking-tight">3. Lãi Checkout</span>
           <div class="mt-2.5">
             <p id="sumKpiCheckoutProfit" class="text-lg font-extrabold text-violet-700">0 đ</p>
             <p id="sumKpiCheckoutUsd" class="text-[10px] text-rose-600 font-mono mt-0.5 truncate">Tổng: $0.00</p>
           </div>
         </div>
 
-        <!-- 5. CHI PHÍ & HOA HỒNG -->
+        <!-- 4. CHI PHÍ & HOA HỒNG -->
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-amber-400 transition">
-          <span class="text-xs text-slate-500 font-bold uppercase tracking-tight">5. Chi Phí / H.Hồng</span>
+          <span class="text-xs text-slate-500 font-bold uppercase tracking-tight">4. Chi Phí / H.Hồng</span>
           <div class="mt-2.5">
             <p id="sumKpiExpenseNet" class="text-lg font-extrabold text-slate-900">0 đ</p>
             <p id="sumKpiExpenseDetail" class="text-[10px] text-slate-500 mt-0.5 truncate">+0 đ hoa hồng | -0 đ chi</p>
           </div>
         </div>
 
-        <!-- 6. NỢ BÁN HÀNG (PHẢI THU) -->
+        <!-- 5. NỢ BÁN HÀNG (PHẢI THU) -->
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-teal-400 transition">
-          <span class="text-xs text-teal-700 font-bold uppercase tracking-tight">6. Nợ Bán Hàng</span>
+          <span class="text-xs text-teal-700 font-bold uppercase tracking-tight">5. Nợ Bán Hàng</span>
           <div class="mt-2.5">
             <p id="sumKpiRetailDebt" class="text-lg font-extrabold text-rose-600">0 đ</p>
             <p id="sumKpiRetailDebtorCount" class="text-[10px] text-slate-500 mt-0.5 truncate">0 khách còn nợ</p>
           </div>
         </div>
 
-        <!-- 7. NỢ CHECKOUT (PHẢI THU) -->
+        <!-- 6. NỢ CHECKOUT (PHẢI THU) -->
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-violet-400 transition">
-          <span class="text-xs text-violet-700 font-bold uppercase tracking-tight">7. Nợ Checkout</span>
+          <span class="text-xs text-violet-700 font-bold uppercase tracking-tight">6. Nợ Checkout</span>
           <div class="mt-2.5">
             <p id="sumKpiCheckoutDebt" class="text-lg font-extrabold text-rose-600">0 đ</p>
             <p id="sumKpiCheckoutDebtorCount" class="text-[10px] text-slate-500 mt-0.5 truncate">0 khách còn nợ</p>
@@ -1503,12 +1484,6 @@
             <div class="space-y-2 text-xs">
               <div class="flex justify-between py-1 border-b border-slate-100">
                 <span class="text-slate-600 flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-sky-500"></span> Vốn đang có:
-                </span>
-                <span id="sumAvailableCapitalBreakdown" class="font-bold text-sky-700">0 đ</span>
-              </div>
-              <div class="flex justify-between py-1 border-b border-slate-100">
-                <span class="text-slate-600 flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full bg-blue-500"></span> Vốn hàng hóa đang order:
                 </span>
                 <span id="sumGoodsOrderCost" class="font-bold text-slate-900">0 đ</span>
@@ -1529,21 +1504,38 @@
 
             <!-- THANH TỶ LỆ TRỰC QUAN -->
             <div class="mt-4 pt-3 border-t">
-              <div class="flex justify-between text-[11px] text-slate-500 font-medium mb-1">
-                <span>Tỷ lệ phân bổ vốn:</span>
-                <span id="sumRatioOrderVsStock" class="font-semibold text-slate-700">Nợ checkout 0% | Vốn hàng hóa 0%</span>
+              <div class="flex justify-between text-[11px] text-slate-500 font-medium mb-1 gap-2">
+                <span class="shrink-0">Tỷ lệ phân bổ tài sản:</span>
+                <span id="sumRatioOrderVsStock" class="font-semibold text-slate-700 text-right truncate">Hàng hóa 0% | Công nợ 0% | Khả dụng 0%</span>
               </div>
               <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
-                <div id="barAvailableShare" class="bg-sky-500 h-full transition-all duration-500" style="width: 0%" title="Vốn đang có"></div>
-                <div id="barOrderShare" class="bg-violet-600 h-full transition-all duration-500" style="width: 0%" title="Công nợ khách hàng"></div>
                 <div id="barStockShare" class="bg-blue-600 h-full transition-all duration-500" style="width: 0%" title="Vốn hàng hóa"></div>
+                <div id="barOrderShare" class="bg-rose-500 h-full transition-all duration-500" style="width: 0%" title="Công nợ khách hàng"></div>
+                <div id="barAvailableShare" class="bg-sky-500 h-full transition-all duration-500" style="width: 0%" title="Vốn khả dụng"></div>
               </div>
             </div>
           </div>
 
-          <div class="p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center justify-between text-xs mt-3">
-            <span class="font-bold text-slate-800">Tổng Vốn Cam Kết Lưu Động:</span>
-            <span id="sumTotalCapitalBottom" class="font-extrabold text-blue-700 text-sm">0 đ</span>
+          <div class="space-y-2 mt-3">
+            <div class="p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-800">Tổng Vốn Cam Kết Lưu Động:</span>
+              <span id="sumTotalCapitalBottom" class="font-extrabold text-blue-700 text-sm">0 đ</span>
+            </div>
+
+            <!-- VỐN KHẢ DỤNG (CHO PHÉP NHẬP TAY) -->
+            <div class="p-2.5 bg-sky-50/70 border border-sky-200/90 hover:border-sky-400 rounded-xl text-xs transition">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-sky-900">Vốn khả dụng:</span>
+                  <button type="button" onclick="openAvailableCapitalModal()" title="Nhập / sửa vốn khả dụng" class="p-1 rounded-md text-sky-600 hover:bg-sky-100 hover:text-sky-800 transition cursor-pointer">
+                    <i class="ph ph-pencil-simple text-xs font-bold"></i>
+                  </button>
+                </div>
+                <button type="button" onclick="openAvailableCapitalModal()" title="Bấm để nhập, sửa hoặc xóa vốn khả dụng" class="font-extrabold text-sky-700 text-sm hover:underline cursor-pointer">
+                  <span id="sumAvailableCapitalValue">0 đ</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -3241,7 +3233,7 @@
     </div>
   </div>
 
-  <!-- MODAL QUẢN LÝ VỐN ĐANG CÓ -->
+  <!-- MODAL QUẢN LÝ VỐN KHẢ DỤNG -->
   <div id="availableCapitalModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden animate-in fade-in duration-150">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3.5">
       <div class="flex items-center justify-between border-b pb-2.5">
@@ -3250,8 +3242,8 @@
             <i class="ph ph-wallet"></i>
           </div>
           <div>
-            <h3 class="font-bold text-sm text-slate-900">Quản Lý Vốn Đang Có</h3>
-            <p class="text-[11px] text-slate-500">Tự động trừ Cost VNĐ khi mua Order/Checkout &amp; cộng khi thu tiền</p>
+            <h3 class="font-bold text-sm text-slate-900">Quản Lý Vốn Khả Dụng</h3>
+            <p class="text-[11px] text-slate-500">Tự động tính khi lên đơn iPhone, Laptop, Checkout, thêm nợ/phí khách &amp; thu tiền</p>
           </div>
         </div>
         <button type="button" onclick="closeAvailableCapitalModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="ph ph-x text-lg"></i></button>
@@ -3260,7 +3252,7 @@
       <form id="availableCapitalForm" class="p-3 bg-sky-50/60 border border-sky-200/80 rounded-xl space-y-2.5 text-xs">
         <input type="hidden" id="availCapEditId" value="">
         <div class="flex items-center justify-between">
-          <span id="availCapFormModeLabel" class="font-bold text-sky-800">+ Thêm khoản vốn đang có</span>
+          <span id="availCapFormModeLabel" class="font-bold text-sky-800">+ Thêm khoản vốn khả dụng</span>
           <button type="button" id="btnCancelAvailCapEdit" onclick="resetAvailableCapitalForm()" class="hidden text-[11px] font-semibold text-slate-600 hover:text-slate-800 underline cursor-pointer">Hủy sửa</button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -3282,17 +3274,24 @@
 
       <div class="space-y-1.5 text-xs">
         <div class="flex items-center justify-between">
-          <span class="font-bold text-slate-700">Danh sách khoản vốn đang có:</span>
+          <span class="font-bold text-slate-700">Danh sách khoản vốn khả dụng:</span>
           <span id="availCapModalTotal" class="font-extrabold text-sky-700 font-mono">0 đ</span>
         </div>
-        <div id="availableCapitalListContainer" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+        <div id="availableCapitalListContainer" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
       </div>
 
-      <div class="pt-2.5 border-t flex items-center justify-between gap-2 text-xs">
-        <button type="button" id="btnModalClearAvailCap" onclick="clearAllAvailableCapital()" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold transition hidden cursor-pointer">
-          <i class="ph ph-trash"></i> Xóa tất cả về 0
-        </button>
-        <button type="button" onclick="closeAvailableCapitalModal()" class="ml-auto px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold transition cursor-pointer">
+      <div class="space-y-1.5 text-xs pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-700 flex items-center gap-1.5">
+            <i class="ph ph-clock-counter-clockwise text-slate-500"></i> Lịch sử nhập / xóa vốn:
+          </span>
+          <span id="availCapHistoryCount" class="text-[10px] font-semibold text-slate-400">0 lượt</span>
+        </div>
+        <div id="availableCapitalHistoryContainer" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="pt-2.5 border-t flex items-center justify-end gap-2 text-xs">
+        <button type="button" onclick="closeAvailableCapitalModal()" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold transition cursor-pointer">
           Đóng
         </button>
       </div>
@@ -3706,6 +3705,7 @@
     let checkoutWarehouses = JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
     let orderAccounts = [];
     let availableCapitalEntries = [];
+    let availableCapitalHistory = [];
     let expenses = JSON.parse(JSON.stringify(defaultExpenses));
     let customers = JSON.parse(JSON.stringify(defaultCustomers));
 
@@ -3722,6 +3722,7 @@
     window.checkoutWarehouses = checkoutWarehouses;
     window.orderAccounts = orderAccounts;
     window.availableCapitalEntries = availableCapitalEntries;
+    window.availableCapitalHistory = availableCapitalHistory;
     window.expenses = expenses;
     window.customers = customers;
 
@@ -3769,37 +3770,20 @@
       if (!Array.isArray(availableCapitalEntries)) availableCapitalEntries = [];
       const todayStr = getLocalTodayVn();
 
-      if (availableCapitalEntries.length === 0) {
-        availableCapitalEntries.unshift({
-          id: 'CAP-' + Date.now(),
-          name: 'Vốn đang có',
+      let autoEntry = availableCapitalEntries.find(e => e && (e.isAuto || e.id === 'CAP-AUTO'));
+      if (!autoEntry) {
+        autoEntry = {
+          id: 'CAP-AUTO',
+          isAuto: true,
+          name: 'Biến động tự động (Đơn hàng / Khách)',
           amount: delta,
           date: todayStr
-        });
-        window.availableCapitalEntries = availableCapitalEntries;
-        return;
-      }
-
-      if (delta > 0) {
-        const cur = parseVndInput(availableCapitalEntries[0].amount) || 0;
-        availableCapitalEntries[0].amount = cur + delta;
-        availableCapitalEntries[0].date = todayStr;
+        };
+        availableCapitalEntries.push(autoEntry);
       } else {
-        let remainingToDeduct = Math.abs(delta);
-        for (let i = 0; i < availableCapitalEntries.length && remainingToDeduct > 0; i++) {
-          const cur = parseVndInput(availableCapitalEntries[i].amount) || 0;
-          if (cur > 0) {
-            const take = Math.min(cur, remainingToDeduct);
-            availableCapitalEntries[i].amount = cur - take;
-            availableCapitalEntries[i].date = todayStr;
-            remainingToDeduct -= take;
-          }
-        }
-        if (remainingToDeduct > 0) {
-          const cur0 = parseVndInput(availableCapitalEntries[0].amount) || 0;
-          availableCapitalEntries[0].amount = cur0 - remainingToDeduct;
-          availableCapitalEntries[0].date = todayStr;
-        }
+        const cur = parseVndInput(autoEntry.amount) || 0;
+        autoEntry.amount = cur + delta;
+        autoEntry.date = todayStr;
       }
       window.availableCapitalEntries = availableCapitalEntries;
     }
@@ -3818,6 +3802,7 @@
         checkoutWarehouses,
         orderAccounts,
         availableCapitalEntries,
+        availableCapitalHistory,
         expenses,
         customers
       }));
@@ -3915,6 +3900,7 @@
       checkoutWarehouses = data.checkoutWarehouses || JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
       orderAccounts = Array.isArray(data.orderAccounts) ? data.orderAccounts : [];
       availableCapitalEntries = Array.isArray(data.availableCapitalEntries) ? data.availableCapitalEntries : [];
+      availableCapitalHistory = Array.isArray(data.availableCapitalHistory) ? data.availableCapitalHistory : [];
       expenses = data.expenses || [];
       customers = data.customers || [];
       stripAllItemPhotos();
@@ -4294,6 +4280,7 @@
           if (parsed.checkoutWarehouses) checkoutWarehouses = parsed.checkoutWarehouses;
           if (Array.isArray(parsed.orderAccounts)) orderAccounts = parsed.orderAccounts;
           if (Array.isArray(parsed.availableCapitalEntries)) availableCapitalEntries = parsed.availableCapitalEntries;
+          if (Array.isArray(parsed.availableCapitalHistory)) availableCapitalHistory = parsed.availableCapitalHistory;
           if (parsed.expenses) expenses = parsed.expenses;
           if (parsed.customers) customers = parsed.customers;
           if (stripAllItemPhotos()) {
@@ -4301,7 +4288,7 @@
               localStorage.setItem('lee_shop_local_cache', JSON.stringify({
                 phoneOrders, phoneStock, phoneSold, freelancerJobs,
                 lapOrders, lapStock, lapSold, stockWarehouses, lapCategories, checkoutWarehouses, orderAccounts,
-                availableCapitalEntries, expenses, customers
+                availableCapitalEntries, availableCapitalHistory, expenses, customers
               }));
             } catch (e) {}
           }
@@ -4403,6 +4390,8 @@
             checkoutWarehouses = (Array.isArray(data.checkoutWarehouses) && data.checkoutWarehouses.length) ? data.checkoutWarehouses : JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
             orderAccounts = Array.isArray(data.orderAccounts) ? data.orderAccounts : [];
             availableCapitalEntries = Array.isArray(data.availableCapitalEntries) ? data.availableCapitalEntries : [];
+          availableCapitalHistory = Array.isArray(data.availableCapitalHistory) ? data.availableCapitalHistory : [];
+            availableCapitalHistory = Array.isArray(data.availableCapitalHistory) ? data.availableCapitalHistory : [];
             expenses = Array.isArray(data.expenses) ? data.expenses : [];
             customers = Array.isArray(data.customers) ? data.customers : [];
             const hadRemotePhotos = stripAllItemPhotos();
@@ -4419,6 +4408,9 @@
             window.checkoutWarehouses = checkoutWarehouses;
             window.orderAccounts = orderAccounts;
             window.availableCapitalEntries = availableCapitalEntries;
+          window.availableCapitalHistory = availableCapitalHistory;
+          window.availableCapitalHistory = availableCapitalHistory;
+            window.availableCapitalHistory = availableCapitalHistory;
             window.expenses = expenses;
             window.customers = customers;
 
@@ -4427,7 +4419,7 @@
               localStorage.setItem('lee_shop_local_cache', JSON.stringify({
                 phoneOrders, phoneStock, phoneSold, freelancerJobs,
                 lapOrders, lapStock, lapSold, stockWarehouses, lapCategories, checkoutWarehouses, orderAccounts,
-                availableCapitalEntries, expenses, customers
+                availableCapitalEntries, availableCapitalHistory, expenses, customers
               }));
             } catch (e) {}
 
@@ -4587,6 +4579,7 @@
         checkoutWarehouses,
         orderAccounts,
         availableCapitalEntries,
+        availableCapitalHistory,
         expenses,
         customers,
         lastUpdated: new Date().toISOString(),
@@ -8509,10 +8502,7 @@
       const totalStockWithShipping = totalStockCostOnly + totalShipping;
       const totalCapitalAll = totalOrderCost + totalStockWithShipping;
 
-      const kpiCapEl = document.getElementById('sumKpiTotalCapital');
-      if (kpiCapEl) kpiCapEl.textContent = formatVnd(totalCapitalAll);
-      const capBkEl = document.getElementById('sumKpiCapitalBreakdown');
-      if (capBkEl) capBkEl.textContent = `Order: ${formatVnd(totalOrderCost)} | Kho: ${formatVnd(totalStockWithShipping)}`;
+      // Vốn hàng hóa được hiển thị chi tiết trong Cơ Cấu Vốn & Hàng Tồn
 
       const goodsOrderCostEl = document.getElementById('sumGoodsOrderCost');
       if (goodsOrderCostEl) goodsOrderCostEl.textContent = formatVnd(totalOrderCost);
@@ -8773,23 +8763,10 @@
       const totalAvailableCapital = (Array.isArray(availableCapitalEntries) ? availableCapitalEntries : [])
         .reduce((s, item) => s + (parseVndInput(item.amount) || 0), 0);
 
-      const kpiAvailCapEl = document.getElementById('sumKpiAvailableCapital');
-      if (kpiAvailCapEl) {
-        kpiAvailCapEl.textContent = formatVnd(totalAvailableCapital);
-        kpiAvailCapEl.className = `text-lg font-extrabold ${totalAvailableCapital < 0 ? 'text-rose-600' : 'text-sky-700'}`;
-      }
-      const kpiAvailCapSubEl = document.getElementById('sumKpiAvailableCapitalSub');
-      if (kpiAvailCapSubEl) {
-        const latestDate = availableCapitalEntries.length ? (availableCapitalEntries[0].date || '--') : '--';
-        kpiAvailCapSubEl.textContent = `Ngày nhập: ${latestDate}`;
-      }
-      const btnQuickClearAvail = document.getElementById('btnClearAvailableCapitalQuick');
-      if (btnQuickClearAvail) btnQuickClearAvail.classList.toggle('hidden', availableCapitalEntries.length === 0);
-
-      const availInCapEl = document.getElementById('sumAvailableCapitalBreakdown');
-      if (availInCapEl) {
-        availInCapEl.textContent = formatVnd(totalAvailableCapital);
-        availInCapEl.className = `font-bold ${totalAvailableCapital < 0 ? 'text-rose-600' : 'text-sky-700'}`;
+      const availValEl = document.getElementById('sumAvailableCapitalValue');
+      if (availValEl) {
+        availValEl.textContent = formatVnd(totalAvailableCapital);
+        availValEl.className = `${totalAvailableCapital < 0 ? 'text-rose-600' : 'text-sky-700'}`;
       }
 
       const totalAllDebt = totalRetailDebt + totalCheckoutDebt;
@@ -8798,19 +8775,33 @@
       const debtInCapEl = document.getElementById('sumDebtInCapital');
       if (debtInCapEl) debtInCapEl.textContent = formatVnd(totalAllDebt);
 
-      const grandCommittedCapital = totalAvailableCapital + totalCapitalAll + totalAllDebt;
-      if (capBtmEl) capBtmEl.textContent = formatVnd(grandCommittedCapital);
+      const committedWorkingCapital = totalCapitalAll + totalAllDebt;
+      if (capBtmEl) capBtmEl.textContent = formatVnd(committedWorkingCapital);
 
-      const ratioBase = grandCommittedCapital;
-      const ratioAvailPct = ratioBase > 0 ? Math.round((totalAvailableCapital / ratioBase) * 100) : 0;
-      const ratioDebtPct = ratioBase > 0 ? Math.round((totalAllDebt / ratioBase) * 100) : 0;
-      const ratioGoodsPct = ratioBase > 0 ? Math.max(0, 100 - ratioAvailPct - ratioDebtPct) : 0;
+      const totalAssets = committedWorkingCapital + totalAvailableCapital;
+      const kpiAssetsEl = document.getElementById('sumKpiTotalAssets');
+      if (kpiAssetsEl) {
+        kpiAssetsEl.textContent = formatVnd(totalAssets);
+        kpiAssetsEl.className = `text-lg font-extrabold ${totalAssets < 0 ? 'text-rose-600' : 'text-sky-700'}`;
+      }
+      const kpiAssetsSubEl = document.getElementById('sumKpiTotalAssetsSub');
+      if (kpiAssetsSubEl) {
+        kpiAssetsSubEl.textContent = `Cam kết: ${formatVnd(committedWorkingCapital)} | Khả dụng: ${formatVnd(totalAvailableCapital)}`;
+      }
+
+      const posGoods = Math.max(0, totalCapitalAll);
+      const posDebt = Math.max(0, totalAllDebt);
+      const posAvail = Math.max(0, totalAvailableCapital);
+      const ratioBase = posGoods + posDebt + posAvail;
+      const ratioGoodsPct = ratioBase > 0 ? Math.round((posGoods / ratioBase) * 100) : 0;
+      const ratioDebtPct = ratioBase > 0 ? Math.round((posDebt / ratioBase) * 100) : 0;
+      const ratioAvailPct = ratioBase > 0 ? Math.max(0, 100 - ratioGoodsPct - ratioDebtPct) : 0;
 
       const ratioLabel = document.getElementById('sumRatioOrderVsStock');
-      if (ratioLabel) ratioLabel.textContent = `Đang có ${ratioAvailPct}% | Công nợ ${ratioDebtPct}% | Hàng hóa ${ratioGoodsPct}%`;
+      if (ratioLabel) ratioLabel.textContent = `Hàng hóa ${ratioGoodsPct}% | Công nợ ${ratioDebtPct}% | Khả dụng ${ratioAvailPct}%`;
 
-      const barAvail = document.getElementById('barAvailableShare');
-      if (barAvail) barAvail.style.width = `${ratioAvailPct}%`;
+      const barStock = document.getElementById('barStockShare');
+      if (barStock) barStock.style.width = `${ratioGoodsPct}%`;
 
       const barOrder = document.getElementById('barOrderShare');
       if (barOrder) {
@@ -8818,8 +8809,8 @@
         barOrder.title = 'Công nợ khách hàng phải thu';
       }
 
-      const barStock = document.getElementById('barStockShare');
-      if (barStock) barStock.style.width = `${ratioGoodsPct}%`;
+      const barAvail = document.getElementById('barAvailableShare');
+      if (barAvail) barAvail.style.width = `${ratioAvailPct}%`;
 
       const debtorListEl = document.getElementById('summaryDebtorList');
       if (debtorListEl) {
@@ -10221,7 +10212,7 @@
       renderCustomers();
       renderSummary();
       closePaymentModal();
-      showToast(`Đã thu ${formatVnd(amount)} từ khách ${c.name} & cộng vào Vốn đang có!`);
+      showToast(`Đã thu ${formatVnd(amount)} từ khách ${c.name} & cộng vào Vốn khả dụng!`);
     });
 
 
@@ -10408,6 +10399,7 @@
           checkoutWarehouses,
           orderAccounts,
           availableCapitalEntries,
+          availableCapitalHistory,
           expenses,
           customers
         },
@@ -10752,6 +10744,7 @@
             : JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
           orderAccounts = Array.isArray(sourceData.orderAccounts) ? sourceData.orderAccounts : [];
           availableCapitalEntries = Array.isArray(sourceData.availableCapitalEntries) ? sourceData.availableCapitalEntries : [];
+          availableCapitalHistory = Array.isArray(sourceData.availableCapitalHistory) ? sourceData.availableCapitalHistory : [];
           expenses = Array.isArray(sourceData.expenses) ? sourceData.expenses : [];
           customers = Array.isArray(sourceData.customers) ? sourceData.customers : [];
 
@@ -10869,6 +10862,7 @@
       checkoutWarehouses = JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
       orderAccounts = [];
       availableCapitalEntries = [];
+      availableCapitalHistory = [];
       expenses = [];
       customers = [];
       selectedCheckoutClient = 'ALL';
@@ -10912,6 +10906,7 @@
         checkoutWarehouses,
         orderAccounts: [],
         availableCapitalEntries: [],
+        availableCapitalHistory: [],
         expenses: [],
         customers: [],
         lastUpdated: new Date().toISOString(),
@@ -11271,7 +11266,7 @@ function jsonOut(obj, cb) {
       resetAllDataModal: () => window.closeResetAllDataModal?.()
     };
 
-    // ==================== QUẢN LÝ VỐN ĐANG CÓ (NHẬP / SỬA / XÓA) ====================
+    // ==================== QUẢN LÝ VỐN KHẢ DỤNG (NHẬP / SỬA / XÓA) ====================
     window.resetAvailableCapitalForm = function() {
       const idEl = document.getElementById('availCapEditId');
       const nameEl = document.getElementById('availCapNameInput');
@@ -11282,44 +11277,129 @@ function jsonOut(obj, cb) {
       if (idEl) idEl.value = '';
       if (nameEl) nameEl.value = '';
       if (amtEl) amtEl.value = '';
-      if (lblEl) lblEl.textContent = '+ Thêm khoản vốn đang có';
+      if (lblEl) lblEl.textContent = '+ Thêm khoản vốn khả dụng';
       if (btnCancel) btnCancel.classList.add('hidden');
       if (btnSave) btnSave.innerHTML = '<i class="ph ph-plus-circle text-sm"></i> Lưu Vốn';
     };
 
-    function renderAvailableCapitalList() {
-      const container = document.getElementById('availableCapitalListContainer');
-      const totalEl = document.getElementById('availCapModalTotal');
-      const btnClearAll = document.getElementById('btnModalClearAvailCap');
-      const list = Array.isArray(availableCapitalEntries) ? availableCapitalEntries : [];
-      const total = list.reduce((s, item) => s + (parseVndInput(item.amount) || 0), 0);
+    function getLocalTimeNowVn() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
 
-      if (totalEl) totalEl.textContent = formatVnd(total);
-      if (btnClearAll) btnClearAll.classList.toggle('hidden', list.length === 0);
+    function pushAvailableCapitalHistory(type, name, amount, delta, oldAmount = null) {
+      if (!Array.isArray(availableCapitalHistory)) availableCapitalHistory = [];
+      availableCapitalHistory.unshift({
+        id: 'CAPHIST-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        type: type,
+        name: name || 'Vốn khả dụng',
+        amount: Math.round(Number(amount) || 0),
+        delta: Math.round(Number(delta) || 0),
+        oldAmount: oldAmount !== null ? Math.round(Number(oldAmount) || 0) : null,
+        date: getLocalTodayVn(),
+        time: getLocalTimeNowVn()
+      });
+      if (availableCapitalHistory.length > 200) {
+        availableCapitalHistory = availableCapitalHistory.slice(0, 200);
+      }
+      window.availableCapitalHistory = availableCapitalHistory;
+    }
+
+    function renderAvailableCapitalHistory() {
+      const container = document.getElementById('availableCapitalHistoryContainer');
+      const countEl = document.getElementById('availCapHistoryCount');
+      const hist = Array.isArray(availableCapitalHistory) ? availableCapitalHistory : [];
+      if (countEl) countEl.textContent = `${hist.length} lượt`;
       if (!container) return;
 
-      if (!list.length) {
-        container.innerHTML = `<div class="py-5 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">Chưa có khoản vốn đang có nào. Hãy nhập số tiền ở trên.</div>`;
+      if (!hist.length) {
+        container.innerHTML = `<div class="py-3 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">Chưa có lịch sử nhập hoặc xóa vốn.</div>`;
         return;
       }
 
-      container.innerHTML = list.map(item => `
+      container.innerHTML = hist.map(h => {
+        const isDelete = h.type === 'delete';
+        const isEdit = h.type === 'edit';
+        const badgeCls = isDelete
+          ? 'bg-rose-100 text-rose-700'
+          : (isEdit ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700');
+        const badgeText = isDelete ? 'Xóa vốn' : (isEdit ? 'Sửa vốn' : 'Nhập vốn');
+        const deltaVal = Number(h.delta) || 0;
+        const deltaText = `${deltaVal >= 0 ? '+' : ''}${formatVnd(deltaVal)}`;
+        const deltaCls = deltaVal >= 0 ? 'text-emerald-700' : 'text-rose-600';
+        const timeInfo = h.time ? `${h.date || '--'} • ${h.time}` : (h.date || '--');
+        return `
+          <div class="flex items-center justify-between p-2 bg-slate-50/80 border border-slate-200/80 rounded-lg">
+            <div class="min-w-0 pr-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${badgeCls}">${badgeText}</span>
+                <span class="font-semibold text-slate-800 truncate">${escapeHtmlAttr(h.name || 'Vốn khả dụng')}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 font-mono mt-0.5">${escapeHtmlAttr(timeInfo)}</div>
+            </div>
+            <span class="font-extrabold font-mono shrink-0 ${deltaCls}">${deltaText}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAvailableCapitalList() {
+      const container = document.getElementById('availableCapitalListContainer');
+      const totalEl = document.getElementById('availCapModalTotal');
+      const list = Array.isArray(availableCapitalEntries) ? availableCapitalEntries : [];
+      const total = list.reduce((s, item) => s + (parseVndInput(item.amount) || 0), 0);
+
+      if (totalEl) {
+        totalEl.textContent = formatVnd(total);
+        totalEl.className = `font-extrabold font-mono ${total < 0 ? 'text-rose-600' : 'text-sky-700'}`;
+      }
+      if (!container) {
+        renderAvailableCapitalHistory();
+        return;
+      }
+
+      const manualList = list.filter(item => !item.isAuto && item.id !== 'CAP-AUTO');
+      const autoEntry = list.find(item => item.isAuto || item.id === 'CAP-AUTO');
+      const autoAmt = autoEntry ? (parseVndInput(autoEntry.amount) || 0) : 0;
+
+      if (!manualList.length && autoAmt === 0) {
+        container.innerHTML = `<div class="py-5 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">Chưa có khoản vốn khả dụng nào. Hãy nhập số tiền ở trên.</div>`;
+        renderAvailableCapitalHistory();
+        return;
+      }
+
+      let htmlRows = manualList.map(item => `
         <div class="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-200 hover:border-sky-300 rounded-xl transition">
           <div class="min-w-0 pr-2">
-            <div class="font-bold text-slate-800 truncate">${escapeHtmlAttr(item.name || 'Vốn đang có')}</div>
-            <div class="text-[10px] text-slate-400 font-mono mt-0.5">Cập nhật: ${escapeHtmlAttr(item.date || '--')}</div>
+            <div class="font-bold text-slate-800 truncate">${escapeHtmlAttr(item.name || 'Vốn khả dụng')}</div>
+            <div class="text-[10px] text-slate-400 font-mono mt-0.5">Ngày nhập: ${escapeHtmlAttr(item.date || '--')}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <span class="font-extrabold text-sky-700 font-mono mr-1">${formatVnd(item.amount)}</span>
             <button type="button" onclick="startEditAvailableCapital('${item.id}')" title="Sửa khoản vốn này" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:border-sky-400 text-slate-500 hover:text-sky-700 transition cursor-pointer">
               <i class="ph ph-pencil-simple text-xs"></i>
             </button>
-            <button type="button" onclick="deleteAvailableCapitalEntry('${item.id}')" title="Xóa khoản vốn này" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:border-rose-300 text-slate-400 hover:text-rose-600 transition cursor-pointer">
+            <button type="button" onclick="deleteAvailableCapitalEntry('${item.id}')" title="Xóa khoản vốn này (tự trừ vào tổng vốn khả dụng)" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:border-rose-300 text-slate-400 hover:text-rose-600 transition cursor-pointer">
               <i class="ph ph-trash text-xs"></i>
             </button>
           </div>
         </div>
       `).join('');
+
+      if (autoAmt !== 0) {
+        htmlRows += `
+          <div class="flex items-center justify-between p-2 bg-indigo-50/60 border border-indigo-200/70 rounded-xl text-[11px]">
+            <div class="min-w-0 pr-2">
+              <div class="font-semibold text-indigo-900 truncate">Biến động tự động (Đơn hàng / Khách)</div>
+              <div class="text-[10px] text-indigo-500 font-mono">Cập nhật: ${escapeHtmlAttr(autoEntry.date || '--')}</div>
+            </div>
+            <span class="font-extrabold font-mono shrink-0 ${autoAmt >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${autoAmt >= 0 ? '+' : ''}${formatVnd(autoAmt)}</span>
+          </div>
+        `;
+      }
+
+      container.innerHTML = htmlRows;
+      renderAvailableCapitalHistory();
     }
 
     window.openAvailableCapitalModal = function() {
@@ -11335,11 +11415,11 @@ function jsonOut(obj, cb) {
 
     window.startEditAvailableCapital = function(id) {
       const item = availableCapitalEntries.find(e => e.id === id);
-      if (!item) return;
+      if (!item || item.isAuto || item.id === 'CAP-AUTO') return;
       document.getElementById('availCapEditId').value = item.id;
       document.getElementById('availCapNameInput').value = item.name || '';
       document.getElementById('availCapAmountInput').value = formatVndNumber(item.amount);
-      document.getElementById('availCapFormModeLabel').textContent = `Đang sửa: ${item.name || 'Vốn đang có'}`;
+      document.getElementById('availCapFormModeLabel').textContent = `Đang sửa: ${item.name || 'Vốn khả dụng'}`;
       document.getElementById('btnCancelAvailCapEdit')?.classList.remove('hidden');
       const btnSave = document.getElementById('btnSaveAvailCap');
       if (btnSave) btnSave.innerHTML = '<i class="ph ph-check-circle text-sm"></i> Cập Nhật';
@@ -11349,24 +11429,15 @@ function jsonOut(obj, cb) {
 
     window.deleteAvailableCapitalEntry = function(id) {
       const target = availableCapitalEntries.find(e => e.id === id);
-      if (!target) return;
-      recordStateForUndo(`Xóa vốn đang có: ${target.name || formatVnd(target.amount)}`, true);
+      if (!target || target.isAuto || target.id === 'CAP-AUTO') return;
+      const amt = parseVndInput(target.amount) || 0;
+      recordStateForUndo(`Xóa vốn khả dụng: ${target.name || formatVnd(amt)}`, true);
       availableCapitalEntries = availableCapitalEntries.filter(e => e.id !== id);
+      pushAvailableCapitalHistory('delete', target.name || 'Vốn khả dụng', amt, -amt);
       saveAll(false);
       renderAvailableCapitalList();
       renderSummary();
-      showToast(`Đã xóa khoản vốn "${target.name || 'Vốn đang có'}"!`);
-    };
-
-    window.clearAllAvailableCapital = function() {
-      if (!availableCapitalEntries.length) return;
-      recordStateForUndo('Xóa toàn bộ vốn đang có về 0', true);
-      availableCapitalEntries = [];
-      saveAll(false);
-      resetAvailableCapitalForm();
-      renderAvailableCapitalList();
-      renderSummary();
-      showToast('Đã xóa vốn đang có về 0 đ! (Có thể bấm Hoàn tác để khôi phục)');
+      showToast(`Đã xóa "${target.name || 'Vốn khả dụng'}" và trừ ${formatVnd(amt)} khỏi vốn khả dụng!`);
     };
 
     const availableCapitalFormEl = document.getElementById('availableCapitalForm');
@@ -11374,7 +11445,7 @@ function jsonOut(obj, cb) {
       availableCapitalFormEl.addEventListener('submit', (e) => {
         e.preventDefault();
         const editId = document.getElementById('availCapEditId')?.value || '';
-        const nameVal = (document.getElementById('availCapNameInput')?.value || '').trim() || 'Vốn đang có';
+        const nameVal = (document.getElementById('availCapNameInput')?.value || '').trim() || 'Vốn khả dụng';
         const amountVal = parseVndInput(document.getElementById('availCapAmountInput')?.value);
         if (amountVal <= 0) {
           showToast('Vui lòng nhập số tiền vốn lớn hơn 0!', 'error');
@@ -11386,10 +11457,12 @@ function jsonOut(obj, cb) {
         if (editId) {
           const item = availableCapitalEntries.find(x => x.id === editId);
           if (item) {
-            recordStateForUndo(`Sửa vốn đang có: ${nameVal}`, true);
+            const oldAmt = parseVndInput(item.amount) || 0;
+            recordStateForUndo(`Sửa vốn khả dụng: ${nameVal}`, true);
             item.name = nameVal;
             item.amount = amountVal;
             item.date = todayStr;
+            pushAvailableCapitalHistory('edit', nameVal, amountVal, amountVal - oldAmt, oldAmt);
             saveAll(false);
             resetAvailableCapitalForm();
             renderAvailableCapitalList();
@@ -11397,13 +11470,14 @@ function jsonOut(obj, cb) {
             showToast(`Đã cập nhật "${nameVal}": ${formatVnd(amountVal)}!`);
           }
         } else {
-          recordStateForUndo(`Thêm vốn đang có: ${nameVal}`, true);
+          recordStateForUndo(`Thêm vốn khả dụng: ${nameVal}`, true);
           availableCapitalEntries.unshift({
             id: 'CAP-' + Date.now(),
             name: nameVal,
             amount: amountVal,
             date: todayStr
           });
+          pushAvailableCapitalHistory('add', nameVal, amountVal, amountVal);
           saveAll(false);
           resetAvailableCapitalForm();
           renderAvailableCapitalList();
