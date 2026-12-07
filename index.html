@@ -140,9 +140,9 @@
       </div>
     </div>
 
-    <!-- HÀNG 2 (SPOTLIGHT): 6 PHÂN HỆ CHÍNH NỔI BẬT TRUNG TÂM -->
+    <!-- HÀNG 2 (SPOTLIGHT): 7 PHÂN HỆ CHÍNH NỔI BẬT TRUNG TÂM -->
     <div class="max-w-full w-full mx-auto px-2.5 sm:px-4 py-2 bg-gradient-to-b from-white to-slate-50/80">
-      <nav class="w-full max-w-6xl mx-auto flex items-center lg:justify-center gap-1.5 sm:gap-2 bg-slate-100/95 p-1.5 rounded-2xl border border-slate-200/90 shadow-inner overflow-x-auto no-scrollbar">
+      <nav class="w-full max-w-7xl mx-auto flex items-center lg:justify-center gap-1.5 sm:gap-2 bg-slate-100/95 p-1.5 rounded-2xl border border-slate-200/90 shadow-inner overflow-x-auto no-scrollbar">
         <button id="navSummary" onclick="switchMainModule('summary')" class="shrink-0 lg:flex-1 whitespace-nowrap flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25">
           <i class="ph ph-chart-pie-slice text-base sm:text-lg"></i>
           <span>Tổng Hợp</span>
@@ -166,6 +166,10 @@
         <button id="navCustomer" onclick="switchMainModule('customer')" class="shrink-0 lg:flex-1 whitespace-nowrap flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-white/90 transition">
           <i class="ph ph-users-three text-base sm:text-lg"></i>
           <span>Khách hàng</span>
+        </button>
+        <button id="navAccount" onclick="switchMainModule('account')" class="shrink-0 lg:flex-1 whitespace-nowrap flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-white/90 transition">
+          <i class="ph ph-user-circle-gear text-base sm:text-lg"></i>
+          <span>Tài khoản</span>
         </button>
       </nav>
     </div>
@@ -1626,6 +1630,128 @@
         </div>
       </div>
     </div>
+
+    <!-- ==================== 5. MODULE QUẢN LÝ TÀI KHOẢN (ACC) ==================== -->
+    <div id="moduleAccount" class="space-y-4 hidden">
+      <!-- KPI TÀI KHOẢN -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-sm flex flex-col justify-center">
+          <p class="text-xs text-violet-600 font-semibold">Tổng số tài khoản (acc)</p>
+          <p id="accountTotalCountBadge" class="text-xl font-bold text-violet-700 mt-1 font-mono">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-sm flex flex-col justify-center">
+          <p class="text-xs text-emerald-600 font-medium">Đang hiển thị</p>
+          <p id="kpiAccActiveCount" class="text-xl font-bold text-emerald-700 mt-1 font-mono">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-sm flex flex-col justify-center">
+          <p class="text-xs text-amber-600 font-medium">Đã ẩn</p>
+          <p id="kpiAccHiddenCount" class="text-xl font-bold text-amber-600 mt-1 font-mono">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-sm flex flex-col justify-center">
+          <p class="text-xs text-slate-500 font-medium">Phân loại (US / VN)</p>
+          <p id="kpiAccRegionBreakdown" class="text-xl font-bold text-slate-900 mt-1 font-mono">0 / 0</p>
+        </div>
+      </div>
+
+      <!-- FORM THÊM / SỬA TÀI KHOẢN (ACC) -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <form id="accountManagerForm" class="space-y-3 text-xs" novalidate>
+          <input type="hidden" id="accEditIndex" value="-1">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <span id="accFormModeTitle" class="text-sm font-bold text-violet-800 flex items-center gap-1.5">
+              <i class="ph ph-plus-circle text-base"></i> Thêm Tài Khoản (acc) Mới
+            </span>
+            <button type="button" id="btnCancelEditAccount" onclick="resetAccountManagerForm()" class="hidden px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-[11px] transition cursor-pointer">
+              Hủy sửa
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Mã Acc (Auto)</label>
+              <input type="text" id="accCodeInput" placeholder="ACC001" class="w-full px-2.5 py-1.5 border border-violet-300 bg-violet-50/50 rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono font-bold text-violet-800">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Phân loại</label>
+              <select id="accRegionInput" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-bold text-slate-800">
+                <option value="US">US</option>
+                <option value="VN">VN</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Tên acc</label>
+              <input type="text" id="accNameInput" placeholder="vd: ebay_us_01..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Mật khẩu</label>
+              <input type="text" id="accPasswordInput" placeholder="Mật khẩu acc..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Email</label>
+              <input type="text" id="accEmailInput" placeholder="email@gmail.com" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">MK Email</label>
+              <input type="text" id="accEmailPassInput" placeholder="Mật khẩu email..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">2FA</label>
+              <input type="text" id="acc2faInput" placeholder="Mã/Key 2FA..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Proxy</label>
+              <input type="text" id="accProxyInput" placeholder="ip:port:user:pass" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono">
+            </div>
+            <div class="col-span-2">
+              <label class="block font-semibold text-slate-600 mb-1">Mail khôi phục</label>
+              <input type="text" id="accRecoveryEmailInput" placeholder="recovery@gmail.com" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500">
+            </div>
+            <div class="col-span-2">
+              <label class="block font-semibold text-slate-600 mb-1">MK Mail khôi phục</label>
+              <input type="text" id="accRecoveryPassInput" placeholder="Mật khẩu mail khôi phục..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono">
+            </div>
+            <div class="col-span-2 sm:col-span-4">
+              <label class="block font-semibold text-slate-600 mb-1">Cookie</label>
+              <textarea id="accCookieInput" rows="2" placeholder="Dán chuỗi Cookie (nếu có)..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono text-[11px] resize-y"></textarea>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="submit" id="btnSaveAccountSubmit" class="px-4 py-1.5 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+              <i class="ph ph-plus-circle text-sm"></i>
+              <span>Thêm Tài Khoản (acc)</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- BỘ LỌC & DANH SÁCH TÀI KHOẢN HIỆN CÓ -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i class="ph ph-user-circle-gear text-violet-600 text-lg"></i>
+            Danh Sách Tài Khoản (acc)
+          </h3>
+          <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
+            <div class="flex items-center gap-1.5 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus-within:bg-white focus-within:border-violet-400 flex-1 sm:w-64">
+              <i class="ph ph-magnifying-glass text-slate-400"></i>
+              <input type="text" id="searchAccountList" oninput="renderAccountManagerList()" placeholder="Tìm theo mã ACC, tên acc, email, proxy..." class="text-xs outline-none w-full bg-transparent">
+            </div>
+            <select id="filterAccountStatus" onchange="renderAccountManagerList()" class="px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none font-semibold text-slate-700 bg-white cursor-pointer">
+              <option value="ALL">Tất cả trạng thái</option>
+              <option value="ACTIVE">Đang hiển thị</option>
+              <option value="HIDDEN">Đã ẩn</option>
+            </select>
+            <select id="filterAccountRegion" onchange="renderAccountManagerList()" class="px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none font-semibold text-slate-700 bg-white cursor-pointer">
+              <option value="ALL">Tất cả (US & VN)</option>
+              <option value="US">Chỉ US</option>
+              <option value="VN">Chỉ VN</option>
+            </select>
+          </div>
+        </div>
+        <div id="accountListContainer" class="grid grid-cols-1 xl:grid-cols-2 gap-2.5"></div>
+      </div>
+    </div>
   </main>
 
   <!-- MODAL 1: NHẬP KHO & CƯỚC VẬN CHUYỂN -->
@@ -2322,119 +2448,6 @@
         <div class="pt-2 border-t flex justify-end">
           <button type="button" onclick="closeCheckoutWarehouseManager()" class="px-4 py-1.5 bg-slate-800 text-white font-semibold rounded-lg hover:bg-slate-900">Xong</button>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL QUẢN LÝ DANH SÁCH TÀI KHOẢN (ACC) -->
-  <div id="accountManagerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4 hidden">
-    <div class="bg-white rounded-2xl max-w-4xl w-full p-4 sm:p-5 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
-      <div class="flex items-center justify-between border-b pb-2.5 mb-3 shrink-0">
-        <div class="flex items-center gap-2">
-          <i class="ph ph-user-circle-gear text-violet-600 text-xl"></i>
-          <h3 class="font-bold text-sm sm:text-base text-slate-900">Quản Lý Danh Sách Tài Khoản (acc)</h3>
-          <span id="accountTotalCountBadge" class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[11px] font-bold font-mono">0</span>
-        </div>
-        <button type="button" onclick="closeAccountManager()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="ph ph-x text-lg"></i></button>
-      </div>
-
-      <div class="overflow-y-auto space-y-3.5 pr-1 flex-1 text-xs">
-        <!-- FORM THÊM / SỬA TÀI KHOẢN (ACC) -->
-        <form id="accountManagerForm" class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5" novalidate>
-          <input type="hidden" id="accEditIndex" value="-1">
-          <div class="flex items-center justify-between">
-            <span id="accFormModeTitle" class="font-bold text-violet-800 flex items-center gap-1.5">
-              <i class="ph ph-plus-circle text-sm"></i> Thêm Tài Khoản (acc) Mới
-            </span>
-            <button type="button" id="btnCancelEditAccount" onclick="resetAccountManagerForm()" class="hidden px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-[11px] transition cursor-pointer">
-              Hủy sửa
-            </button>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Mã Acc (Auto)</label>
-              <input type="text" id="accCodeInput" placeholder="ACC001" class="w-full px-2.5 py-1.5 border border-violet-300 bg-violet-50/50 rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono font-bold text-violet-800">
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Phân loại</label>
-              <select id="accRegionInput" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-bold text-slate-800">
-                <option value="US">US</option>
-                <option value="VN">VN</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Tên acc</label>
-              <input type="text" id="accNameInput" placeholder="vd: ebay_us_01..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500">
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Mật khẩu</label>
-              <input type="text" id="accPasswordInput" placeholder="Mật khẩu acc..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono">
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Email</label>
-              <input type="text" id="accEmailInput" placeholder="email@gmail.com" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500">
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">MK Email</label>
-              <input type="text" id="accEmailPassInput" placeholder="Mật khẩu email..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono">
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">2FA</label>
-              <input type="text" id="acc2faInput" placeholder="Mã/Key 2FA..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono">
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Proxy</label>
-              <input type="text" id="accProxyInput" placeholder="ip:port:user:pass" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono">
-            </div>
-            <div class="col-span-2">
-              <label class="block font-semibold text-slate-600 mb-1">Mail khôi phục</label>
-              <input type="text" id="accRecoveryEmailInput" placeholder="recovery@gmail.com" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500">
-            </div>
-            <div class="col-span-2">
-              <label class="block font-semibold text-slate-600 mb-1">MK Mail khôi phục</label>
-              <input type="text" id="accRecoveryPassInput" placeholder="Mật khẩu mail khôi phục..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono">
-            </div>
-            <div class="col-span-2 sm:col-span-4">
-              <label class="block font-semibold text-slate-600 mb-1">Cookie</label>
-              <textarea id="accCookieInput" rows="2" placeholder="Dán chuỗi Cookie (nếu có)..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg outline-none focus:ring-1 focus:ring-violet-500 font-mono text-[11px] resize-y"></textarea>
-            </div>
-          </div>
-
-          <div class="flex justify-end gap-2 pt-1">
-            <button type="submit" id="btnSaveAccountSubmit" class="px-4 py-1.5 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer">
-              <i class="ph ph-plus-circle text-sm"></i>
-              <span>Thêm Tài Khoản (acc)</span>
-            </button>
-          </div>
-        </form>
-
-        <!-- BỘ LỌC & DANH SÁCH TÀI KHOẢN HIỆN CÓ -->
-        <div class="space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white flex-1 min-w-[200px]">
-              <i class="ph ph-magnifying-glass text-slate-400"></i>
-              <input type="text" id="searchAccountList" oninput="renderAccountManagerList()" placeholder="Tìm theo mã ACC, tên acc, email, proxy..." class="text-xs outline-none w-full">
-            </div>
-            <div class="flex items-center gap-1.5">
-              <select id="filterAccountStatus" onchange="renderAccountManagerList()" class="px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none font-semibold text-slate-700 bg-white cursor-pointer">
-                <option value="ALL">Tất cả trạng thái</option>
-                <option value="ACTIVE">Đang hiển thị</option>
-                <option value="HIDDEN">Đã ẩn</option>
-              </select>
-              <select id="filterAccountRegion" onchange="renderAccountManagerList()" class="px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none font-semibold text-slate-700 bg-white cursor-pointer">
-                <option value="ALL">Tất cả (US & VN)</option>
-                <option value="US">Chỉ US</option>
-                <option value="VN">Chỉ VN</option>
-              </select>
-            </div>
-          </div>
-          <div id="accountListContainer" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <div class="pt-2.5 border-t mt-2.5 flex justify-end shrink-0">
-        <button type="button" onclick="closeAccountManager()" class="px-4 py-1.5 bg-slate-800 text-white font-semibold rounded-lg hover:bg-slate-900 text-xs cursor-pointer">Đóng</button>
       </div>
     </div>
   </div>
@@ -5397,15 +5410,16 @@
     };
 
     window.openAccountManager = function() {
-      orderAccounts = normalizeOrderAccounts(orderAccounts);
-      resetAccountManagerForm();
-      renderAccountManagerList();
-      document.getElementById('accountManagerModal').classList.remove('hidden');
+      ['editCheckoutModal', 'editPhoneOrderModal', 'editLapOrderModal'].forEach(id => {
+        const m = document.getElementById(id);
+        if (m && !m.classList.contains('hidden')) m.classList.add('hidden');
+      });
+      switchMainModule('account');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       setTimeout(() => { document.getElementById('accNameInput')?.focus(); }, 80);
     };
 
     window.closeAccountManager = function() {
-      document.getElementById('accountManagerModal').classList.add('hidden');
       populateAccountDropdowns();
     };
 
@@ -5426,6 +5440,16 @@
       const container = document.getElementById('accountListContainer');
       const countBadge = document.getElementById('accountTotalCountBadge');
       if (countBadge) countBadge.textContent = String(orderAccounts.length);
+      const activeCountEl = document.getElementById('kpiAccActiveCount');
+      const hiddenCountEl = document.getElementById('kpiAccHiddenCount');
+      const regionBreakdownEl = document.getElementById('kpiAccRegionBreakdown');
+      const activeTotal = orderAccounts.filter(a => !a.hidden).length;
+      const hiddenTotal = orderAccounts.length - activeTotal;
+      const usTotal = orderAccounts.filter(a => a.region !== 'VN').length;
+      const vnTotal = orderAccounts.length - usTotal;
+      if (activeCountEl) activeCountEl.textContent = String(activeTotal);
+      if (hiddenCountEl) hiddenCountEl.textContent = String(hiddenTotal);
+      if (regionBreakdownEl) regionBreakdownEl.textContent = `${usTotal} / ${vnTotal}`;
       if (!container) return;
 
       const q = (document.getElementById('searchAccountList')?.value || '').trim().toLowerCase();
@@ -5619,11 +5643,11 @@
         : `Đã hiện lại tài khoản "${label}" trong danh sách chọn lên đơn!`);
     };
 
-    // --- CHUYỂN PHÂN HỆ LỚN (Phone, Checkout, Lap, Customer, Summary) ---
+    // --- CHUYỂN PHÂN HỆ LỚN (Phone, Checkout, Lap, Customer, Account, Summary) ---
     let currentMainModule = 'summary';
     window.switchMainModule = function(mod) {
       currentMainModule = mod;
-      const mods = ['summary', 'phone', 'lap', 'freelancer', 'expenses', 'customer'];
+      const mods = ['summary', 'phone', 'lap', 'freelancer', 'expenses', 'customer', 'account'];
       mods.forEach(m => {
         const sec = document.getElementById(`module${m.charAt(0).toUpperCase() + m.slice(1)}`);
         const nav = document.getElementById(`nav${m.charAt(0).toUpperCase() + m.slice(1)}`);
@@ -5656,6 +5680,11 @@
         renderLap();
       }
       if (mod === 'customer') renderCustomers();
+      if (mod === 'account') {
+        orderAccounts = normalizeOrderAccounts(orderAccounts);
+        resetAccountManagerForm();
+        renderAccountManagerList();
+      }
       if (mod === 'summary') renderSummary();
     };
 
@@ -11448,7 +11477,6 @@ function jsonOut(obj, cb) {
       stockWarehouseManagerModal: () => window.closeStockWarehouseManager?.(),
       lapCategoryManagerModal: () => window.closeLapCategoryManager?.(),
       checkoutWarehouseManagerModal: () => window.closeCheckoutWarehouseManager?.(),
-      accountManagerModal: () => window.closeAccountManager?.(),
       quickTrackingModal: () => window.closeQuickTrackingModal?.(),
       viewOrderTrackingModal: () => window.closeViewOrderTrackingModal?.(),
       changeWhModal: () => window.closeChangeWhModal?.(),
@@ -11695,7 +11723,6 @@ function jsonOut(obj, cb) {
       lapCategoryManagerModal: 91,
       stockWarehouseManagerModal: 90,
       checkoutWarehouseManagerModal: 85,
-      accountManagerModal: 86,
       resetAllDataModal: 80,
       addManualDebtModal: 75,
       quickTrackingModal: 70
