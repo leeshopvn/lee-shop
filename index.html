@@ -53,7 +53,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .overflow-x-auto { -webkit-overflow-scrolling: touch; }
     /* Đảm bảo mọi modal luôn cuộn được gọn gàng trên mọi kích thước màn hình (kể cả khi mở bàn phím ảo) */
-    div[id$="Modal"]:not(#lightboxModal) > div {
+    div[id$="Modal"] > div {
       max-height: 90vh;
       max-height: 90dvh;
       overflow-y: auto;
@@ -442,7 +442,6 @@
           <table class="w-full text-left text-xs whitespace-nowrap">
             <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 uppercase text-[10px] tracking-wider">
               <tr>
-                <th class="px-3 py-2.5 text-center">Ảnh máy</th>
                 <th class="px-3 py-2.5">Kho Lưu Trữ</th>
                 <th class="px-3 py-2.5">Ngày về kho</th>
                 <th class="px-3 py-2.5">Tài khoản (acc)</th>
@@ -1157,7 +1156,6 @@
           <table class="w-full text-left text-xs whitespace-nowrap">
             <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 uppercase text-[10px] tracking-wider">
               <tr>
-                <th class="px-3 py-2.5 text-center">Ảnh</th>
                 <th class="px-3 py-2.5">Kho Lưu Trữ</th>
                 <th class="px-3 py-2.5">Ngày nhập</th>
                 <th class="px-3 py-2.5">Size</th>
@@ -1678,10 +1676,6 @@
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Số Serial / IMEI máy (nếu có)</label>
           <input type="text" id="checkinImei" data-imei-input="true" placeholder="vd: 354892109283741..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none font-mono uppercase placeholder:normal-case">
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-600 mb-1">Tải ảnh máy / bill kiểm tra (nhiều ảnh)</label>
-          <input type="file" id="checkinPhotoFile" accept="image/*" multiple class="w-full text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:bg-emerald-50 file:text-emerald-700 file:font-semibold">
         </div>
         <div class="pt-2 flex justify-end gap-2 border-t">
           <button type="button" onclick="closeCheckinModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">Hủy</button>
@@ -2231,61 +2225,6 @@
         </div>
       </form>
     </div>
-  </div>
-
-  <!-- MODAL QUẢN LÝ & KHO LƯU TRỮ ẢNH MÁY IPHONE (THÊM ẢNH MỚI, XEM VÀ XÓA ẢNH) -->
-  <div id="phonePhotoGalleryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[85vh]">
-      <div class="flex items-center justify-between border-b pb-3 mb-3">
-        <div>
-          <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
-            <i class="ph ph-images text-blue-600 text-lg"></i>
-            Kho Ảnh Thiết Bị
-          </h3>
-          <p id="galleryItemTitle" class="text-xs text-slate-500 mt-0.5">--</p>
-        </div>
-        <button onclick="closePhonePhotoGallery()" class="text-slate-400 hover:text-slate-600"><i class="ph ph-x text-lg"></i></button>
-      </div>
-
-      <!-- VÙNG TẢI THÊM ẢNH MỚI CHO MÁY -->
-      <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl mb-3 flex items-center justify-between gap-3 text-xs">
-        <input type="file" id="galleryUploadInput" accept="image/*" multiple class="w-full text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:bg-blue-50 file:text-blue-700 file:font-semibold">
-        <button type="button" onclick="uploadMorePhotosToPhoneStock()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold shrink-0 shadow-sm transition flex items-center gap-1">
-          <i class="ph ph-upload-simple"></i> Tải Lên
-        </button>
-      </div>
-
-      <!-- DANH SÁCH ẢNH DẠNG LƯỚI -->
-      <div class="flex items-center justify-between mb-2 text-xs">
-        <span class="font-bold text-slate-700">Tất cả ảnh của máy:</span>
-        <span id="galleryPhotoCount" class="text-slate-400 font-mono">0 ảnh</span>
-      </div>
-      <div id="galleryPhotoGrid" class="grid grid-cols-3 gap-2 overflow-y-auto max-h-[50vh] pr-1"></div>
-
-      <div class="pt-3 border-t mt-3 flex justify-end">
-        <button onclick="closePhonePhotoGallery()" class="px-4 py-1.5 rounded-lg bg-slate-800 text-white font-semibold text-xs">Đóng</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 7: LIGHTBOX PHÓNG TO ẢNH THIẾT BỊ (FULL MÀN) -->
-  <div id="lightboxModal" onclick="if(event.target === this) closeLightbox()" class="fixed inset-0 bg-black/95 backdrop-blur-md z-[120] flex flex-col items-center justify-center p-2 sm:p-4 hidden">
-    <button id="lightboxManageBtn" onclick="openGalleryFromLightbox()" class="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-1.5 transition z-10 hidden" title="Thêm hoặc xóa ảnh">
-      <i class="ph ph-images"></i> Quản lý ảnh
-    </button>
-    <button onclick="closeLightbox()" class="absolute top-3 right-3 sm:top-4 sm:right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl flex items-center justify-center transition z-10" title="Đóng (Esc)">
-      <i class="ph ph-x"></i>
-    </button>
-    <div onclick="if(event.target === this) closeLightbox()" class="w-full flex-1 min-h-0 flex items-center justify-center relative">
-      <button id="lightboxPrevBtn" onclick="stepLightbox(-1)" class="absolute left-1 sm:left-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 text-white text-xl flex items-center justify-center transition z-10 hidden" title="Ảnh trước">
-        <i class="ph ph-caret-left"></i>
-      </button>
-      <img id="lightboxImg" src="" alt="Ảnh thiết bị" class="max-w-[96vw] max-h-[86vh] w-auto h-auto object-contain rounded-lg shadow-2xl select-none">
-      <button id="lightboxNextBtn" onclick="stepLightbox(1)" class="absolute right-1 sm:right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 text-white text-xl flex items-center justify-center transition z-10 hidden" title="Ảnh sau">
-        <i class="ph ph-caret-right"></i>
-      </button>
-    </div>
-    <div id="lightboxThumbnails" class="shrink-0 flex items-center gap-2 mt-2 overflow-x-auto p-1 max-w-[96vw]"></div>
   </div>
 
   <!-- MODAL QUẢN LÝ KHO LƯU TRỮ (PHONE & LAPTOP) -->
@@ -3758,6 +3697,29 @@
       console.warn("Lỗi đọc undo stack cache:", e);
     }
 
+    function stripPhotosFromList(list) {
+      if (!Array.isArray(list)) return false;
+      let removed = false;
+      list.forEach(item => {
+        if (item && Object.prototype.hasOwnProperty.call(item, 'photos')) {
+          delete item.photos;
+          removed = true;
+        }
+      });
+      return removed;
+    }
+
+    function stripAllItemPhotos() {
+      let removed = false;
+      removed = stripPhotosFromList(phoneOrders) || removed;
+      removed = stripPhotosFromList(phoneStock) || removed;
+      removed = stripPhotosFromList(phoneSold) || removed;
+      removed = stripPhotosFromList(lapOrders) || removed;
+      removed = stripPhotosFromList(lapStock) || removed;
+      removed = stripPhotosFromList(lapSold) || removed;
+      return removed;
+    }
+
     function cloneStateData() {
       return JSON.parse(JSON.stringify({
         phoneOrders,
@@ -3869,6 +3831,7 @@
       availableCapitalEntries = Array.isArray(data.availableCapitalEntries) ? data.availableCapitalEntries : [];
       expenses = data.expenses || [];
       customers = data.customers || [];
+      stripAllItemPhotos();
       lastCommittedData = cloneStateData();
 
       window.phoneOrders = phoneOrders;
@@ -4245,6 +4208,15 @@
           if (Array.isArray(parsed.availableCapitalEntries)) availableCapitalEntries = parsed.availableCapitalEntries;
           if (parsed.expenses) expenses = parsed.expenses;
           if (parsed.customers) customers = parsed.customers;
+          if (stripAllItemPhotos()) {
+            try {
+              localStorage.setItem('lee_shop_local_cache', JSON.stringify({
+                phoneOrders, phoneStock, phoneSold, freelancerJobs,
+                lapOrders, lapStock, lapSold, stockWarehouses, checkoutWarehouses, orderAccounts,
+                availableCapitalEntries, expenses, customers
+              }));
+            } catch (e) {}
+          }
           lastCommittedData = cloneStateData();
           refreshAllViews();
         }
@@ -4344,6 +4316,7 @@
             availableCapitalEntries = Array.isArray(data.availableCapitalEntries) ? data.availableCapitalEntries : [];
             expenses = Array.isArray(data.expenses) ? data.expenses : [];
             customers = Array.isArray(data.customers) ? data.customers : [];
+            const hadRemotePhotos = stripAllItemPhotos();
 
             window.phoneOrders = phoneOrders;
             window.phoneStock = phoneStock;
@@ -4371,6 +4344,9 @@
             lastCommittedData = cloneStateData();
             refreshAllViews();
             isRemoteUpdate = false;
+            if (hadRemotePhotos) {
+              saveAll(false);
+            }
           } else {
             // Lần đầu chạy chưa có dữ liệu trên RTDB: đẩy dữ liệu hiện tại lên
             addConsoleLog('INFO', `Phòng [${syncRoomId}] trống, tự động đẩy dữ liệu lên Cloud...`);
@@ -4437,6 +4413,7 @@
           availableCapitalEntries = Array.isArray(data.availableCapitalEntries) ? data.availableCapitalEntries : [];
           expenses = Array.isArray(data.expenses) ? data.expenses : [];
           customers = Array.isArray(data.customers) ? data.customers : [];
+          const hadFirestorePhotos = stripAllItemPhotos();
 
           window.phoneOrders = phoneOrders;
           window.phoneStock = phoneStock;
@@ -4454,12 +4431,16 @@
 
           refreshAllViews();
           updateCloudBadge('connected', 'Firestore Sync (Dự phòng)');
+          if (hadFirestorePhotos) {
+            saveAll(false);
+          }
         }
       });
     }
 
     // Lưu toàn bộ dữ liệu lên đám mây trực tuyến
     async function saveAll(recordHistory = true, actionTitle = 'Chỉnh sửa dữ liệu') {
+      stripAllItemPhotos();
       if (recordHistory && lastCommittedData) {
         const now = new Date();
         const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} - ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -7386,7 +7367,7 @@
       tbodyStock.innerHTML = groupedPhoneStock.length ? groupedPhoneStock.map(group => {
         const groupHeaderRow = `
           <tr class="bg-blue-50/60 border-y border-blue-100">
-            <td colspan="15" class="px-3 py-1.5">
+            <td colspan="14" class="px-3 py-1.5">
               <div class="flex items-center justify-between gap-2 text-[11px]">
                 <div class="flex items-center gap-2">
                   <span class="font-extrabold text-blue-800">${escapeHtmlAttr(group.name)}</span>
@@ -7399,23 +7380,8 @@
         `;
         const itemRows = group.items.map(item => {
         const total = (Number(item.costVnd) || 0) + (Number(item.shippingFee) || 0);
-        const photoCount = item.photos ? item.photos.length : 0;
         return `
           <tr class="hover:bg-slate-50 transition border-b border-slate-100">
-            <td class="px-3 py-2 text-center">
-              ${photoCount > 0 ? `
-                <div class="relative inline-block group cursor-pointer" onclick="openLightbox('${item.id}', 'phone')" title="Bấm để phóng to ảnh">
-                  <img src="${item.photos[0]}" class="w-9 h-9 rounded-lg object-cover mx-auto border border-slate-200 group-hover:opacity-85 shadow-sm transition">
-                  <span class="absolute -top-1 -right-1.5 px-1 py-0.2 bg-blue-600 text-white text-[9px] font-bold rounded-full border border-white">
-                    ${photoCount}
-                  </span>
-                </div>
-              ` : `
-                <button onclick="openPhonePhotoGallery('${item.id}')" class="px-2 py-1 rounded border border-dashed border-slate-300 text-slate-500 hover:text-blue-600 hover:border-blue-400 text-[10px] font-semibold flex items-center gap-1 mx-auto transition">
-                  <i class="ph ph-plus-circle"></i> + Ảnh
-                </button>
-              `}
-            </td>
             <td class="px-3 py-2 cursor-pointer" onclick="openChangeWhModal('phone', '${item.id}')">
               <div class="font-bold text-blue-700 hover:underline flex items-center gap-1">
                 ${item.warehouse || FIXED_STOCK_WAREHOUSE} <i class="ph ph-pencil-simple text-xs"></i>
@@ -7462,7 +7428,7 @@
         `;
         }).join('');
         return groupHeaderRow + itemRows;
-      }).join('') : `<tr><td colspan="15" class="py-6 text-center text-slate-400">Không có máy tồn kho nào</td></tr>`;
+      }).join('') : `<tr><td colspan="14" class="py-6 text-center text-slate-400">Không có máy tồn kho nào</td></tr>`;
 
       // 4. Bảng Sheet 3: Phone Đã Bán
       const tbodySold = document.getElementById('tbodyPhoneSold');
@@ -7662,7 +7628,7 @@
       tbodyStock.innerHTML = groupedLapStock.length ? groupedLapStock.map(group => {
         const groupHeaderRow = `
           <tr class="bg-indigo-50/60 border-y border-indigo-100">
-            <td colspan="12" class="px-3 py-1.5">
+            <td colspan="11" class="px-3 py-1.5">
               <div class="flex items-center justify-between gap-2 text-[11px]">
                 <div class="flex items-center gap-2">
                   <span class="font-extrabold text-indigo-800">${escapeHtmlAttr(group.name)}</span>
@@ -7675,23 +7641,8 @@
         `;
         const itemRows = group.items.map(item => {
         const total = (Number(item.costVnd) || 0) + (Number(item.shippingFee) || 0);
-        const photoCount = item.photos ? item.photos.length : 0;
         return `
           <tr class="hover:bg-slate-50 transition border-b border-slate-100">
-            <td class="px-3 py-2 text-center">
-              ${photoCount > 0 ? `
-                <div class="relative inline-block group cursor-pointer" onclick="openLightbox('${item.id}', 'lap')" title="Bấm để phóng to ảnh">
-                  <img src="${item.photos[0]}" class="w-9 h-9 rounded-lg object-cover mx-auto border border-slate-200 group-hover:opacity-85 shadow-sm transition">
-                  <span class="absolute -top-1 -right-1.5 px-1 py-0.2 bg-indigo-600 text-white text-[9px] font-bold rounded-full border border-white">
-                    ${photoCount}
-                  </span>
-                </div>
-              ` : `
-                <button onclick="openLapPhotoGallery('${item.id}')" class="px-2 py-1 rounded border border-dashed border-slate-300 text-slate-500 hover:text-indigo-600 hover:border-indigo-400 text-[10px] font-semibold flex items-center gap-1 mx-auto transition">
-                  <i class="ph ph-plus-circle"></i> + Ảnh
-                </button>
-              `}
-            </td>
             <td class="px-3 py-2 cursor-pointer" onclick="openChangeWhModal('lap', '${item.id}')">
               <div class="font-bold text-indigo-700 hover:underline flex items-center gap-1">
                 ${item.warehouse || FIXED_STOCK_WAREHOUSE} <i class="ph ph-pencil-simple text-xs"></i>
@@ -7735,7 +7686,7 @@
         `;
         }).join('');
         return groupHeaderRow + itemRows;
-      }).join('') : `<tr><td colspan="12" class="py-6 text-center text-slate-400">Không có thiết bị tồn kho</td></tr>`;
+      }).join('') : `<tr><td colspan="11" class="py-6 text-center text-slate-400">Không có thiết bị tồn kho</td></tr>`;
 
       // 4. Sheet 3: Đã Bán Lap
       const tbodySold = document.getElementById('tbodyLapSold');
@@ -8936,7 +8887,6 @@
       document.getElementById('checkinItemTitle').textContent = `${item.name} (Đơn: ${item.order})`;
       document.getElementById('checkinShippingFee').value = '';
       document.getElementById('checkinImei').value = '';
-      document.getElementById('checkinPhotoFile').value = '';
       populateStockWarehouseDropdowns();
       document.getElementById('checkinWarehouseSelect').value = FIXED_STOCK_WAREHOUSE;
 
@@ -8971,16 +8921,6 @@
         const shippingFee = parseVndInput(document.getElementById('checkinShippingFee').value);
         const imei = formatImeiInputElement(document.getElementById('checkinImei'));
 
-        // Xử lý nén ảnh
-        const files = document.getElementById('checkinPhotoFile').files;
-        const photos = [];
-        for (let f of files) {
-          try {
-            const base64 = await readFileAsBase64(f);
-            photos.push(base64);
-          } catch (err) {}
-        }
-
         const todayStr = getLocalTodayVn();
         const stockItem = {
           ...item,
@@ -8989,7 +8929,6 @@
           warehouse,
           shippingFee,
           imei,
-          photos,
           checkinDate: todayStr
         };
 
@@ -9011,16 +8950,6 @@
         showToast(`Đã đưa "${item.name}" vào ${warehouse} thành công!`);
       });
     }
-
-    function readFileAsBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => resolve(e.target.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
 
     // ==================== XỬ LÝ ĐỔI KHO LƯU TRỮ TRÊN BẢNG ====================
     window.openChangeWhModal = function(type, id) {
@@ -9259,27 +9188,6 @@
       const item = list.find(i => i.id === id);
       if (!item) return;
 
-      const photos = item.photos || [];
-      const photosHtml = photos.length ? `
-        <div class="pt-2 border-t">
-          <div class="font-semibold text-slate-700 mb-1.5 flex items-center justify-between gap-2">
-            <span><i class="ph ph-images text-indigo-600"></i> Ảnh máy đã lưu (${photos.length}):</span>
-            <button type="button" onclick="copyDetailItemPhotos('${id}', '${type}', 'sold')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer" title="Sao chép toàn bộ ảnh của máy này">
-              <i class="ph ph-copy"></i> Sao chép ảnh
-            </button>
-          </div>
-          <div class="grid grid-cols-4 gap-1.5">
-            ${photos.map((p, idx) => `
-              <img src="${p}" onclick="openLightboxFromDetail('${id}', '${type}', 'sold', ${idx})" class="w-full h-14 object-cover rounded-lg border border-slate-200 cursor-pointer hover:opacity-85 shadow-sm transition">
-            `).join('')}
-          </div>
-        </div>
-      ` : `
-        <div class="pt-2 border-t text-slate-400 text-[11px] flex items-center gap-1">
-          <i class="ph ph-image"></i> Chưa có ảnh nào được lưu cho máy này.
-        </div>
-      `;
-
       const content = document.getElementById('detailContent');
       content.innerHTML = `
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Thiết bị:</span><span class="font-bold text-slate-800">${item.name}</span></div>
@@ -9295,7 +9203,6 @@
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Thẻ thanh toán:</span><span class="font-mono text-indigo-700">${item.card || '--'}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Tracking US:</span><span class="font-mono text-slate-600">${item.tracking || '--'}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Kho xuất bán:</span><span class="font-semibold text-emerald-700">${item.warehouse || FIXED_STOCK_WAREHOUSE}</span></div>
-        ${photosHtml}
       `;
       document.getElementById('detailModal').classList.remove('hidden');
     };
@@ -9842,32 +9749,11 @@
     });
 
 
-    // ==================== XEM CHI TIẾT GỐC & LIGHTBOX ====================
+    // ==================== XEM CHI TIẾT GỐC ====================
     window.openDetailModal = function(type, id) {
       const list = type === 'phone' ? phoneStock : lapStock;
       const item = list.find(i => i.id === id);
       if (!item) return;
-
-      const photos = item.photos || [];
-      const photosHtml = photos.length ? `
-        <div class="pt-2 border-t">
-          <div class="font-semibold text-slate-700 mb-1.5 flex items-center justify-between gap-2">
-            <span><i class="ph ph-images text-indigo-600"></i> Ảnh máy đã lưu (${photos.length}):</span>
-            <button type="button" onclick="copyDetailItemPhotos('${id}', '${type}', 'stock')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer" title="Sao chép toàn bộ ảnh của máy này">
-              <i class="ph ph-copy"></i> Sao chép ảnh
-            </button>
-          </div>
-          <div class="grid grid-cols-4 gap-1.5">
-            ${photos.map((p, idx) => `
-              <img src="${p}" onclick="openLightboxFromDetail('${id}', '${type}', 'stock', ${idx})" class="w-full h-14 object-cover rounded-lg border border-slate-200 cursor-pointer hover:opacity-85 shadow-sm transition">
-            `).join('')}
-          </div>
-        </div>
-      ` : `
-        <div class="pt-2 border-t text-slate-400 text-[11px] flex items-center gap-1">
-          <i class="ph ph-image"></i> Chưa có ảnh nào được lưu cho máy này.
-        </div>
-      `;
 
       const content = document.getElementById('detailContent');
       content.innerHTML = `
@@ -9879,259 +9765,11 @@
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Tracking US:</span><span class="font-bold text-blue-600">${item.tracking || '--'}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Ngày đặt ban đầu:</span><span class="font-medium">${item.date}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Vị trí kho hiện tại:</span><span class="font-bold text-emerald-700">${item.warehouse || FIXED_STOCK_WAREHOUSE}</span></div>
-        ${photosHtml}
       `;
       document.getElementById('detailModal').classList.remove('hidden');
     };
 
-    let lightboxPhotos = [];
-    let lightboxIndex = 0;
-    let lightboxContext = null;
-
-    function renderLightboxView() {
-      if (!lightboxPhotos.length) return;
-      if (lightboxIndex < 0) lightboxIndex = lightboxPhotos.length - 1;
-      if (lightboxIndex >= lightboxPhotos.length) lightboxIndex = 0;
-
-      const mainImg = document.getElementById('lightboxImg');
-      mainImg.src = lightboxPhotos[lightboxIndex];
-
-      const prevBtn = document.getElementById('lightboxPrevBtn');
-      const nextBtn = document.getElementById('lightboxNextBtn');
-      const showNav = lightboxPhotos.length > 1;
-      if (prevBtn) prevBtn.classList.toggle('hidden', !showNav);
-      if (nextBtn) nextBtn.classList.toggle('hidden', !showNav);
-
-      const manageBtn = document.getElementById('lightboxManageBtn');
-      if (manageBtn) manageBtn.classList.toggle('hidden', !(lightboxContext && lightboxContext.canManage));
-
-      const thumbDiv = document.getElementById('lightboxThumbnails');
-      thumbDiv.innerHTML = showNav ? lightboxPhotos.map((p, i) => `
-        <img onclick="setLightboxIndex(${i})" src="${p}" class="w-12 h-12 object-cover rounded-lg border-2 ${i === lightboxIndex ? 'border-blue-500 scale-105' : 'border-white/40 opacity-75'} cursor-pointer hover:opacity-100 hover:border-white transition shrink-0">
-      `).join('') : '';
-    }
-
-    window.setLightboxIndex = function(idx) {
-      lightboxIndex = idx;
-      renderLightboxView();
-    };
-
-    window.stepLightbox = function(delta) {
-      if (lightboxPhotos.length <= 1) return;
-      lightboxIndex += delta;
-      renderLightboxView();
-    };
-
-    window.openGalleryFromLightbox = function() {
-      if (!lightboxContext || !lightboxContext.canManage) return;
-      const { id, type } = lightboxContext;
-      closeLightbox();
-      if (type === 'phone') openPhonePhotoGallery(id);
-      else openLapPhotoGallery(id);
-    };
-
-    window.openLightboxFromDetail = function(id, type, status, idx) {
-      let list;
-      if (status === 'sold') list = type === 'phone' ? phoneSold : lapSold;
-      else list = type === 'phone' ? phoneStock : lapStock;
-
-      const item = list.find(i => i.id === id);
-      if (!item || !item.photos || !item.photos.length) return;
-
-      lightboxPhotos = item.photos;
-      lightboxIndex = idx || 0;
-      lightboxContext = { id, type, canManage: status !== 'sold' };
-      renderLightboxView();
-      document.getElementById('lightboxModal').classList.remove('hidden');
-    };
-
     window.closeDetailModal = () => document.getElementById('detailModal').classList.add('hidden');
-
-    window.openLightbox = function(id, type) {
-      const list = type === 'phone' ? phoneStock : lapStock;
-      const item = list.find(i => i.id === id);
-      if (!item || !item.photos || !item.photos.length) return;
-
-      lightboxPhotos = item.photos;
-      lightboxIndex = 0;
-      lightboxContext = { id, type, canManage: true };
-      renderLightboxView();
-      document.getElementById('lightboxModal').classList.remove('hidden');
-    };
-
-    window.closeLightbox = () => document.getElementById('lightboxModal').classList.add('hidden');
-
-    // ==================== QUẢN LÝ KHO LƯU TRỮ ẢNH MÁY IPHONE ====================
-    let copiedDetailPhotos = [];
-
-    async function imageSrcToPngBlob(src) {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = reject;
-        img.src = src;
-      });
-      const canvas = document.createElement('canvas');
-      canvas.width = img.naturalWidth || img.width;
-      canvas.height = img.naturalHeight || img.height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      return await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-    }
-
-    window.copyDetailItemPhotos = async function(id, type, status = 'stock') {
-      const list = status === 'sold'
-        ? (type === 'phone' ? phoneSold : lapSold)
-        : (type === 'phone' ? phoneStock : lapStock);
-      const item = list.find(i => i.id === id);
-      if (!item || !item.photos || !item.photos.length) {
-        showToast('Máy này chưa có ảnh để sao chép!', 'error');
-        return;
-      }
-      copiedDetailPhotos = [...item.photos];
-
-      let clipboardCopied = false;
-      if (navigator.clipboard && window.ClipboardItem) {
-        try {
-          const blobs = await Promise.all(item.photos.map(p => imageSrcToPngBlob(p)));
-          const validBlobs = blobs.filter(Boolean);
-          if (validBlobs.length === 1) {
-            await navigator.clipboard.write([new ClipboardItem({ 'image/png': validBlobs[0] })]);
-            clipboardCopied = true;
-          } else if (validBlobs.length > 1) {
-            try {
-              await navigator.clipboard.write(validBlobs.map(b => new ClipboardItem({ 'image/png': b })));
-              clipboardCopied = true;
-            } catch (multiErr) {
-              await navigator.clipboard.write([new ClipboardItem({ 'image/png': validBlobs[0] })]);
-              clipboardCopied = true;
-            }
-          }
-        } catch (err) {
-          clipboardCopied = false;
-        }
-      }
-
-      if (clipboardCopied) {
-        showToast(`Đã sao chép toàn bộ ${item.photos.length} ảnh của máy!`);
-      } else {
-        showToast(`Đã lưu tạm ${item.photos.length} ảnh của máy để sao chép!`);
-      }
-    };
-
-    let currentGalleryPhoneId = null;
-    let currentGalleryType = 'phone';
-
-    window.openPhonePhotoGallery = function(id) {
-      currentGalleryType = 'phone';
-      currentGalleryPhoneId = id;
-      const item = phoneStock.find(i => i.id === id);
-      if (!item) return;
-
-      document.getElementById('galleryItemTitle').textContent = `${item.name} ${item.capacity} (${item.color}) - IMEI: ${item.imei || 'Chưa có'}`;
-      document.getElementById('galleryUploadInput').value = '';
-      renderPhonePhotoGalleryContent();
-      document.getElementById('phonePhotoGalleryModal').classList.remove('hidden');
-    };
-
-    window.openLapPhotoGallery = function(id) {
-      currentGalleryType = 'lap';
-      currentGalleryPhoneId = id;
-      const item = lapStock.find(i => i.id === id);
-      if (!item) return;
-
-      const extra = [item.size, item.color].filter(Boolean).join(' - ');
-      document.getElementById('galleryItemTitle').textContent = `${item.name}${extra ? ` (${extra})` : ''} - Serial/IMEI: ${item.imei || 'Chưa có'}`;
-      document.getElementById('galleryUploadInput').value = '';
-      renderPhonePhotoGalleryContent();
-      document.getElementById('phonePhotoGalleryModal').classList.remove('hidden');
-    };
-
-    window.closePhonePhotoGallery = function() {
-      document.getElementById('phonePhotoGalleryModal').classList.add('hidden');
-      currentGalleryPhoneId = null;
-    };
-
-    function renderPhonePhotoGalleryContent() {
-      if (!currentGalleryPhoneId) return;
-      const list = currentGalleryType === 'phone' ? phoneStock : lapStock;
-      const item = list.find(i => i.id === currentGalleryPhoneId);
-      if (!item) return;
-
-      const photos = item.photos || [];
-      document.getElementById('galleryPhotoCount').textContent = `${photos.length} ảnh`;
-      const grid = document.getElementById('galleryPhotoGrid');
-
-      if (!photos.length) {
-        grid.innerHTML = `<div class="col-span-3 py-8 text-center text-slate-400 text-xs">Chưa có ảnh nào trong kho lưu trữ của máy này. Hãy bấm chọn ảnh ở trên để tải thêm.</div>`;
-        return;
-      }
-
-      grid.innerHTML = photos.map((p, idx) => `
-        <div class="relative group rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-square">
-          <img src="${p}" onclick="openLightboxFromGallery(${idx})" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-200" title="Bấm để xem phóng to">
-          <button onclick="deletePhotoFromPhoneStock(${idx})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 text-white hover:bg-rose-600 flex items-center justify-center text-xs transition" title="Xóa ảnh này">
-            <i class="ph ph-trash"></i>
-          </button>
-        </div>
-      `).join('');
-    }
-
-    window.uploadMorePhotosToPhoneStock = async function() {
-      if (!currentGalleryPhoneId) return;
-      const list = currentGalleryType === 'phone' ? phoneStock : lapStock;
-      const item = list.find(i => i.id === currentGalleryPhoneId);
-      if (!item) return;
-
-      const files = document.getElementById('galleryUploadInput').files;
-      if (!files || !files.length) {
-        showToast('Vui lòng chọn hoặc chụp ảnh trước!', 'error');
-        return;
-      }
-
-      if (!item.photos) item.photos = [];
-      for (let f of files) {
-        try {
-          const base64 = await readFileAsBase64(f);
-          item.photos.push(base64);
-        } catch (err) {}
-      }
-
-      saveAll(true, `Thêm ảnh thiết bị: ${item.name}`);
-      if (currentGalleryType === 'phone') renderPhone();
-      else renderLap();
-      renderPhonePhotoGalleryContent();
-      document.getElementById('galleryUploadInput').value = '';
-      showToast('Đã thêm ảnh mới vào kho lưu trữ của máy thành công!');
-    };
-
-    window.deletePhotoFromPhoneStock = function(idx) {
-      if (!currentGalleryPhoneId) return;
-      const list = currentGalleryType === 'phone' ? phoneStock : lapStock;
-      const item = list.find(i => i.id === currentGalleryPhoneId);
-      if (!item || !item.photos) return;
-
-      item.photos.splice(idx, 1);
-      saveAll(true, `Xóa ảnh thiết bị: ${item.name}`);
-      if (currentGalleryType === 'phone') renderPhone();
-      else renderLap();
-      renderPhonePhotoGalleryContent();
-      showToast('Đã xóa ảnh khỏi kho lưu trữ!');
-    };
-
-    window.openLightboxFromGallery = function(idx) {
-      if (!currentGalleryPhoneId) return;
-      const list = currentGalleryType === 'phone' ? phoneStock : lapStock;
-      const item = list.find(i => i.id === currentGalleryPhoneId);
-      if (!item || !item.photos || !item.photos.length) return;
-
-      lightboxPhotos = item.photos;
-      lightboxIndex = idx || 0;
-      lightboxContext = { id: currentGalleryPhoneId, type: currentGalleryType, canManage: false };
-      renderLightboxView();
-      document.getElementById('lightboxModal').classList.remove('hidden');
-    };
 
     // ==================== XUẤT CSV & COPY CLIPBOARD ====================
     window.exportCsvCurrentSheet = function() {
@@ -11123,8 +10761,6 @@ function jsonOut(obj, cb) {
       editPhoneOrderModal: () => window.closeEditPhoneOrderModal?.(),
       editLapOrderModal: () => window.closeEditLapOrderModal?.(),
       editImeiModal: () => window.closeEditImeiModal?.(),
-      phonePhotoGalleryModal: () => window.closePhonePhotoGallery?.(),
-      lightboxModal: () => window.closeLightbox?.(),
       stockWarehouseManagerModal: () => window.closeStockWarehouseManager?.(),
       checkoutWarehouseManagerModal: () => window.closeCheckoutWarehouseManager?.(),
       accountManagerModal: () => window.closeAccountManager?.(),
@@ -11292,7 +10928,6 @@ function jsonOut(obj, cb) {
     }
 
     const modalStackPriority = {
-      lightboxModal: 100,
       stockWarehouseManagerModal: 90,
       checkoutWarehouseManagerModal: 85,
       accountManagerModal: 86,
