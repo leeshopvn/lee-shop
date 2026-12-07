@@ -3212,7 +3212,7 @@
           </div>
           <div>
             <h3 class="font-bold text-sm text-slate-900">Quản Lý Vốn Đang Có</h3>
-            <p class="text-[11px] text-slate-500">Tự động cộng vào Tổng Vốn Cam Kết Lưu Động</p>
+            <p class="text-[11px] text-slate-500">Tự động trừ Cost VNĐ khi mua Order/Checkout &amp; cộng khi thu tiền</p>
           </div>
         </div>
         <button type="button" onclick="closeAvailableCapitalModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="ph ph-x text-lg"></i></button>
@@ -3718,6 +3718,47 @@
       removed = stripPhotosFromList(lapStock) || removed;
       removed = stripPhotosFromList(lapSold) || removed;
       return removed;
+    }
+
+    function adjustAvailableCapital(deltaAmount) {
+      const delta = Math.round(Number(deltaAmount) || 0);
+      if (!delta) return;
+      if (!Array.isArray(availableCapitalEntries)) availableCapitalEntries = [];
+      const todayStr = getLocalTodayVn();
+
+      if (availableCapitalEntries.length === 0) {
+        availableCapitalEntries.unshift({
+          id: 'CAP-' + Date.now(),
+          name: 'Vốn đang có',
+          amount: delta,
+          date: todayStr
+        });
+        window.availableCapitalEntries = availableCapitalEntries;
+        return;
+      }
+
+      if (delta > 0) {
+        const cur = parseVndInput(availableCapitalEntries[0].amount) || 0;
+        availableCapitalEntries[0].amount = cur + delta;
+        availableCapitalEntries[0].date = todayStr;
+      } else {
+        let remainingToDeduct = Math.abs(delta);
+        for (let i = 0; i < availableCapitalEntries.length && remainingToDeduct > 0; i++) {
+          const cur = parseVndInput(availableCapitalEntries[i].amount) || 0;
+          if (cur > 0) {
+            const take = Math.min(cur, remainingToDeduct);
+            availableCapitalEntries[i].amount = cur - take;
+            availableCapitalEntries[i].date = todayStr;
+            remainingToDeduct -= take;
+          }
+        }
+        if (remainingToDeduct > 0) {
+          const cur0 = parseVndInput(availableCapitalEntries[0].amount) || 0;
+          availableCapitalEntries[0].amount = cur0 - remainingToDeduct;
+          availableCapitalEntries[0].date = todayStr;
+        }
+      }
+      window.availableCapitalEntries = availableCapitalEntries;
     }
 
     function cloneStateData() {
@@ -6295,6 +6336,10 @@
           item.originalRevenue = item.revenue;
         }
 
+        if (refundAmt > 0) {
+          adjustAvailableCapital(refundAmt);
+        }
+        item.capitalDeducted = 0;
         item.orderStatus = 'đã hoàn xong';
         item.revenue = 0;
         item.profit = 0;
@@ -6401,6 +6446,7 @@
         const profit = isRefundPendingNew ? 0 : (costVnd !== null ? (revenue - costVnd) : null);
         const isBankedOrChecked = spend === 'đã bank' || spend === 'đã check';
 
+        const initialCapitalDeducted = (!isRefundPendingNew && costVnd > 0) ? costVnd : 0;
         const newJob = {
           id: 'CO-' + Date.now(),
           date: formattedDate,
@@ -6413,6 +6459,7 @@
           usd: usd,
           rate: rate,
           costVnd: costVnd,
+          capitalDeducted: initialCapitalDeducted,
           card: document.getElementById('freeCard').value.trim(),
           spend: spend,
           orderStatus: orderStatus,
@@ -6423,6 +6470,9 @@
         };
 
         recordStateForUndo(`Lên đơn Checkout: ${newJob.order}`);
+        if (initialCapitalDeducted > 0) {
+          adjustAvailableCapital(-initialCapitalDeducted);
+        }
         freelancerJobs.unshift(newJob);
         saveAll(false);
         updateCheckoutMonthFilterOptions();
@@ -6465,6 +6515,10 @@
 
         recordStateForUndo(`Nhập ${quantity} máy iPhone: ${phoneNameVal}`);
 
+        if (costVndPerUnit > 0) {
+          adjustAvailableCapital(-(costVndPerUnit * quantity));
+        }
+
         for (let i = 0; i < quantity; i++) {
           const newPhone = {
             id: 'PO-' + Date.now() + '-' + i,
@@ -6480,6 +6534,7 @@
             usd: usd,
             rate: rate,
             costVnd: costVndPerUnit,
+            capitalDeducted: costVndPerUnit,
             card: cardVal,
             warehouse: document.getElementById('pWarehouse')?.value || '',
             spend: 'chưa bank',
@@ -6491,6 +6546,7 @@
 
         saveAll(false);
         renderPhone();
+        renderSummary();
 
         const pDateResetEl = document.getElementById('pDate');
         if (pDateResetEl) { pDateResetEl.value = getLocalTodayIso(); delete pDateResetEl.dataset.userModified; updatePhonePeriod(); }
@@ -6525,6 +6581,10 @@
 
         recordStateForUndo(`Nhập ${quantity} đơn Laptop: ${lapNameVal}`);
 
+        if (costVndPerUnit > 0) {
+          adjustAvailableCapital(-(costVndPerUnit * quantity));
+        }
+
         for (let i = 0; i < quantity; i++) {
           const newLap = {
             id: 'LO-' + Date.now() + '-' + i,
@@ -6538,6 +6598,7 @@
             usd: usd,
             rate: rate,
             costVnd: costVndPerUnit,
+            capitalDeducted: costVndPerUnit,
             card: document.getElementById('lCard').value.trim(),
             warehouse: document.getElementById('lWarehouse')?.value || '',
             spend: 'chưa bank',
@@ -6549,6 +6610,7 @@
 
         saveAll(false);
         renderLap();
+        renderSummary();
 
         const lDateResetEl = document.getElementById('lDate');
         if (lDateResetEl) { lDateResetEl.value = getLocalTodayIso(); delete lDateResetEl.dataset.userModified; }
@@ -6795,6 +6857,10 @@
         const item = freelancerJobs.find(i => i.id === id);
         if (!item) return;
 
+        const prevCoDeducted = item.capitalDeducted !== undefined
+          ? (Number(item.capitalDeducted) || 0)
+          : (isCheckoutOrderRefundState(item) ? 0 : (Number(item.costVnd) || 0));
+
         item.date = document.getElementById('editCoDate').value.trim();
         item.acc = document.getElementById('editCoAcc').value.trim();
         item.order = document.getElementById('editCoOrder').value.trim();
@@ -6879,6 +6945,13 @@
             item.profit = null;
           }
         }
+
+        const targetCoDeducted = isCheckoutOrderRefundState(item) ? 0 : (Number(item.costVnd) || 0);
+        const coCostDiff = targetCoDeducted - prevCoDeducted;
+        if (coCostDiff !== 0) {
+          adjustAvailableCapital(-coCostDiff);
+        }
+        item.capitalDeducted = targetCoDeducted;
 
         saveAll(true, `Sửa đơn Checkout: ${item.order}`);
         updateCheckoutMonthFilterOptions();
@@ -8398,7 +8471,10 @@
         .reduce((s, item) => s + (parseVndInput(item.amount) || 0), 0);
 
       const kpiAvailCapEl = document.getElementById('sumKpiAvailableCapital');
-      if (kpiAvailCapEl) kpiAvailCapEl.textContent = formatVnd(totalAvailableCapital);
+      if (kpiAvailCapEl) {
+        kpiAvailCapEl.textContent = formatVnd(totalAvailableCapital);
+        kpiAvailCapEl.className = `text-lg font-extrabold ${totalAvailableCapital < 0 ? 'text-rose-600' : 'text-sky-700'}`;
+      }
       const kpiAvailCapSubEl = document.getElementById('sumKpiAvailableCapitalSub');
       if (kpiAvailCapSubEl) {
         const latestDate = availableCapitalEntries.length ? (availableCapitalEntries[0].date || '--') : '--';
@@ -8408,7 +8484,10 @@
       if (btnQuickClearAvail) btnQuickClearAvail.classList.toggle('hidden', availableCapitalEntries.length === 0);
 
       const availInCapEl = document.getElementById('sumAvailableCapitalBreakdown');
-      if (availInCapEl) availInCapEl.textContent = formatVnd(totalAvailableCapital);
+      if (availInCapEl) {
+        availInCapEl.textContent = formatVnd(totalAvailableCapital);
+        availInCapEl.className = `font-bold ${totalAvailableCapital < 0 ? 'text-rose-600' : 'text-sky-700'}`;
+      }
 
       const totalAllDebt = totalRetailDebt + totalCheckoutDebt;
       const grandDebtEl = document.getElementById('sumDebtorGrandTotal');
@@ -8688,6 +8767,8 @@
         const item = phoneOrders.find(i => i.id === id);
         if (!item) return;
 
+        const prevPhoneCost = item.capitalDeducted !== undefined ? (Number(item.capitalDeducted) || 0) : (Number(item.costVnd) || 0);
+
         item.date = document.getElementById('editPhoneDate').value.trim();
         item.acc = document.getElementById('editPhoneAcc').value.trim();
         item.name = document.getElementById('editPhoneName').value;
@@ -8705,8 +8786,15 @@
         item.customStatus = document.getElementById('editPhoneCustomStatus').value.trim();
         item.link = document.getElementById('editPhoneLink')?.value.trim() || '';
 
+        const newPhoneCost = Number(item.costVnd) || 0;
+        if (newPhoneCost !== prevPhoneCost) {
+          adjustAvailableCapital(-(newPhoneCost - prevPhoneCost));
+        }
+        item.capitalDeducted = newPhoneCost;
+
         saveAll(true, `Sửa đơn iPhone: ${item.order}`);
         renderPhone();
+        renderSummary();
         closeEditPhoneOrderModal();
         showToast('Đã cập nhật thông tin đơn iPhone thành công!');
       });
@@ -8790,6 +8878,8 @@
         const item = lapOrders.find(i => i.id === id);
         if (!item) return;
 
+        const prevLapCost = item.capitalDeducted !== undefined ? (Number(item.capitalDeducted) || 0) : (Number(item.costVnd) || 0);
+
         item.date = document.getElementById('editLapDate').value.trim();
         item.acc = document.getElementById('editLapAcc')?.value.trim() || '';
         item.name = document.getElementById('editLapName').value.trim();
@@ -8805,8 +8895,15 @@
         item.customStatus = document.getElementById('editLapCustomStatus').value.trim();
         item.link = document.getElementById('editLapLink').value.trim();
 
+        const newLapCost = Number(item.costVnd) || 0;
+        if (newLapCost !== prevLapCost) {
+          adjustAvailableCapital(-(newLapCost - prevLapCost));
+        }
+        item.capitalDeducted = newLapCost;
+
         saveAll(true, `Sửa đơn Laptop: ${item.order}`);
         renderLap();
+        renderSummary();
         closeEditLapOrderModal();
         showToast('Đã cập nhật thông tin đơn Laptop thành công!');
       });
@@ -8839,11 +8936,24 @@
       }
 
       recordStateForUndo(delTitle, true);
-      if (target === 'phoneOrder') phoneOrders = phoneOrders.filter(i => i.id !== id);
+      if (target === 'phoneOrder') {
+        const it = phoneOrders.find(i => i.id === id);
+        if (it && Number(it.capitalDeducted) > 0) adjustAvailableCapital(Number(it.capitalDeducted));
+        phoneOrders = phoneOrders.filter(i => i.id !== id);
+      }
       else if (target === 'phoneStock') phoneStock = phoneStock.filter(i => i.id !== id);
       else if (target === 'phoneSold') phoneSold = phoneSold.filter(i => i.id !== id);
-      else if (target === 'freelancer') { freelancerJobs = freelancerJobs.filter(i => i.id !== id); renderFreelancer(); }
-      else if (target === 'lapOrder') lapOrders = lapOrders.filter(i => i.id !== id);
+      else if (target === 'freelancer') {
+        const it = freelancerJobs.find(i => i.id === id);
+        if (it && Number(it.capitalDeducted) > 0) adjustAvailableCapital(Number(it.capitalDeducted));
+        freelancerJobs = freelancerJobs.filter(i => i.id !== id);
+        renderFreelancer();
+      }
+      else if (target === 'lapOrder') {
+        const it = lapOrders.find(i => i.id === id);
+        if (it && Number(it.capitalDeducted) > 0) adjustAvailableCapital(Number(it.capitalDeducted));
+        lapOrders = lapOrders.filter(i => i.id !== id);
+      }
       else if (target === 'lapStock') lapStock = lapStock.filter(i => i.id !== id);
       else if (target === 'lapSold') lapSold = lapSold.filter(i => i.id !== id);
       saveAll(false);
@@ -9151,6 +9261,12 @@
           }
         }
 
+        let cashCollected = 0;
+        if (!custId && sellPrice > 0) {
+          cashCollected = sellPrice;
+          adjustAvailableCapital(cashCollected);
+        }
+
         const soldItem = {
           ...item,
           soldDate,
@@ -9158,7 +9274,8 @@
           totalCost,
           profit,
           customerName,
-          customerId: custId
+          customerId: custId,
+          ...(cashCollected > 0 ? { cashCollected } : {})
         };
 
         if (currentSellType === 'phone') {
@@ -9177,6 +9294,7 @@
 
         saveAll(true, `Xuất bán ${displayName} -> ${customerName}`);
         renderCustomers();
+        renderSummary();
         closeLapSellModal();
         showToast(`Đã xuất bán "${displayName}" cho "${customerName}" & tính vào công nợ!`);
       });
@@ -9327,6 +9445,11 @@
           }
         }
 
+        // 1b. Hoàn lại tiền mặt nếu là đơn bán trực tiếp cho Khách lẻ
+        if (Number(item.cashCollected) > 0) {
+          adjustAvailableCapital(-Number(item.cashCollected));
+        }
+
         // 2. Khôi phục lại trạng thái tồn kho (bỏ các trường đã bán)
         const restoredStockItem = { ...item };
         delete restoredStockItem.soldDate;
@@ -9334,6 +9457,7 @@
         delete restoredStockItem.profit;
         delete restoredStockItem.customerName;
         delete restoredStockItem.customerId;
+        delete restoredStockItem.cashCollected;
 
         if (revertType === 'phone') {
           phoneStock.unshift(restoredStockItem);
@@ -9687,13 +9811,18 @@
           id: 'DEBT-' + Date.now(),
           date: formattedDate,
           amount: amount,
+          capitalDeducted: amount > 0 ? amount : 0,
           reason: reason,
           tracking: tracking
         });
+        if (amount > 0) {
+          adjustAvailableCapital(-amount);
+        }
 
         saveAll(true, `Thêm nợ phát sinh (${c.name}): ${reason}`);
         populateCheckoutCustomerDropdowns();
         renderCustomers();
+        renderSummary();
         closeAddManualDebtModal();
         openCustomerHistoryModal(c.id);
         showToast(`Đã thêm khoản nợ ${formatVnd(amount)} cho khách "${c.name}"!`);
@@ -9705,9 +9834,13 @@
       if (!c || !c.manualDebts) return;
 
       const removed = c.manualDebts.splice(idx, 1)[0];
+      if (removed && Number(removed.capitalDeducted) > 0) {
+        adjustAvailableCapital(Number(removed.capitalDeducted));
+      }
       saveAll(true, `Xóa khoản nợ (${c.name}): ${removed.reason}`);
       populateCheckoutCustomerDropdowns();
       renderCustomers();
+      renderSummary();
       openCustomerHistoryModal(c.id);
       showToast(`Đã xóa khoản nợ "${removed.reason}"!`);
     };
@@ -9740,12 +9873,16 @@
 
       if (!c.payments) c.payments = [];
       c.payments.unshift({ amount, date: dateStr, note });
+      if (amount > 0) {
+        adjustAvailableCapital(amount);
+      }
 
       saveAll(true, `Thu tiền khách ${c.name}: ${formatVnd(amount)}`);
       populateCheckoutCustomerDropdowns();
       renderCustomers();
+      renderSummary();
       closePaymentModal();
-      showToast(`Đã thu ${formatVnd(amount)} từ khách ${c.name}!`);
+      showToast(`Đã thu ${formatVnd(amount)} từ khách ${c.name} & cộng vào Vốn đang có!`);
     });
 
 
