@@ -7935,6 +7935,9 @@
               <div class="flex items-center justify-between gap-2 text-[11px]">
                 <div class="flex items-center gap-2">
                   <span class="font-extrabold text-blue-800">${escapeHtmlAttr(group.name)}</span>
+                  <button type="button" data-copy-name="${escapeHtmlAttr(group.name)}" onclick="event.stopPropagation(); copyStockProductName(this)" title="Sao chép tên sản phẩm" class="p-1 rounded text-blue-600 hover:text-blue-800 hover:bg-blue-100/80 transition cursor-pointer">
+                    <i class="ph ph-copy text-xs"></i>
+                  </button>
                   <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold">${group.items.length} máy</span>
                 </div>
                 <span class="font-bold text-slate-700">Tổng vốn nhóm: <span class="text-blue-700">${formatVnd(group.totalCost)}</span></span>
@@ -7956,7 +7959,14 @@
             </td>
             <td class="px-3 py-2 font-mono text-slate-500">${item.checkinDate || item.date}</td>
             <td class="px-3 py-2 font-semibold text-slate-800">${escapeHtmlAttr(formatOrderAccountDisplay(item.acc))}</td>
-            <td class="px-3 py-2 font-bold text-slate-900">${item.name}</td>
+            <td class="px-3 py-2 font-bold text-slate-900">
+              <div class="flex items-center gap-1.5">
+                <span>${escapeHtmlAttr(item.name)}</span>
+                <button type="button" data-copy-name="${escapeHtmlAttr(item.name)}" onclick="event.stopPropagation(); copyStockProductName(this)" title="Sao chép tên sản phẩm" class="p-1 rounded text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer shrink-0">
+                  <i class="ph ph-copy text-xs"></i>
+                </button>
+              </div>
+            </td>
             <td class="px-3 py-2 text-slate-600">${item.capacity}</td>
             <td class="px-3 py-2">${item.color}</td>
             <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700">${item.status}</span></td>
@@ -8295,6 +8305,9 @@
               <div class="flex items-center justify-between gap-2 text-[11px]">
                 <div class="flex items-center gap-2">
                   <span class="font-extrabold text-indigo-800">${escapeHtmlAttr(group.name)}</span>
+                  <button type="button" data-copy-name="${escapeHtmlAttr(group.name)}" onclick="event.stopPropagation(); copyStockProductName(this)" title="Sao chép tên sản phẩm" class="p-1 rounded text-indigo-600 hover:text-indigo-800 hover:bg-indigo-100/80 transition cursor-pointer">
+                    <i class="ph ph-copy text-xs"></i>
+                  </button>
                   <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold">${group.items.length} máy</span>
                 </div>
                 <span class="font-bold text-slate-700">Tổng vốn nhóm: <span class="text-indigo-700">${formatVnd(group.totalCost)}</span></span>
@@ -10537,17 +10550,51 @@
     });
 
 
+    window.copyStockProductName = function(target) {
+      const text = typeof target === 'string'
+        ? target
+        : (target && target.getAttribute ? target.getAttribute('data-copy-name') : '');
+      const cleanText = String(text || '').trim();
+      if (!cleanText) {
+        showToast('Không có tên sản phẩm để sao chép!', 'error');
+        return;
+      }
+      const finishCopy = () => showToast(`Đã sao chép tên sản phẩm: ${cleanText}`);
+      const fallbackCopy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = cleanText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        finishCopy();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cleanText).then(finishCopy).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    };
+
     // ==================== XEM CHI TIẾT GỐC ====================
     window.openDetailModal = function(type, id) {
       const list = type === 'phone' ? phoneStock : lapStock;
       const item = list.find(i => i.id === id);
       if (!item) return;
 
+      const usdVal = Number(item.usd);
+      const usdDisplay = item.usd !== undefined && item.usd !== null && item.usd !== '' && !Number.isNaN(usdVal)
+        ? formatUsd(usdVal)
+        : '--';
+
       const content = document.getElementById('detailContent');
       content.innerHTML = `
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Thiết bị:</span><span class="font-bold text-slate-800">${item.name}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Serial / IMEI:</span><span class="font-mono font-bold text-slate-800">${item.imei || '--'}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Mã Order US:</span><span class="font-bold text-slate-800">${item.order}</span></div>
+        <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Giá USD khi order:</span><span class="font-bold text-emerald-700">${usdDisplay}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Tài khoản (acc):</span><span class="font-bold text-slate-800">${escapeHtmlAttr(formatOrderAccountDisplay(item.acc))}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Thẻ thanh toán (Card):</span><span class="font-bold text-indigo-700">${item.card || '--'}</span></div>
         <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Tracking US:</span><span class="font-bold text-blue-600">${item.tracking || '--'}</span></div>
