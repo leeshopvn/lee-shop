@@ -2659,6 +2659,50 @@
     </div>
   </div>
 
+  <!-- MODAL SỬA GIÁ BÁN & TÍNH LẠI LÃI LỖ -->
+  <div id="editSoldPriceModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-3 mb-3">
+        <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+          <i class="ph ph-pencil-simple text-blue-600 text-lg"></i>
+          Sửa Giá Bán & Tính Lại Lãi / Lỗ
+        </h3>
+        <button type="button" onclick="closeEditSoldPriceModal()" class="text-slate-400 hover:text-slate-600"><i class="ph ph-x"></i></button>
+      </div>
+      <form id="editSoldPriceForm" class="space-y-3 text-xs">
+        <input type="hidden" id="editSoldId">
+        <input type="hidden" id="editSoldType">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Thiết bị đã bán:</label>
+          <div id="editSoldItemName" class="font-bold text-slate-800 p-2 bg-slate-100 rounded-lg">--</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <div>
+            <span class="block text-[11px] text-slate-500">Tổng giá vốn:</span>
+            <span id="editSoldTotalCost" class="font-bold text-slate-900 font-mono">--</span>
+          </div>
+          <div class="text-right">
+            <span class="block text-[11px] text-slate-500">Giá bán hiện tại:</span>
+            <span id="editSoldOldPrice" class="font-bold text-slate-700 font-mono">--</span>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Giá bán mới (VNĐ) *</label>
+          <input type="text" inputmode="numeric" data-vnd-input="true" id="editSoldNewPrice" placeholder="vd: 9.500.000" required class="w-full px-3 py-2 border border-blue-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-200 font-bold text-blue-700 text-sm">
+        </div>
+        <div id="editSoldProfitPreviewBox" class="p-2.5 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center justify-between">
+          <span class="text-slate-700 font-semibold">Lãi / Lỗ sau cập nhật:</span>
+          <span id="editSoldProfitPreview" class="font-extrabold text-emerald-700 text-sm">0 đ</span>
+        </div>
+        <div id="editSoldSyncNote" class="text-[11px] text-slate-500 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100"></div>
+        <div class="pt-2 flex justify-end gap-2 border-t">
+          <button type="button" onclick="closeEditSoldPriceModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">Hủy</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700">Lưu & Tính Lại</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL XÁC NHẬN HOÀN TÁC TỪ TỒN KHO VỀ ĐƠN ĐANG ORDER -->
   <div id="revertStockToOrderModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
@@ -8023,14 +8067,22 @@
               </span>
             </td>
             <td class="px-3 py-2 text-right">${formatVnd(item.totalCost)}</td>
-            <td class="px-3 py-2 text-right font-bold text-blue-700">${formatVnd(item.soldPrice)}</td>
+            <td class="px-3 py-2 text-right font-bold text-blue-700">
+              <button onclick="openEditSoldPriceModal('phone', '${item.id}')" title="Bấm để sửa giá bán" class="inline-flex items-center gap-1 hover:underline">
+                ${formatVnd(item.soldPrice)}
+                <i class="ph ph-pencil-simple text-[11px] opacity-60"></i>
+              </button>
+            </td>
             <td class="px-3 py-2 text-right font-extrabold ${item.profit >= 0 ? 'text-emerald-700' : 'text-rose-700'}">
               ${item.profit >= 0 ? '+' : ''}${formatVnd(item.profit)}
             </td>
             <td class="px-3 py-2 text-center">
               ${item.link ? `<a href="${escapeHtmlAttr(normalizeExternalUrl(item.link))}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline"><i class="ph ph-link-simple text-base"></i></a>` : '--'}
             </td>
-            <td class="px-3 py-2 text-center space-x-1.5">
+            <td class="px-3 py-2 text-center space-x-1.5 whitespace-nowrap">
+              <button onclick="openEditSoldPriceModal('phone', '${item.id}')" title="Sửa giá bán & tính lại lãi lỗ" class="px-2 py-1 bg-blue-50 hover:bg-blue-100 rounded font-semibold text-[11px] text-blue-700 border border-blue-200 transition">
+                <i class="ph ph-pencil-simple"></i> Sửa giá
+              </button>
               <button onclick="openSoldDetailModal('phone', '${item.id}')" title="Xem chi tiết đơn bán" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded font-semibold text-[11px] text-slate-700 transition">
                 <i class="ph ph-eye"></i> Chi tiết
               </button>
@@ -8390,14 +8442,22 @@
             </span>
           </td>
           <td class="px-3 py-2 text-right">${formatVnd(item.totalCost)}</td>
-          <td class="px-3 py-2 text-right font-bold text-blue-700">${formatVnd(item.soldPrice)}</td>
+          <td class="px-3 py-2 text-right font-bold text-blue-700">
+            <button onclick="openEditSoldPriceModal('lap', '${item.id}')" title="Bấm để sửa giá bán" class="inline-flex items-center gap-1 hover:underline">
+              ${formatVnd(item.soldPrice)}
+              <i class="ph ph-pencil-simple text-[11px] opacity-60"></i>
+            </button>
+          </td>
           <td class="px-3 py-2 text-right font-extrabold ${item.profit >= 0 ? 'text-emerald-700' : 'text-rose-700'}">
             ${item.profit >= 0 ? '+' : ''}${formatVnd(item.profit)}
           </td>
           <td class="px-3 py-2 text-center">
             ${item.link ? `<a href="${item.link}" target="_blank" class="text-blue-600 hover:underline"><i class="ph ph-link-simple text-base"></i></a>` : '--'}
           </td>
-          <td class="px-3 py-2 text-center space-x-1.5">
+          <td class="px-3 py-2 text-center space-x-1.5 whitespace-nowrap">
+            <button onclick="openEditSoldPriceModal('lap', '${item.id}')" title="Sửa giá bán & tính lại lãi lỗ" class="px-2 py-1 bg-blue-50 hover:bg-blue-100 rounded font-semibold text-[11px] text-blue-700 border border-blue-200 transition">
+              <i class="ph ph-pencil-simple"></i> Sửa giá
+            </button>
             <button onclick="openSoldDetailModal('lap', '${item.id}')" title="Xem chi tiết đơn bán" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded font-semibold text-[11px] text-slate-700 transition">
               <i class="ph ph-eye"></i> Chi tiết
             </button>
@@ -9961,6 +10021,132 @@
         renderSummary();
         closeLapSellModal();
         showToast(`Đã xuất bán "${displayName}" cho "${customerName}" & tính vào công nợ!`);
+      });
+    }
+
+    // ==================== SỬA GIÁ BÁN & TÍNH LẠI LÃI LỖ ====================
+    function updateEditSoldProfitPreview(totalCostOverride) {
+      const id = document.getElementById('editSoldId').value;
+      const type = document.getElementById('editSoldType').value;
+      let totalCost = typeof totalCostOverride === 'number' ? totalCostOverride : 0;
+      if (typeof totalCostOverride !== 'number') {
+        const list = type === 'phone' ? phoneSold : lapSold;
+        const item = list.find(i => i.id === id);
+        if (item) {
+          totalCost = Number(item.totalCost) || ((Number(item.costVnd) || 0) + (Number(item.shippingFee) || 0));
+        }
+      }
+      const newPrice = parseVndInput(document.getElementById('editSoldNewPrice').value);
+      const profit = newPrice - totalCost;
+      const previewEl = document.getElementById('editSoldProfitPreview');
+      const boxEl = document.getElementById('editSoldProfitPreviewBox');
+      if (previewEl) {
+        previewEl.textContent = `${profit >= 0 ? '+' : ''}${formatVnd(profit)}`;
+        previewEl.className = `font-extrabold text-sm ${profit >= 0 ? 'text-emerald-700' : 'text-rose-700'}`;
+      }
+      if (boxEl) {
+        boxEl.className = `p-2.5 rounded-xl flex items-center justify-between border ${profit >= 0 ? 'bg-emerald-50 border-emerald-100' : 'bg-rose-50 border-rose-100'}`;
+      }
+    }
+
+    window.openEditSoldPriceModal = function(type, id) {
+      const list = type === 'phone' ? phoneSold : lapSold;
+      const item = list.find(i => i.id === id);
+      if (!item) return;
+
+      const totalCost = Number(item.totalCost) || ((Number(item.costVnd) || 0) + (Number(item.shippingFee) || 0));
+      const extra = type === 'phone'
+        ? [item.capacity, item.color].filter(Boolean).join(' - ')
+        : [item.size, item.color].filter(Boolean).join(' - ');
+
+      document.getElementById('editSoldId').value = id;
+      document.getElementById('editSoldType').value = type;
+      document.getElementById('editSoldItemName').textContent = `${item.name}${extra ? ` (${extra})` : ''}`;
+      document.getElementById('editSoldTotalCost').textContent = formatVnd(totalCost);
+      document.getElementById('editSoldOldPrice').textContent = formatVnd(item.soldPrice || 0);
+      const priceInput = document.getElementById('editSoldNewPrice');
+      priceInput.value = formatVndNumber(item.soldPrice || 0);
+
+      const noteEl = document.getElementById('editSoldSyncNote');
+      if (noteEl) {
+        if (item.customerId) {
+          noteEl.textContent = `Sẽ tự động cập nhật lại giá mua & công nợ của khách hàng "${item.customerName || ''}".`;
+        } else {
+          noteEl.textContent = 'Đơn Khách lẻ: sẽ tự động điều chỉnh phần chênh lệch vào Vốn khả dụng.';
+        }
+      }
+
+      updateEditSoldProfitPreview(totalCost);
+      document.getElementById('editSoldPriceModal').classList.remove('hidden');
+      setTimeout(() => {
+        priceInput.focus();
+        priceInput.select();
+      }, 30);
+    };
+
+    window.closeEditSoldPriceModal = function() {
+      const modal = document.getElementById('editSoldPriceModal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    const editSoldNewPriceEl = document.getElementById('editSoldNewPrice');
+    if (editSoldNewPriceEl) {
+      editSoldNewPriceEl.addEventListener('input', () => updateEditSoldProfitPreview());
+    }
+
+    const editSoldPriceFormEl = document.getElementById('editSoldPriceForm');
+    if (editSoldPriceFormEl) {
+      editSoldPriceFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editSoldId').value;
+        const type = document.getElementById('editSoldType').value;
+        const list = type === 'phone' ? phoneSold : lapSold;
+        const item = list.find(i => i.id === id);
+        if (!item) return;
+
+        const newPrice = parseVndInput(document.getElementById('editSoldNewPrice').value);
+        if (isNaN(newPrice) || newPrice < 0) {
+          showToast('Vui lòng nhập giá bán hợp lệ!');
+          return;
+        }
+
+        const oldPrice = Number(item.soldPrice) || 0;
+        const totalCost = Number(item.totalCost) || ((Number(item.costVnd) || 0) + (Number(item.shippingFee) || 0));
+
+        recordStateForUndo(`Sửa giá bán ${item.name}: ${formatVnd(oldPrice)} -> ${formatVnd(newPrice)}`);
+
+        item.totalCost = totalCost;
+        item.soldPrice = newPrice;
+        item.profit = newPrice - totalCost;
+
+        if (item.customerId) {
+          const cust = customers.find(c => c.id === item.customerId);
+          if (cust && Array.isArray(cust.purchases)) {
+            const pIdx = cust.purchases.findIndex(p => p.itemId === id || (p.name && p.name.includes(item.name) && Number(p.price) === oldPrice));
+            if (pIdx !== -1) {
+              cust.purchases[pIdx].price = newPrice;
+            }
+          }
+        } else {
+          const oldCash = Number(item.cashCollected) || 0;
+          const diff = newPrice - oldCash;
+          if (diff !== 0) {
+            adjustAvailableCapital(diff);
+          }
+          if (newPrice > 0) {
+            item.cashCollected = newPrice;
+          } else {
+            delete item.cashCollected;
+          }
+        }
+
+        saveAll(false);
+        renderPhone();
+        renderLap();
+        renderCustomers();
+        renderSummary();
+        closeEditSoldPriceModal();
+        showToast(`Đã sửa giá bán "${item.name}" thành ${formatVnd(newPrice)} và tính lại lãi/lỗ!`);
       });
     }
 
@@ -11617,6 +11803,7 @@ function jsonOut(obj, cb) {
       changeWhModal: () => window.closeChangeWhModal?.(),
       lapSellModal: () => window.closeLapSellModal?.(),
       detailModal: () => window.closeDetailModal?.(),
+      editSoldPriceModal: () => window.closeEditSoldPriceModal?.(),
       revertStockToOrderModal: () => window.closeRevertStockToOrderModal?.(),
       revertConfirmModal: () => window.closeRevertConfirmModal?.(),
       refundCompleteModal: () => window.closeRefundCompleteModal?.(),
