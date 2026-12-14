@@ -412,6 +412,7 @@
                 <th class="px-3 py-2.5">Seller</th>
                 <th class="px-3 py-2.5">Mã Order</th>
                 <th class="px-3 py-2.5 text-right">USD ($)</th>
+                <th class="px-3 py-2.5 text-right">Tỉ giá</th>
                 <th class="px-3 py-2.5 text-right">Cost VNĐ</th>
                 <th class="px-3 py-2.5">Card</th>
                 <th class="px-3 py-2.5">Spend</th>
@@ -1138,6 +1139,7 @@
                 <th class="px-3 py-2.5 text-center">SL</th>
                 <th class="px-3 py-2.5">Mã Order</th>
                 <th class="px-3 py-2.5 text-right">USD ($)</th>
+                <th class="px-3 py-2.5 text-right">Tỉ giá</th>
                 <th class="px-3 py-2.5 text-right">Cost VNĐ</th>
                 <th class="px-3 py-2.5">Card</th>
                 <th class="px-3 py-2.5">Spend</th>
@@ -6172,6 +6174,29 @@
       ).join('');
     }
 
+    function parseCheckoutDateMs(dateStr) {
+      if (!dateStr) return 0;
+      const str = String(dateStr).trim();
+      const vnParts = str.split('/');
+      if (vnParts.length === 3) {
+        const d = Number(vnParts[0]), m = Number(vnParts[1]), y = Number(vnParts[2]);
+        if (d && m && y) return new Date(y, m - 1, d).getTime();
+      }
+      const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (isoMatch) {
+        return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3])).getTime();
+      }
+      const t = Date.parse(str);
+      return Number.isNaN(t) ? 0 : t;
+    }
+
+    function sortCheckoutByDateDesc(list) {
+      return list
+        .map((item, idx) => ({ item, idx, dateMs: parseCheckoutDateMs(item.date) }))
+        .sort((a, b) => (b.dateMs - a.dateMs) || (a.idx - b.idx))
+        .map(entry => entry.item);
+    }
+
     function renderFreelancer() {
       const monthFilter = document.getElementById('filterCheckoutMonth') ? document.getElementById('filterCheckoutMonth').value : 'ALL';
       const search = (document.getElementById('searchFreelancer') ? document.getElementById('searchFreelancer').value : '').trim().toLowerCase();
@@ -6221,7 +6246,7 @@
           })
         : kpiActiveJobs;
 
-      const filteredActive = baseActiveForTable.filter(i => {
+      const filteredActive = sortCheckoutByDateDesc(baseActiveForTable.filter(i => {
         if (!search) return true;
         return (
           String(i.acc || '').toLowerCase().includes(search) ||
@@ -6233,7 +6258,7 @@
           String(i.warehouse || '').toLowerCase().includes(search) ||
           String(i.tracking || '').toLowerCase().includes(search)
         );
-      });
+      }));
 
       // 1. Cập nhật thẻ KPI CHỈ TÍNH TRÊN ĐƠN HIỆU LỰC (Loại bỏ đơn chờ hoàn tiền & đã hoàn xong)
       const kpiBillableJobs = kpiActiveJobs.filter(i => !isCheckoutOrderRefundState(i));
@@ -6374,7 +6399,7 @@
       if (refundTotalCostEl) refundTotalCostEl.textContent = formatVnd(totalRefundCost);
 
       const refundSearch = (document.getElementById('searchCheckoutRefund') ? document.getElementById('searchCheckoutRefund').value : '').trim().toLowerCase();
-      const searchedRefundJobs = refundSearch ? refundJobs.filter(i =>
+      const searchedRefundJobs = sortCheckoutByDateDesc(refundSearch ? refundJobs.filter(i =>
         String(i.acc || '').toLowerCase().includes(refundSearch) ||
         String(i.order || '').toLowerCase().includes(refundSearch) ||
         String(i.client || '').toLowerCase().includes(refundSearch) ||
@@ -6382,7 +6407,7 @@
         String(i.warehouse || '').toLowerCase().includes(refundSearch) ||
         String(i.card || '').toLowerCase().includes(refundSearch) ||
         String(i.subCard || '').toLowerCase().includes(refundSearch)
-      ) : refundJobs;
+      ) : refundJobs);
       if (tbodyRefund) {
         tbodyRefund.innerHTML = searchedRefundJobs.length ? searchedRefundJobs.map(item => `
           <tr class="hover:bg-amber-50/40 transition border-b border-slate-100">
@@ -6500,7 +6525,7 @@
               </td>
             </tr>
           `;
-          const groupRows = group.items.map(item => {
+          const groupRows = sortCheckoutByDateDesc(group.items).map(item => {
             const curTrackStatus = normalizeCheckoutTrackingStatus(item.trackingStatus);
             const trackMeta = getCheckoutTrackingStatusMeta(curTrackStatus);
             return `
@@ -7855,6 +7880,7 @@
       const renderPhoneOrderRow = (item) => {
         const curStatus = normalizeOrderStatus(item);
         const stMeta = getOrderStatusMeta(curStatus);
+        const displayRate = item.rate || (item.usd && item.costVnd ? Math.round(Number(item.costVnd) / Number(item.usd)) : 0);
         return `
         <tr class="hover:bg-slate-50 transition border-b border-slate-100">
           <td class="px-3 py-2 font-mono text-slate-500">${item.date}</td>
@@ -7867,6 +7893,7 @@
           <td class="px-3 py-2 text-slate-500">${item.seller}</td>
           <td class="px-3 py-2 font-mono font-medium text-slate-700">${item.order}</td>
           <td class="px-3 py-2 text-right font-mono text-rose-600">-${formatUsd(item.usd)}</td>
+          <td class="px-3 py-2 text-right font-mono text-slate-500">${displayRate ? Number(displayRate).toLocaleString('vi-VN') : '--'}</td>
           <td class="px-3 py-2 text-right font-bold text-rose-700">-${formatVnd(item.costVnd)}</td>
           <td class="px-3 py-2 font-mono text-slate-600">${item.card || '--'}</td>
           <td class="px-3 py-2 text-center">
@@ -7926,7 +7953,7 @@
           const groupVnd = groupItems.reduce((s, i) => s + (Number(i.costVnd) || 0), 0);
           const groupHeader = `
             <tr class="${meta.headerClass} border-y">
-              <td colspan="19" class="px-3 py-2">
+              <td colspan="20" class="px-3 py-2">
                 <div class="flex items-center justify-between gap-3">
                   <div class="flex items-center gap-2">
                     <i class="ph ${meta.icon} text-sm"></i>
@@ -7943,7 +7970,7 @@
           return groupHeader + groupItems.map(renderPhoneOrderRow).join('');
         }).join('');
       } else {
-        tbodyOrder.innerHTML = `<tr><td colspan="19" class="py-6 text-center text-slate-400">Không có đơn hàng nào</td></tr>`;
+        tbodyOrder.innerHTML = `<tr><td colspan="20" class="py-6 text-center text-slate-400">Không có đơn hàng nào</td></tr>`;
       }
 
       const tfootPhoneEl = document.getElementById('tfootPhoneOrder');
@@ -7954,7 +7981,7 @@
             <tr>
               <td colspan="9" class="px-3 py-2.5 text-right font-bold text-slate-600 uppercase text-[10px] tracking-wider">Tổng (${filteredOrders.length} đơn):</td>
               <td class="px-3 py-2.5 text-right font-mono font-extrabold text-blue-700"><button type="button" data-usd="${filteredPhoneUsdTotal}" data-usd-calc-trigger="1" onclick="openUsdCalcPopover(this)" title="Bấm để nhập công thức tính nhanh (VD: *0,88)" class="hover:underline cursor-pointer">${formatUsd(filteredPhoneUsdTotal)}</button></td>
-              <td colspan="9"></td>
+              <td colspan="10"></td>
             </tr>
           `;
         } else {
@@ -8169,6 +8196,7 @@
       const renderLapOrderRow = (item) => {
         const curStatus = normalizeOrderStatus(item);
         const stMeta = getOrderStatusMeta(curStatus);
+        const displayRate = item.rate || (item.usd && item.costVnd ? Math.round(Number(item.costVnd) / Number(item.usd)) : 0);
         return `
         <tr class="hover:bg-slate-50 transition border-b border-slate-100">
           <td class="px-3 py-2 font-mono text-slate-500">${item.date}</td>
@@ -8179,6 +8207,7 @@
           <td class="px-3 py-2 text-center font-bold text-indigo-700 bg-indigo-50/40">${item.quantity || 1}</td>
           <td class="px-3 py-2 font-mono font-medium text-slate-700">${item.order}</td>
           <td class="px-3 py-2 text-right font-mono text-rose-600">-${formatUsd(item.usd)}</td>
+          <td class="px-3 py-2 text-right font-mono text-slate-500">${displayRate ? Number(displayRate).toLocaleString('vi-VN') : '--'}</td>
           <td class="px-3 py-2 text-right font-bold text-rose-700">-${formatVnd(item.costVnd)}</td>
           <td class="px-3 py-2 font-mono text-slate-600">${item.card || '--'}</td>
           <td class="px-3 py-2 text-center">
@@ -8238,7 +8267,7 @@
           const groupVnd = groupItems.reduce((s, i) => s + (Number(i.costVnd) || 0), 0);
           const groupHeader = `
             <tr class="${meta.headerClass} border-y">
-              <td colspan="17" class="px-3 py-2">
+              <td colspan="18" class="px-3 py-2">
                 <div class="flex items-center justify-between gap-3">
                   <div class="flex items-center gap-2">
                     <i class="ph ${meta.icon} text-sm"></i>
@@ -8255,7 +8284,7 @@
           return groupHeader + groupItems.map(renderLapOrderRow).join('');
         }).join('');
       } else {
-        tbodyOrder.innerHTML = `<tr><td colspan="17" class="py-6 text-center text-slate-400">Không có đơn Laptop nào</td></tr>`;
+        tbodyOrder.innerHTML = `<tr><td colspan="18" class="py-6 text-center text-slate-400">Không có đơn Laptop nào</td></tr>`;
       }
 
       const tfootLapEl = document.getElementById('tfootLapOrder');
@@ -8266,7 +8295,7 @@
             <tr>
               <td colspan="7" class="px-3 py-2.5 text-right font-bold text-slate-600 uppercase text-[10px] tracking-wider">Tổng (${filteredLapOrders.length} đơn):</td>
               <td class="px-3 py-2.5 text-right font-mono font-extrabold text-indigo-700"><button type="button" data-usd="${filteredLapUsdTotal}" data-usd-calc-trigger="1" onclick="openUsdCalcPopover(this)" title="Bấm để nhập công thức tính nhanh (VD: *0,88)" class="hover:underline cursor-pointer">${formatUsd(filteredLapUsdTotal)}</button></td>
-              <td colspan="9"></td>
+              <td colspan="10"></td>
             </tr>
           `;
         } else {
