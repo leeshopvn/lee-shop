@@ -3814,16 +3814,122 @@
     const MAX_HISTORY = 100;
     let undoStack = [];
     let redoStack = [];
+    let _historyDirtyInSession = false;
+    let _pendingUndoIdx = -1;
+    let lastSentWriteId = '';
 
-    // Nạp lại lịch sử undo/redo từ localStorage nếu có sẵn (không mất khi F5)
+    // IndexedDB lưu trữ toàn bộ 100 bước undo/redo không bị giới hạn 5MB của localStorage
+    const HISTORY_IDB_NAME = 'lee_shop_history_db';
+    const HISTORY_IDB_STORE = 'history_stacks';
+    let _historyIdbPromise = null;
+
+    function openHistoryIdb() {
+      if (_historyIdbPromise) return _historyIdbPromise;
+      _historyIdbPromise = new Promise((resolve) => {
+        try {
+          if (typeof indexedDB === 'undefined') return resolve(null);
+          const req = indexedDB.open(HISTORY_IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const idb = req.result;
+            if (!idb.objectStoreNames.contains(HISTORY_IDB_STORE)) {
+              idb.createObjectStore(HISTORY_IDB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+      return _historyIdbPromise;
+    }
+
+    async function saveHistoryToIdb(uStack, rStack) {
+      try {
+        const idb = await openHistoryIdb();
+        if (!idb) return;
+        const tx = idb.transaction(HISTORY_IDB_STORE, 'readwrite');
+        const store = tx.objectStore(HISTORY_IDB_STORE);
+        store.put(JSON.parse(JSON.stringify(uStack || [])), 'undoStack');
+        store.put(JSON.parse(JSON.stringify(rStack || [])), 'redoStack');
+      } catch (e) {}
+    }
+
+    async function loadHistoryFromIdb() {
+      try {
+        const idb = await openHistoryIdb();
+        if (!idb) return null;
+        return await new Promise((resolve) => {
+          const tx = idb.transaction(HISTORY_IDB_STORE, 'readonly');
+          const store = tx.objectStore(HISTORY_IDB_STORE);
+          const reqU = store.get('undoStack');
+          const reqR = store.get('redoStack');
+          let uRes = null, rRes = null, done = 0;
+          const finish = () => {
+            done++;
+            if (done === 2) resolve({ undoStack: Array.isArray(uRes) ? uRes : null, redoStack: Array.isArray(rRes) ? rRes : null });
+          };
+          reqU.onsuccess = () => { uRes = reqU.result; finish(); };
+          reqU.onerror = () => finish();
+          reqR.onsuccess = () => { rRes = reqR.result; finish(); };
+          reqR.onerror = () => finish();
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Nạp lại lịch sử undo/redo từ localStorage trước (đồng bộ), sau đó bổ sung đầy đủ từ IndexedDB
     try {
       const cachedUndo = localStorage.getItem('lee_shop_undo_stack');
       const cachedRedo = localStorage.getItem('lee_shop_redo_stack');
-      if (cachedUndo) undoStack = JSON.parse(cachedUndo);
-      if (cachedRedo) redoStack = JSON.parse(cachedRedo);
+      if (cachedUndo) {
+        const parsedU = JSON.parse(cachedUndo);
+        if (Array.isArray(parsedU)) undoStack = parsedU.slice(-MAX_HISTORY);
+      }
+      if (cachedRedo) {
+        const parsedR = JSON.parse(cachedRedo);
+        if (Array.isArray(parsedR)) redoStack = parsedR.slice(-MAX_HISTORY);
+      }
     } catch (e) {
       console.warn("Lỗi đọc undo stack cache:", e);
     }
+
+    loadHistoryFromIdb().then((idbData) => {
+      if (!idbData || _historyDirtyInSession) return;
+      let changed = false;
+      if (Array.isArray(idbData.undoStack) && idbData.undoStack.length >= undoStack.length) {
+        undoStack = idbData.undoStack.slice(-MAX_HISTORY);
+        changed = true;
+      }
+      if (Array.isArray(idbData.redoStack) && idbData.redoStack.length >= redoStack.length) {
+        redoStack = idbData.redoStack.slice(-MAX_HISTORY);
+        changed = true;
+      }
+      if (changed && typeof updateUndoRedoButtons === 'function') {
+        updateUndoRedoButtons();
+      }
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'lee_shop_undo_stack' && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (Array.isArray(parsed)) {
+            undoStack = parsed.slice(-MAX_HISTORY);
+            if (typeof updateUndoRedoButtons === 'function') updateUndoRedoButtons();
+          }
+        } catch (err) {}
+      } else if (e.key === 'lee_shop_redo_stack') {
+        try {
+          const parsed = e.newValue ? JSON.parse(e.newValue) : [];
+          if (Array.isArray(parsed)) {
+            redoStack = parsed.slice(-MAX_HISTORY);
+            if (typeof updateUndoRedoButtons === 'function') updateUndoRedoButtons();
+          }
+        } catch (err) {}
+      }
+    });
 
     function stripPhotosFromList(list) {
       if (!Array.isArray(list)) return false;
@@ -3907,19 +4013,32 @@
 
     function persistUndoStacks() {
       try {
+        _historyDirtyInSession = true;
+        // 1. Lưu đầy đủ 100 bước vào IndexedDB (không bị cắt xén khi dữ liệu lớn)
+        saveHistoryToIdb(undoStack, redoStack);
+
+        // 2. Lưu bản sao dự phòng vào localStorage bằng bản copy cắt gọn nếu vượt 5MB (KHÔNG xóa mất stack trong RAM)
+        let lsUndo = undoStack.slice();
+        let lsRedo = redoStack.slice();
         let saved = false;
         while (!saved) {
           try {
-            localStorage.setItem('lee_shop_undo_stack', JSON.stringify(undoStack));
-            localStorage.setItem('lee_shop_redo_stack', JSON.stringify(redoStack));
+            localStorage.setItem('lee_shop_undo_stack', JSON.stringify(lsUndo));
+            localStorage.setItem('lee_shop_redo_stack', JSON.stringify(lsRedo));
             saved = true;
           } catch (quotaErr) {
-            if (redoStack.length > 0) {
-              redoStack.shift();
-            } else if (undoStack.length > 1) {
-              undoStack.shift();
+            if (lsRedo.length > 0) {
+              lsRedo.shift();
+            } else if (lsUndo.length > 1) {
+              lsUndo.shift();
             } else {
-              console.warn("Bộ nhớ localStorage đã đầy, không thể lưu thêm undo stack:", quotaErr);
+              try {
+                localStorage.removeItem('lee_shop_redo_stack');
+                if (lsUndo.length === 1) {
+                  localStorage.setItem('lee_shop_undo_stack', JSON.stringify(lsUndo));
+                }
+              } catch (e2) {}
+              console.warn("Bộ nhớ localStorage đã đầy, đã chuyển sang lưu đầy đủ trong IndexedDB:", quotaErr);
               break;
             }
           }
@@ -3948,11 +4067,15 @@
           const lastSnap = undoStack[undoStack.length - 1];
           const lastSnapData = JSON.stringify(lastSnap.data);
           const currentData = JSON.stringify(snap.data);
-          if (lastSnapData === currentData && lastSnap.actionTitle === actionTitle) return;
+          if (lastSnapData === currentData && lastSnap.actionTitle === actionTitle) {
+            _pendingUndoIdx = -1;
+            return;
+          }
         }
 
         undoStack.push(snap);
         if (undoStack.length > MAX_HISTORY) undoStack.shift();
+        _pendingUndoIdx = forceRecord ? -1 : (undoStack.length - 1);
         
         // Khi người dùng có thao tác mới, dọn sạch redo stack
         redoStack.length = 0;
@@ -4064,7 +4187,7 @@
                 </span>
                 <div>
                   <div class="font-bold text-slate-800 text-xs flex items-center gap-1.5">
-                    <span>${item.actionTitle || 'Chỉnh sửa đơn hàng'}</span>
+                    <span>${escapeHtmlAttr(item.actionTitle || 'Chỉnh sửa đơn hàng')}</span>
                   </div>
                   <div class="text-[10px] text-slate-400 font-mono mt-0.5 flex items-center gap-2">
                     <span><i class="ph ph-clock"></i> ${item.timeStr || '--'}</span>
@@ -4094,7 +4217,7 @@
       const targetSnap = undoStack[idx];
 
       // Đẩy trạng thái hiện tại vào redo stack để vẫn có thể hoàn tác lại nếu muốn
-      const currentSnap = captureCurrentSnapshot('Trước khi nhảy tới điểm sao lưu');
+      const currentSnap = captureCurrentSnapshot(targetSnap.actionTitle || 'Trước khi nhảy tới điểm sao lưu');
       redoStack.push(currentSnap);
       if (redoStack.length > MAX_HISTORY) redoStack.shift();
 
@@ -4174,8 +4297,12 @@
     let unsubscribeConnected = null;
     let isCloudActive = false;
     let isRemoteUpdate = false; // Cờ ngăn chặn vòng lặp đồng bộ
-    let syncRoomId = localStorage.getItem('lee_shop_room_id') || 'lee-shop';
-    let customDbUrl = localStorage.getItem('lee_shop_custom_db_url') || '';
+    let syncRoomId = 'lee-shop';
+    let customDbUrl = '';
+    try {
+      syncRoomId = localStorage.getItem('lee_shop_room_id') || 'lee-shop';
+      customDbUrl = localStorage.getItem('lee_shop_custom_db_url') || '';
+    } catch (e) {}
     let selectedCheckoutClient = 'ALL'; // 'ALL' hoặc Tên khách cụ thể
 
     // --- THIẾT LẬP MÃ THIẾT BỊ (DEVICE ID) & BROADCAST CHANNEL (ĐỒNG BỘ CÁC TAB NỘI BỘ) ---
@@ -4336,11 +4463,11 @@
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('room')) {
         syncRoomId = urlParams.get('room');
-        localStorage.setItem('lee_shop_room_id', syncRoomId);
+        try { localStorage.setItem('lee_shop_room_id', syncRoomId); } catch (e) {}
       }
       if (urlParams.get('db')) {
         customDbUrl = urlParams.get('db');
-        localStorage.setItem('lee_shop_custom_db_url', customDbUrl);
+        try { localStorage.setItem('lee_shop_custom_db_url', customDbUrl); } catch (e) {}
       }
 
       addConsoleLog('INFO', `Khởi tạo hệ thống Real-Time (Mã máy: ${myDeviceId})`);
@@ -4433,11 +4560,13 @@
             addConsoleLog('CLOUD', `Kết nối Real-Time WebSocket thành công tới phòng [${syncRoomId}].`);
             
             // Tự động kiểm tra và đồng bộ lại nếu có thay đổi cục bộ trong lúc rớt mạng
-            if (localStorage.getItem('lee_shop_pending_sync') === 'true') {
-              addConsoleLog('SYNC', `Tự động đẩy dữ liệu tích lũy lên Cloud sau khi có mạng trở lại.`);
-              saveAll(false);
-              localStorage.removeItem('lee_shop_pending_sync');
-            }
+            try {
+              if (localStorage.getItem('lee_shop_pending_sync') === 'true') {
+                addConsoleLog('SYNC', `Tự động đẩy dữ liệu tích lũy lên Cloud sau khi có mạng trở lại.`);
+                saveAll(false);
+                localStorage.removeItem('lee_shop_pending_sync');
+              }
+            } catch (e) {}
           } else {
             if (!isCloudActive) {
               updateCloudBadge('syncing', 'Đang kết nối Realtime...');
@@ -4454,8 +4583,8 @@
           if (snapshot.exists()) {
             const data = snapshot.val();
             
-            // Bỏ qua nếu gói dữ liệu vừa nhận là do chính máy này gửi lên
-            if (data._lastSender === myDeviceId && isRemoteUpdate) {
+            // Bỏ qua nếu gói dữ liệu vừa nhận là do chính máy này vừa gửi lên
+            if (data._lastSender === myDeviceId && data._writeId && data._writeId === lastSentWriteId) {
               return;
             }
 
@@ -4543,8 +4672,10 @@
 
       syncRoomId = newRoom;
       customDbUrl = newDb;
-      localStorage.setItem('lee_shop_room_id', syncRoomId);
-      localStorage.setItem('lee_shop_custom_db_url', customDbUrl);
+      try {
+        localStorage.setItem('lee_shop_room_id', syncRoomId);
+        localStorage.setItem('lee_shop_custom_db_url', customDbUrl);
+      } catch (e) {}
 
       addConsoleLog('INFO', `Đổi phòng đồng bộ sang [${syncRoomId}]. Đang kết nối lại...`);
       initCloudSync();
@@ -4580,6 +4711,7 @@
           checkoutWarehouses = (Array.isArray(data.checkoutWarehouses) && data.checkoutWarehouses.length) ? data.checkoutWarehouses : JSON.parse(JSON.stringify(defaultCheckoutWarehouses));
           orderAccounts = Array.isArray(data.orderAccounts) ? data.orderAccounts : [];
           availableCapitalEntries = Array.isArray(data.availableCapitalEntries) ? data.availableCapitalEntries : [];
+          availableCapitalHistory = Array.isArray(data.availableCapitalHistory) ? data.availableCapitalHistory : [];
           expenses = Array.isArray(data.expenses) ? data.expenses : [];
           customers = Array.isArray(data.customers) ? data.customers : [];
           const hadFirestorePhotos = stripAllItemPhotos();
@@ -4614,6 +4746,7 @@
     async function saveAll(recordHistory = true, actionTitle = 'Chỉnh sửa dữ liệu') {
       stripAllItemPhotos();
       if (recordHistory && lastCommittedData) {
+        _pendingUndoIdx = -1;
         const now = new Date();
         const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} - ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}`;
         const currentSerialized = JSON.stringify(cloneStateData());
@@ -4634,6 +4767,18 @@
             updateUndoRedoButtons();
           }
         }
+      } else if (!recordHistory && _pendingUndoIdx >= 0 && _pendingUndoIdx === undoStack.length - 1) {
+        // Nếu thao tác gọi recordStateForUndo trước đó nhưng thực tế không làm thay đổi dữ liệu nào, gỡ bỏ mốc trùng thừa
+        const currentSerialized = JSON.stringify(cloneStateData());
+        const pendingSerialized = JSON.stringify(undoStack[_pendingUndoIdx].data);
+        if (currentSerialized === pendingSerialized) {
+          undoStack.pop();
+          persistUndoStacks();
+          updateUndoRedoButtons();
+        }
+        _pendingUndoIdx = -1;
+      } else {
+        _pendingUndoIdx = -1;
       }
       lastCommittedData = cloneStateData();
 
@@ -4655,6 +4800,8 @@
       window.customers = customers;
 
       const startTime = Date.now();
+      const writeId = `${myDeviceId}-${startTime}-${Math.random().toString(36).slice(2, 6)}`;
+      lastSentWriteId = writeId;
       const payload = {
         phoneOrders,
         phoneStock,
@@ -4672,7 +4819,8 @@
         expenses,
         customers,
         lastUpdated: new Date().toISOString(),
-        _lastSender: myDeviceId
+        _lastSender: myDeviceId,
+        _writeId: writeId
       };
 
       // Gửi tín hiệu sang các tab khác cùng trình duyệt
@@ -4710,7 +4858,7 @@
         } catch (e) {
           console.warn("Không thể ghi lên RTDB, thử Firestore:", e);
           addConsoleLog('ERROR', `Lỗi ghi RTDB: ${e.message} (Kiểm tra lại Rules)`);
-          localStorage.setItem('lee_shop_pending_sync', 'true');
+          try { localStorage.setItem('lee_shop_pending_sync', 'true'); } catch (e) {}
         }
 
         // Đồng thời cập nhật vào Firestore để đảm bảo 100% dữ liệu không bao giờ thất lạc
@@ -10987,8 +11135,8 @@
           customers
         },
         undoHistory: {
-          undoStack: undoStack.slice(-50), // Lưu trữ 50 bước hoàn tác gần nhất trong bản backup
-          redoStack: redoStack.slice(-20)
+          undoStack: undoStack.slice(-MAX_HISTORY), // Lưu trữ đầy đủ 100 bước hoàn tác trong bản backup
+          redoStack: redoStack.slice(-MAX_HISTORY)
         }
       };
       return { fileName, jsonStr: JSON.stringify(fullData, null, 2), now };
@@ -11354,8 +11502,10 @@
           window.checkoutWarehouses = checkoutWarehouses;
           window.orderAccounts = orderAccounts;
           window.availableCapitalEntries = availableCapitalEntries;
+          window.availableCapitalHistory = availableCapitalHistory;
           window.expenses = expenses;
           window.customers = customers;
+          lastCommittedData = cloneStateData();
 
           // Cập nhật giao diện, ĐÓNG POPUP và HIỆN THÔNG BÁO NGAY LẬP TỨC (không chờ Cloud)
           refreshAllViews();
@@ -11466,6 +11616,7 @@
       window.checkoutWarehouses = checkoutWarehouses;
       window.orderAccounts = orderAccounts;
       window.availableCapitalEntries = availableCapitalEntries;
+      window.availableCapitalHistory = availableCapitalHistory;
       window.expenses = expenses;
       window.customers = customers;
 
