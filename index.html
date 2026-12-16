@@ -3406,7 +3406,7 @@
           <li>Toàn bộ đơn hàng, tồn kho & máy đã bán (Phone, Laptop & more)</li>
           <li>Toàn bộ đơn Checkout & danh sách chờ hoàn tiền</li>
           <li>Toàn bộ Chi phí & hoa hồng, Khách hàng & công nợ</li>
-          <li>Toàn bộ lịch sử hoàn tác (100 bước) và bộ nhớ đệm trên trình duyệt</li>
+          <li>Toàn bộ lịch sử hoàn tác (10 bước) và bộ nhớ đệm trên trình duyệt</li>
         </ul>
       </div>
 
@@ -3810,15 +3810,15 @@
     window.expenses = expenses;
     window.customers = customers;
 
-    // --- HỆ THỐNG GHI NHỚ LỊCH SỬ THAO TÁC 100 BƯỚC (UNDO / REDO) LƯU VĨNH VIỄN CẢ KHI F5 ---
-    const MAX_HISTORY = 100;
+    // --- HỆ THỐNG GHI NHỚ LỊCH SỬ THAO TÁC 10 BƯỚC (UNDO / REDO) LƯU VĨNH VIỄN CẢ KHI F5 ---
+    const MAX_HISTORY = 10;
     let undoStack = [];
     let redoStack = [];
     let _historyDirtyInSession = false;
     let _pendingUndoIdx = -1;
     let lastSentWriteId = '';
 
-    // IndexedDB lưu trữ toàn bộ 100 bước undo/redo không bị giới hạn 5MB của localStorage
+    // IndexedDB lưu trữ toàn bộ 10 bước undo/redo không bị giới hạn 5MB của localStorage
     const HISTORY_IDB_NAME = 'lee_shop_history_db';
     const HISTORY_IDB_STORE = 'history_stacks';
     let _historyIdbPromise = null;
@@ -3850,8 +3850,8 @@
         if (!idb) return;
         const tx = idb.transaction(HISTORY_IDB_STORE, 'readwrite');
         const store = tx.objectStore(HISTORY_IDB_STORE);
-        store.put(JSON.parse(JSON.stringify(uStack || [])), 'undoStack');
-        store.put(JSON.parse(JSON.stringify(rStack || [])), 'redoStack');
+        store.put((uStack || []).slice(-MAX_HISTORY), 'undoStack');
+        store.put((rStack || []).slice(-MAX_HISTORY), 'redoStack');
       } catch (e) {}
     }
 
@@ -4011,52 +4011,46 @@
 
     let lastCommittedData = cloneStateData();
 
+    let _persistUndoTimer = null;
     function persistUndoStacks() {
-      try {
-        _historyDirtyInSession = true;
-        // 1. Lưu đầy đủ 100 bước vào IndexedDB (không bị cắt xén khi dữ liệu lớn)
-        saveHistoryToIdb(undoStack, redoStack);
+      _historyDirtyInSession = true;
+      if (_persistUndoTimer) clearTimeout(_persistUndoTimer);
+      _persistUndoTimer = setTimeout(() => {
+        _persistUndoTimer = null;
+        try {
+          // 1. Lưu đầy đủ tối đa MAX_HISTORY (10) bước vào IndexedDB (không chặn luồng UI)
+          saveHistoryToIdb(undoStack, redoStack);
 
-        // 2. Lưu bản sao dự phòng vào localStorage bằng bản copy cắt gọn nếu vượt 5MB (KHÔNG xóa mất stack trong RAM)
-        let lsUndo = undoStack.slice();
-        let lsRedo = redoStack.slice();
-        let saved = false;
-        while (!saved) {
+          // 2. Lưu tối đa 5 bước gần nhất vào localStorage (fallback 1 bước nếu gần chạm ngưỡng 5MB, không lặp)
           try {
-            localStorage.setItem('lee_shop_undo_stack', JSON.stringify(lsUndo));
-            localStorage.setItem('lee_shop_redo_stack', JSON.stringify(lsRedo));
-            saved = true;
+            localStorage.setItem('lee_shop_undo_stack', JSON.stringify(undoStack.slice(-5)));
+            localStorage.setItem('lee_shop_redo_stack', JSON.stringify(redoStack.slice(-5)));
           } catch (quotaErr) {
-            if (lsRedo.length > 0) {
-              lsRedo.shift();
-            } else if (lsUndo.length > 1) {
-              lsUndo.shift();
-            } else {
+            try {
+              localStorage.setItem('lee_shop_undo_stack', JSON.stringify(undoStack.slice(-1)));
+              localStorage.removeItem('lee_shop_redo_stack');
+            } catch (e2) {
               try {
+                localStorage.removeItem('lee_shop_undo_stack');
                 localStorage.removeItem('lee_shop_redo_stack');
-                if (lsUndo.length === 1) {
-                  localStorage.setItem('lee_shop_undo_stack', JSON.stringify(lsUndo));
-                }
-              } catch (e2) {}
-              console.warn("Bộ nhớ localStorage đã đầy, đã chuyển sang lưu đầy đủ trong IndexedDB:", quotaErr);
-              break;
+              } catch (e3) {}
             }
           }
+
+          // 3. Đẩy song song metadata lịch sử lên Firebase Realtime Database nếu đang kết nối Live
+          if (rtdb && !isRemoteUpdate) {
+            const undoRef = ref(rtdb, `rooms/${syncRoomId}/undo_meta`);
+            rtdbSet(undoRef, {
+              undoLength: undoStack.length,
+              redoLength: redoStack.length,
+              lastAction: undoStack.length ? undoStack[undoStack.length - 1].actionTitle : 'Khởi tạo',
+              lastTime: undoStack.length ? undoStack[undoStack.length - 1].timeStr : ''
+            }).catch(() => {});
+          }
+        } catch (e) {
+          console.warn("Lỗi ghi bộ nhớ undo stack:", e);
         }
-        
-        // Đẩy song song lịch sử lên Firebase Realtime Database nếu đang kết nối Live
-        if (rtdb && !isRemoteUpdate) {
-          const undoRef = ref(rtdb, `rooms/${syncRoomId}/undo_meta`);
-          rtdbSet(undoRef, {
-            undoLength: undoStack.length,
-            redoLength: redoStack.length,
-            lastAction: undoStack.length ? undoStack[undoStack.length - 1].actionTitle : 'Khởi tạo',
-            lastTime: undoStack.length ? undoStack[undoStack.length - 1].timeStr : ''
-          }).catch(() => {});
-        }
-      } catch (e) {
-        console.warn("Lỗi ghi bộ nhớ undo stack:", e);
-      }
+      }, 0);
     }
 
     function recordStateForUndo(actionTitle = 'Chỉnh sửa dữ liệu', forceRecord = false) {
@@ -4172,7 +4166,7 @@
       if (!container) return;
 
       if (!undoStack.length) {
-        container.innerHTML = `<div class="p-8 text-center text-slate-400">Chưa có điểm sao lưu nào. Mọi thao tác thêm, sửa, xóa sẽ tự động ghi nhớ tại đây (lên đến 100 bước).</div>`;
+        container.innerHTML = `<div class="p-8 text-center text-slate-400">Chưa có điểm sao lưu nào. Mọi thao tác thêm, sửa, xóa sẽ tự động ghi nhớ tại đây (lên đến ${MAX_HISTORY} bước).</div>`;
       } else {
         // Duyệt ngược từ mới nhất đến cũ nhất
         container.innerHTML = undoStack.slice().reverse().map((item, revIdx) => {
@@ -4247,7 +4241,7 @@
         if (undoStack.length > 0) {
           btnUndo.disabled = false;
           btnUndo.className = 'inline-flex items-center gap-1 px-1.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 cursor-pointer text-[11px] font-bold transition shadow-xs';
-          btnUndo.title = `Quay lại bước trước (Còn ${undoStack.length}/100 bước) - Phím tắt Ctrl+Z`;
+          btnUndo.title = `Quay lại bước trước (Còn ${undoStack.length}/${MAX_HISTORY} bước) - Phím tắt Ctrl+Z`;
         } else {
           btnUndo.disabled = true;
           btnUndo.className = 'inline-flex items-center gap-1 px-1.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-400 cursor-not-allowed text-[11px] font-semibold transition shadow-xs';
@@ -4258,7 +4252,7 @@
         if (redoStack.length > 0) {
           btnRedo.disabled = false;
           btnRedo.className = 'inline-flex items-center gap-1 px-1.5 py-1 rounded-lg bg-blue-50 border border-blue-300 text-blue-800 hover:bg-blue-100 cursor-pointer text-[11px] font-bold transition shadow-xs';
-          btnRedo.title = `Làm lại bước sau (Còn ${redoStack.length}/100 bước) - Phím tắt Ctrl+Y`;
+          btnRedo.title = `Làm lại bước sau (Còn ${redoStack.length}/${MAX_HISTORY} bước) - Phím tắt Ctrl+Y`;
         } else {
           btnRedo.disabled = true;
           btnRedo.className = 'inline-flex items-center gap-1 px-1.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-400 cursor-not-allowed text-[11px] font-semibold transition shadow-xs';
@@ -4745,11 +4739,12 @@
     // Lưu toàn bộ dữ liệu lên đám mây trực tuyến
     async function saveAll(recordHistory = true, actionTitle = 'Chỉnh sửa dữ liệu') {
       stripAllItemPhotos();
+      const currentSnapshotData = cloneStateData();
       if (recordHistory && lastCommittedData) {
         _pendingUndoIdx = -1;
         const now = new Date();
         const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} - ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}`;
-        const currentSerialized = JSON.stringify(cloneStateData());
+        const currentSerialized = JSON.stringify(currentSnapshotData);
         const prevSerialized = JSON.stringify(lastCommittedData);
         if (currentSerialized !== prevSerialized) {
           const prevSnap = {
@@ -4769,7 +4764,7 @@
         }
       } else if (!recordHistory && _pendingUndoIdx >= 0 && _pendingUndoIdx === undoStack.length - 1) {
         // Nếu thao tác gọi recordStateForUndo trước đó nhưng thực tế không làm thay đổi dữ liệu nào, gỡ bỏ mốc trùng thừa
-        const currentSerialized = JSON.stringify(cloneStateData());
+        const currentSerialized = JSON.stringify(currentSnapshotData);
         const pendingSerialized = JSON.stringify(undoStack[_pendingUndoIdx].data);
         if (currentSerialized === pendingSerialized) {
           undoStack.pop();
@@ -4780,7 +4775,7 @@
       } else {
         _pendingUndoIdx = -1;
       }
-      lastCommittedData = cloneStateData();
+      lastCommittedData = currentSnapshotData;
 
       // Luôn đồng bộ dữ liệu toàn cục
       window.phoneOrders = phoneOrders;
@@ -4834,41 +4829,40 @@
         addConsoleLog('LOCAL', `Đã phát tín hiệu sang các tab khác (Cập nhật đơn hàng).`);
       }
 
-      const cleanPayload = JSON.parse(JSON.stringify(payload));
+      const payloadStr = JSON.stringify(payload);
+      const cleanPayload = JSON.parse(payloadStr);
 
-      // 1. Lưu ngay vào LocalStorage làm bản đệm an toàn
+      // 1. Lưu ngay vào LocalStorage làm bản đệm an toàn (tận dụng luôn chuỗi đã stringify)
       try {
-        localStorage.setItem('lee_shop_local_cache', JSON.stringify(cleanPayload));
+        localStorage.setItem('lee_shop_local_cache', payloadStr);
       } catch (err) {}
 
-      // 2. Đẩy thẳng lên Firebase Realtime Database
+      // 2. Đẩy song song lên Firebase Realtime Database và Firestore
       if (rtdb && !isRemoteUpdate) {
         updateCloudBadge('syncing', 'Đang đồng bộ...');
-        
+
+        const rtdbMainRef = ref(rtdb, `rooms/${syncRoomId}/main_data`);
+        const rtdbPromise = rtdbSet(rtdbMainRef, cleanPayload);
+        const firestorePromise = db ? setDoc(doc(db, 'lee_shop_store', 'main_data'), cleanPayload) : Promise.resolve();
+
+        const [rtdbRes, fsRes] = await Promise.allSettled([rtdbPromise, firestorePromise]);
         let rtdbSuccess = false;
-        try {
-          const rtdbMainRef = ref(rtdb, `rooms/${syncRoomId}/main_data`);
-          await rtdbSet(rtdbMainRef, cleanPayload);
+        if (rtdbRes.status === 'fulfilled') {
           rtdbSuccess = true;
           isCloudActive = true;
           const elapsed = Date.now() - startTime;
           const totalOrders = phoneOrders.length + freelancerJobs.length + lapOrders.length;
           addConsoleLog('CLOUD', `Xác nhận đồng bộ thành công lên Firebase Cloud (Cập nhật đơn hàng).`);
           addConsoleLog('SYNC', `Đã đẩy lên Cloud (Cập nhật đơn hàng) • ${totalOrders} đơn • ${elapsed}ms`);
-        } catch (e) {
+        } else {
+          const e = rtdbRes.reason;
           console.warn("Không thể ghi lên RTDB, thử Firestore:", e);
-          addConsoleLog('ERROR', `Lỗi ghi RTDB: ${e.message} (Kiểm tra lại Rules)`);
-          try { localStorage.setItem('lee_shop_pending_sync', 'true'); } catch (e) {}
+          addConsoleLog('ERROR', `Lỗi ghi RTDB: ${e?.message || e} (Kiểm tra lại Rules)`);
+          try { localStorage.setItem('lee_shop_pending_sync', 'true'); } catch (err) {}
         }
 
-        // Đồng thời cập nhật vào Firestore để đảm bảo 100% dữ liệu không bao giờ thất lạc
-        if (db) {
-          try {
-            const mainDocRef = doc(db, 'lee_shop_store', 'main_data');
-            await setDoc(mainDocRef, cleanPayload);
-          } catch (e) {
-            console.warn("Lỗi lưu dự phòng Firestore:", e);
-          }
+        if (fsRes.status === 'rejected') {
+          console.warn("Lỗi lưu dự phòng Firestore:", fsRes.reason);
         }
 
         updateCloudBadge(rtdbSuccess ? 'connected' : 'local', rtdbSuccess ? 'Đang kết nối Live' : 'Kiểm tra Rules');
@@ -11135,7 +11129,7 @@
           customers
         },
         undoHistory: {
-          undoStack: undoStack.slice(-MAX_HISTORY), // Lưu trữ đầy đủ 100 bước hoàn tác trong bản backup
+          undoStack: undoStack.slice(-MAX_HISTORY), // Lưu trữ đầy đủ 10 bước hoàn tác trong bản backup
           redoStack: redoStack.slice(-MAX_HISTORY)
         }
       };
