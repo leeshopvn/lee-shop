@@ -1639,9 +1639,9 @@
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
               <i class="ph ph-clock-counter-clockwise text-base text-indigo-600"></i> Giao Dịch & Đơn Mới Nhất
             </h3>
-            <span class="text-[10px] text-slate-400">Tự động hợp nhất mọi nguồn dữ liệu</span>
+            <span id="summaryRecentActivityCount" class="text-[10px] text-slate-400">Tự động hợp nhất & sắp xếp mới nhất</span>
           </div>
-          <div id="summaryRecentActivityList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+          <div id="summaryRecentActivityList" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
         </div>
       </div>
     </div>
@@ -9574,71 +9574,130 @@
         `).join('') : `<p class="text-slate-400 py-6 text-center text-xs">Chưa có máy nào nằm tại kho</p>`;
       }
 
-      // 11. NHẬT KÝ ĐƠN HÀNG VÀ DÒNG TIỀN PHÁT SINH
+      // 11. NHẬT KÝ ĐƠN HÀNG VÀ DÒNG TIỀN PHÁT SINH (HỢP NHẤT TẤT CẢ & SẮP XẾP MỚI NHẤT TRƯỚC)
       const recentActivities = [];
-      fPhoneOrders.slice(0, 2).forEach(i => {
+      const extractItemTs = (item, fallbackDateStr) => {
+        const dMs = parseCheckoutDateMs(fallbackDateStr);
+        let rawTs = 0;
+        if (item && item.createdAt) {
+          const parsed = typeof item.createdAt === 'number' ? item.createdAt : Date.parse(item.createdAt);
+          if (!Number.isNaN(parsed)) rawTs = parsed;
+        }
+        return { dateMs: dMs, rawTs };
+      };
+      const allCheckoutInPeriod = freelancerJobs.filter(i => isDateInSummaryFilter(i.date));
+
+      fPhoneOrders.forEach((i, idx) => {
+        const ts = extractItemTs(i, i.date);
         recentActivities.push({
-          title: `Order iPhone: ${i.name} ${i.capacity}`,
-          date: i.date,
-          amount: i.costVnd,
-          extra: `Đơn: ${i.order} | Thẻ: ${i.card || '--'}`,
+          title: `Order iPhone: ${i.name || ''} ${i.capacity || ''}`.trim(),
+          date: i.date || '--',
+          dateMs: ts.dateMs,
+          rawTs: ts.rawTs,
+          idx,
+          amount: i.costVnd || 0,
+          extra: `Đơn: ${i.order || '--'} | Thẻ: ${i.card || '--'}`,
           badge: 'Phone Order',
           badgeClass: 'bg-blue-100 text-blue-700'
         });
       });
-      fLapOrders.slice(0, 2).forEach(i => {
+      fLapOrders.forEach((i, idx) => {
+        const ts = extractItemTs(i, i.date);
         recentActivities.push({
-          title: `Order Laptop: ${i.name}`,
-          date: i.date,
-          amount: i.costVnd,
-          extra: `Đơn: ${i.order} | Thẻ: ${i.card || '--'}`,
+          title: `Order ${i.category || 'Laptop'}: ${i.name || ''}`.trim(),
+          date: i.date || '--',
+          dateMs: ts.dateMs,
+          rawTs: ts.rawTs,
+          idx,
+          amount: i.costVnd || 0,
+          extra: `Đơn: ${i.order || '--'} | Thẻ: ${i.card || '--'}`,
           badge: 'Lap Order',
           badgeClass: 'bg-indigo-100 text-indigo-700'
         });
       });
-      fFreelancerJobs.slice(0, 2).forEach(i => {
+      allCheckoutInPeriod.forEach((i, idx) => {
+        const ts = extractItemTs(i, i.date);
+        const isRefund = isCheckoutOrderRefundState(i);
         recentActivities.push({
           title: `Checkout: ${i.client || 'Khách'} (${i.website || 'Web'})`,
-          date: i.date,
-          amount: i.revenue,
-          extra: `USD: ${formatUsd(i.usd)} | Thẻ: ${i.card || '--'}`,
-          badge: 'Checkout',
-          badgeClass: 'bg-violet-100 text-violet-700'
+          date: i.date || '--',
+          dateMs: ts.dateMs,
+          rawTs: ts.rawTs,
+          idx,
+          amount: isRefund ? 0 : (i.revenue || 0),
+          extra: `${isRefund ? 'Chờ hoàn/Đã hoàn | ' : ''}USD: ${formatUsd(i.usd)} | Thẻ: ${i.card || '--'}`,
+          badge: isRefund ? 'Checkout (Hoàn)' : 'Checkout',
+          badgeClass: isRefund ? 'bg-amber-100 text-amber-800' : 'bg-violet-100 text-violet-700'
         });
       });
-      fPhoneSold.slice(0, 2).forEach(i => {
+      fPhoneSold.forEach((i, idx) => {
+        const ts = extractItemTs(i, i.soldDate || i.date);
+        const profit = Number(i.profit) || 0;
         recentActivities.push({
-          title: `Bán máy: ${i.name} -> ${i.customerName || 'Khách lẻ'}`,
-          date: i.soldDate,
-          amount: i.soldPrice,
-          extra: `Lãi: +${formatVnd(i.profit)}`,
-          badge: 'Đã Bán',
+          title: `Bán iPhone: ${i.name || ''} -> ${i.customerName || 'Khách lẻ'}`,
+          date: i.soldDate || i.date || '--',
+          dateMs: ts.dateMs,
+          rawTs: ts.rawTs,
+          idx,
+          amount: i.soldPrice || 0,
+          extra: `Lãi: ${profit >= 0 ? '+' : ''}${formatVnd(profit)}`,
+          badge: 'Bán Phone',
           badgeClass: 'bg-emerald-100 text-emerald-700'
         });
       });
-      fExpenses.slice(0, 2).forEach(i => {
+      fLapSold.forEach((i, idx) => {
+        const ts = extractItemTs(i, i.soldDate || i.date);
+        const profit = Number(i.profit) || 0;
         recentActivities.push({
-          title: `${i.category}: ${i.recipient || 'Đối tác'}`,
-          date: i.date,
-          amount: i.amount,
+          title: `Bán ${i.category || 'Laptop'}: ${i.name || ''} -> ${i.customerName || 'Khách lẻ'}`,
+          date: i.soldDate || i.date || '--',
+          dateMs: ts.dateMs,
+          rawTs: ts.rawTs,
+          idx,
+          amount: i.soldPrice || 0,
+          extra: `Lãi: ${profit >= 0 ? '+' : ''}${formatVnd(profit)}`,
+          badge: 'Bán Lap',
+          badgeClass: 'bg-teal-100 text-teal-700'
+        });
+      });
+      fExpenses.forEach((i, idx) => {
+        const ts = extractItemTs(i, i.date);
+        recentActivities.push({
+          title: `${i.category || 'Chi phí'}: ${i.recipient || 'Đối tác'}`,
+          date: i.date || '--',
+          dateMs: ts.dateMs,
+          rawTs: ts.rawTs,
+          idx,
+          amount: i.amount || 0,
           extra: i.note || 'Không có ghi chú',
           badge: i.category === 'Hoa hồng' ? 'Hoa hồng (+)' : 'Chi phí (-)',
           badgeClass: i.category === 'Hoa hồng' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
         });
       });
 
+      recentActivities.sort((a, b) => {
+        if (b.dateMs !== a.dateMs) return b.dateMs - a.dateMs;
+        if (b.rawTs !== a.rawTs) return b.rawTs - a.rawTs;
+        return a.idx - b.idx;
+      });
+
+      const actCountEl = document.getElementById('summaryRecentActivityCount');
+      if (actCountEl) {
+        actCountEl.textContent = `${recentActivities.length} giao dịch • Mới nhất trước`;
+      }
+
       const actListEl = document.getElementById('summaryRecentActivityList');
       if (actListEl) {
         actListEl.innerHTML = recentActivities.length ? recentActivities.map(act => `
           <div class="flex items-center justify-between p-2 bg-slate-50 border border-slate-100 rounded-lg text-xs">
-            <div class="flex-1 mr-2">
+            <div class="flex-1 min-w-0 mr-2">
               <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.2 rounded text-[9px] font-bold ${act.badgeClass}">${act.badge}</span>
-                <span class="font-semibold text-slate-800 truncate">${act.title}</span>
+                <span class="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold ${act.badgeClass}">${escapeHtmlAttr(act.badge)}</span>
+                <span class="font-semibold text-slate-800 truncate">${escapeHtmlAttr(act.title)}</span>
               </div>
-              <p class="text-[10px] text-slate-400 font-mono mt-0.5">${act.date} | ${act.extra}</p>
+              <p class="text-[10px] text-slate-400 font-mono mt-0.5 truncate">${escapeHtmlAttr(act.date)} | ${escapeHtmlAttr(act.extra)}</p>
             </div>
-            <span class="font-bold text-slate-900">${formatVnd(act.amount)}</span>
+            <span class="shrink-0 font-bold text-slate-900">${formatVnd(act.amount)}</span>
           </div>
         `).join('') : `<p class="text-slate-400 py-6 text-center text-xs">Không có giao dịch nào trong khoảng thời gian đã chọn</p>`;
       }
