@@ -3459,7 +3459,7 @@
   </div>
 
   <!-- MÀN HÌNH XÁC THỰC CHỦ SỞ HỮU (CHỈ CHO PHÉP leeviet911@gmail.com) -->
-  <div id="ownerAuthOverlay" class="fixed inset-0 z-[120] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="ownerAuthOverlay" class="hidden fixed inset-0 z-[120] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 sm:p-7 text-center">
       <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/25">
         <i class="ph ph-shield-check text-2xl"></i>
@@ -3486,7 +3486,7 @@
   <!-- ==================== LOGIC JAVASCRIPT HOÀN CHỈNH ==================== -->
   <script type="module">
     import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { getDatabase, ref, set as rtdbSet, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
@@ -4309,6 +4309,7 @@
     let auth = null;
     let rtdb = null;
     const ALLOWED_OWNER_EMAIL = 'leeviet911@gmail.com';
+    const OWNER_AUTH_HINT_KEY = 'lee_shop_owner_authed_email';
     let unsubscribeRtdb = null;
     let unsubscribeConnected = null;
     let unsubscribeAuthState = null;
@@ -4321,6 +4322,7 @@
     }
 
     function showOwnerAuthOverlay(errorMsg = '') {
+      try { localStorage.removeItem(OWNER_AUTH_HINT_KEY); } catch (e) {}
       const overlay = document.getElementById('ownerAuthOverlay');
       const errBox = document.getElementById('ownerAuthError');
       const userBadge = document.getElementById('ownerUserBadge');
@@ -4338,6 +4340,9 @@
     }
 
     function hideOwnerAuthOverlay(user) {
+      try {
+        if (user?.email) localStorage.setItem(OWNER_AUTH_HINT_KEY, user.email.trim().toLowerCase());
+      } catch (e) {}
       const overlay = document.getElementById('ownerAuthOverlay');
       const userBadge = document.getElementById('ownerUserBadge');
       const emailText = document.getElementById('ownerUserEmailText');
@@ -4355,6 +4360,7 @@
       try {
         if (btn) btn.disabled = true;
         showOwnerAuthOverlay('');
+        try { await setPersistence(auth, browserLocalPersistence); } catch (pErr) {}
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account', login_hint: ALLOWED_OWNER_EMAIL });
         const result = await signInWithPopup(auth, provider);
@@ -4633,6 +4639,16 @@
 
         const app = initializeApp(activeConfig);
         auth = getAuth(app);
+        try {
+          await setPersistence(auth, browserLocalPersistence);
+        } catch (pErr) {
+          console.warn('Không thể bật lưu phiên đăng nhập trình duyệt:', pErr);
+        }
+        try {
+          if (localStorage.getItem(OWNER_AUTH_HINT_KEY) !== ALLOWED_OWNER_EMAIL) {
+            showOwnerAuthOverlay('');
+          }
+        } catch (e) {}
         db = getFirestore(app);
         
         // Khởi tạo Realtime Database với URL máy chủ rõ ràng
