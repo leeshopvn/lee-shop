@@ -1405,7 +1405,6 @@
               <span class="text-xs uppercase font-extrabold tracking-wider text-amber-400">Bảng Tổng Kết Lợi Nhuận Kỳ</span>
               <span id="bannerPeriodLabel" class="text-xs px-2 py-0.5 rounded-full bg-white/10 text-slate-200 font-semibold">Tất cả</span>
             </div>
-            <p class="text-xs text-slate-300 mt-1">Lợi nhuận ròng = Lãi bán máy + Lãi checkout + Hoa hồng nhận - Chi phí vận hành</p>
           </div>
 
           <div class="flex items-center gap-4 sm:gap-6 flex-wrap">
@@ -1416,10 +1415,6 @@
             <div>
               <span class="text-[11px] text-slate-400 block font-medium">2. Tổng Quẹt Mua USD ($):</span>
               <span id="bannerTotalUsd" class="font-mono font-bold text-rose-400 text-base">$0.00</span>
-            </div>
-            <div>
-              <span class="text-[11px] text-slate-400 block font-medium">3. Dòng Tiền Chi Phí / Hoa Hồng:</span>
-              <span id="bannerExpenseNet" class="font-bold text-slate-200 text-base">0 đ</span>
             </div>
             <div class="pl-4 border-l border-indigo-800/80">
               <span class="text-[11px] text-emerald-300 font-bold block uppercase tracking-tight">LỢI NHUẬN RÒNG (NET PROFIT):</span>
@@ -9597,13 +9592,45 @@
       showToast(`Đã đổi trạng thái sang "${item.spend}"!`);
     };
 
+    function syncOrderStatusByTracking(sourceItem, newStatus) {
+      const trackKey = String((sourceItem && sourceItem.tracking) || '').trim().toLowerCase();
+      if (!trackKey || !ORDER_STATUS_LIST.includes(newStatus)) {
+        return { phoneChanged: 0, lapChanged: 0, totalChanged: 0 };
+      }
+      let phoneChanged = 0;
+      let lapChanged = 0;
+      phoneOrders.forEach(o => {
+        if (o && o.id !== sourceItem.id && String(o.tracking || '').trim().toLowerCase() === trackKey) {
+          if (normalizeOrderStatus(o) !== newStatus || o.customStatus !== newStatus) {
+            o.customStatus = newStatus;
+            phoneChanged++;
+          }
+        }
+      });
+      lapOrders.forEach(o => {
+        if (o && o.id !== sourceItem.id && String(o.tracking || '').trim().toLowerCase() === trackKey) {
+          if (normalizeOrderStatus(o) !== newStatus || o.customStatus !== newStatus) {
+            o.customStatus = newStatus;
+            lapChanged++;
+          }
+        }
+      });
+      return { phoneChanged, lapChanged, totalChanged: phoneChanged + lapChanged };
+    }
+
     window.updatePhoneCustomStatus = function(id, val) {
       const item = phoneOrders.find(i => i.id === id);
       if (item) {
         item.customStatus = ORDER_STATUS_LIST.includes(val) ? val : normalizeOrderStatus(item);
-        saveAll(true, `Cập nhật trạng thái iPhone: ${item.order} -> ${item.customStatus}`);
+        const synced = syncOrderStatusByTracking(item, item.customStatus);
+        saveAll(true, synced.totalChanged > 0
+          ? `Cập nhật trạng thái iPhone: ${item.order} (+${synced.totalChanged} đơn cùng tracking) -> ${item.customStatus}`
+          : `Cập nhật trạng thái iPhone: ${item.order} -> ${item.customStatus}`);
         renderPhone();
-        showToast(`Đã chuyển trạng thái đơn ${item.order || ''} sang "${item.customStatus}"!`);
+        if (synced.lapChanged > 0) renderLap();
+        showToast(synced.totalChanged > 0
+          ? `Đã chuyển đơn ${item.order || ''} và ${synced.totalChanged} đơn cùng tracking sang "${item.customStatus}"!`
+          : `Đã chuyển trạng thái đơn ${item.order || ''} sang "${item.customStatus}"!`);
       }
     };
 
@@ -9611,9 +9638,15 @@
       const item = lapOrders.find(i => i.id === id);
       if (item) {
         item.customStatus = ORDER_STATUS_LIST.includes(val) ? val : normalizeOrderStatus(item);
-        saveAll(true, `Cập nhật trạng thái Laptop: ${item.order} -> ${item.customStatus}`);
+        const synced = syncOrderStatusByTracking(item, item.customStatus);
+        saveAll(true, synced.totalChanged > 0
+          ? `Cập nhật trạng thái Laptop: ${item.order} (+${synced.totalChanged} đơn cùng tracking) -> ${item.customStatus}`
+          : `Cập nhật trạng thái Laptop: ${item.order} -> ${item.customStatus}`);
         renderLap();
-        showToast(`Đã chuyển trạng thái đơn ${item.order || ''} sang "${item.customStatus}"!`);
+        if (synced.phoneChanged > 0) renderPhone();
+        showToast(synced.totalChanged > 0
+          ? `Đã chuyển đơn ${item.order || ''} và ${synced.totalChanged} đơn cùng tracking sang "${item.customStatus}"!`
+          : `Đã chuyển trạng thái đơn ${item.order || ''} sang "${item.customStatus}"!`);
       }
     };
 
@@ -9645,6 +9678,7 @@
         item.costVnd = parseVndInput(document.getElementById('editPhoneCostVnd').value);
         item.card = document.getElementById('editPhoneCard').value.trim();
         item.warehouse = document.getElementById('editPhoneWarehouse')?.value || '';
+        const prevStatus = normalizeOrderStatus(item);
         const prevTracking = String(item.tracking || '').trim();
         const newTracking = document.getElementById('editPhoneTracking').value.trim();
         let nextStatus = document.getElementById('editPhoneCustomStatus').value.trim();
@@ -9658,17 +9692,26 @@
         item.customStatus = nextStatus;
         item.link = document.getElementById('editPhoneLink')?.value.trim() || '';
 
+        const syncedPhone = (nextStatus !== prevStatus)
+          ? syncOrderStatusByTracking(item, nextStatus)
+          : { phoneChanged: 0, lapChanged: 0, totalChanged: 0 };
+
         const newPhoneCost = Number(item.costVnd) || 0;
         if (newPhoneCost !== prevPhoneCost) {
           adjustAvailableCapital(-(newPhoneCost - prevPhoneCost));
         }
         item.capitalDeducted = newPhoneCost;
 
-        saveAll(true, `Sửa đơn iPhone: ${item.order}`);
+        saveAll(true, syncedPhone.totalChanged > 0
+          ? `Sửa đơn iPhone: ${item.order} (đồng bộ ${syncedPhone.totalChanged} đơn cùng tracking)`
+          : `Sửa đơn iPhone: ${item.order}`);
         renderPhone();
+        if (syncedPhone.lapChanged > 0) renderLap();
         renderSummary();
         closeEditPhoneOrderModal();
-        showToast('Đã cập nhật thông tin đơn iPhone thành công!');
+        showToast(syncedPhone.totalChanged > 0
+          ? `Đã cập nhật đơn iPhone và đồng bộ ${syncedPhone.totalChanged} đơn cùng tracking sang "${nextStatus}"!`
+          : 'Đã cập nhật thông tin đơn iPhone thành công!');
       });
     }
 
@@ -9763,6 +9806,7 @@
         item.costVnd = parseVndInput(document.getElementById('editLapCostVnd').value);
         item.card = document.getElementById('editLapCard').value.trim();
         item.warehouse = document.getElementById('editLapWarehouse')?.value || '';
+        const prevStatus = normalizeOrderStatus(item);
         const prevTracking = String(item.tracking || '').trim();
         const newTracking = document.getElementById('editLapTracking').value.trim();
         let nextStatus = document.getElementById('editLapCustomStatus').value.trim();
@@ -9776,17 +9820,26 @@
         item.customStatus = nextStatus;
         item.link = document.getElementById('editLapLink').value.trim();
 
+        const syncedLap = (nextStatus !== prevStatus)
+          ? syncOrderStatusByTracking(item, nextStatus)
+          : { phoneChanged: 0, lapChanged: 0, totalChanged: 0 };
+
         const newLapCost = Number(item.costVnd) || 0;
         if (newLapCost !== prevLapCost) {
           adjustAvailableCapital(-(newLapCost - prevLapCost));
         }
         item.capitalDeducted = newLapCost;
 
-        saveAll(true, `Sửa đơn Laptop: ${item.order}`);
+        saveAll(true, syncedLap.totalChanged > 0
+          ? `Sửa đơn Laptop: ${item.order} (đồng bộ ${syncedLap.totalChanged} đơn cùng tracking)`
+          : `Sửa đơn Laptop: ${item.order}`);
         renderLap();
+        if (syncedLap.phoneChanged > 0) renderPhone();
         renderSummary();
         closeEditLapOrderModal();
-        showToast('Đã cập nhật thông tin đơn Laptop thành công!');
+        showToast(syncedLap.totalChanged > 0
+          ? `Đã cập nhật đơn Laptop và đồng bộ ${syncedLap.totalChanged} đơn cùng tracking sang "${nextStatus}"!`
+          : 'Đã cập nhật thông tin đơn Laptop thành công!');
       });
     }
 
