@@ -93,8 +93,8 @@
     <!-- HÀNG 1: LOGO BÊN TRÁI + CÁC NÚT HỆ THỐNG SAO LƯU GỌN GÀNG Ở GÓC PHẢI -->
     <div class="max-w-full w-full mx-auto px-2.5 sm:px-4 pt-2 pb-1.5 flex items-center justify-between gap-2 border-b border-slate-100">
       <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shadow-blue-500/20 shrink-0">
-          <i class="ph ph-lightning text-base sm:text-lg font-bold"></i>
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden flex items-center justify-center shrink-0">
+          <img id="headerBrandLogo" alt="Lee Shop" class="w-full h-full object-contain">
         </div>
         <div class="min-w-0 flex items-center gap-2 flex-wrap">
           <h1 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-1.5 whitespace-nowrap">
@@ -1841,7 +1841,7 @@
             <div class="flex items-center gap-2 flex-wrap">
               <h3 class="font-extrabold text-base text-slate-900 tracking-tight">Console Real-Time & Đồng Bộ Nhiều Máy</h3>
               <span id="consoleLiveBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Đang kết nối Live
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live
               </span>
             </div>
             <div class="flex items-center gap-2 text-xs text-slate-500 font-medium mt-0.5">
@@ -4537,10 +4537,10 @@
       
       if (status === 'connected') {
         badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> ' + (text || 'Đang kết nối Live');
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> ' + (text || 'Live');
         if (consoleBadge) {
           consoleBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
-          consoleBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Đang kết nối Live';
+          consoleBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live';
         }
       } else if (status === 'syncing') {
         badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200';
@@ -4664,7 +4664,7 @@
         unsubscribeConnected = onValue(connectedRef, (snap) => {
           if (snap.val() === true) {
             isCloudActive = true;
-            updateCloudBadge('connected', 'Đang kết nối Live');
+            updateCloudBadge('connected', 'Live');
             addConsoleLog('CLOUD', `Kết nối Real-Time WebSocket thành công tới phòng [${syncRoomId}].`);
             
             // Tự động kiểm tra và đồng bộ lại nếu có thay đổi cục bộ trong lúc rớt mạng
@@ -4686,7 +4686,7 @@
         const rtdbMainRef = ref(rtdb, `rooms/${syncRoomId}/main_data`);
         unsubscribeRtdb = onValue(rtdbMainRef, (snapshot) => {
           isCloudActive = true;
-          updateCloudBadge('connected', 'Đang kết nối Live');
+          updateCloudBadge('connected', 'Live');
 
           if (snapshot.exists()) {
             const data = snapshot.val();
@@ -5005,7 +5005,7 @@
           console.warn("Lỗi lưu dự phòng Firestore:", fsRes.reason);
         }
 
-        updateCloudBadge(rtdbSuccess ? 'connected' : 'local', rtdbSuccess ? 'Đang kết nối Live' : 'Kiểm tra Rules');
+        updateCloudBadge(rtdbSuccess ? 'connected' : 'local', rtdbSuccess ? 'Live' : 'Kiểm tra Rules');
       }
     }
     window.saveAll = saveAll;
@@ -11887,7 +11887,7 @@
           withTimeout(setDoc(doc(db, 'lee_shop_store', 'main_data'), emptyPayload), 6000).catch(() => {});
         }
         if (rtdb) {
-          updateCloudBadge(cloudCleared ? 'connected' : 'local', cloudCleared ? 'Đang kết nối Live' : 'Kiểm tra Rules');
+          updateCloudBadge(cloudCleared ? 'connected' : 'local', cloudCleared ? 'Live' : 'Kiểm tra Rules');
         }
         if (cloudCleared) {
           showToast('Đã đồng bộ reset toàn bộ dữ liệu lên Firebase Cloud thành công!');
@@ -12503,6 +12503,9 @@ function jsonOut(obj, cb) {
 
     // --- KHỞI CHẠY HỆ THỐNG BAN ĐẦU ---
     window.addEventListener('DOMContentLoaded', () => {
+      const tabFavicon = document.querySelector('link[rel="icon"][sizes="128x128"]');
+      const headerLogo = document.getElementById('headerBrandLogo');
+      if (tabFavicon && headerLogo) headerLogo.src = tabFavicon.href;
       syncDefaultDateInputs(true);
       const freeWebEl = document.getElementById('freeWebsite');
       if (freeWebEl && !freeWebEl.value.trim()) freeWebEl.value = 'ebay';
