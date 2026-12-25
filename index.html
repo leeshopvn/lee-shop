@@ -4559,6 +4559,45 @@
       }
     }
 
+    // Tự động kiểm tra & tính lại tỉ giá chuẩn cho các đơn Checkout có Cost VNĐ nhập tay
+    function syncCheckoutManualCostRates() {
+      if (!Array.isArray(freelancerJobs) || freelancerJobs.length === 0) return 0;
+      let updatedCount = 0;
+      freelancerJobs.forEach(item => {
+        if (!item || typeof item !== 'object') return;
+        const costVnd = Number(item.costVnd) || 0;
+        const totalUsd = Number(item.usd) || 0;
+        if (costVnd <= 0 || totalUsd <= 0) return;
+
+        const hasSubCard = Boolean((item.subCard && String(item.subCard).trim() !== '') || (Number(item.subCardUsd) || 0) > 0);
+        const subCardUsd = hasSubCard ? Math.max(0, Number(item.subCardUsd) || 0) : 0;
+        const subCardType = hasSubCard ? (item.subCardType || ((Number(item.subCardRate) || 0) > 0 ? 'paid' : 'free')) : 'free';
+        const subCardRate = (hasSubCard && subCardType === 'paid') ? (Number(item.subCardRate) || 0) : 0;
+        const subCardCostVnd = (hasSubCard && subCardType === 'paid' && subCardUsd > 0 && subCardRate > 0)
+          ? Math.round(subCardUsd * subCardRate)
+          : 0;
+        const effectiveMainUsd = Math.max(0, Math.round((totalUsd - subCardUsd) * 100) / 100);
+        if (effectiveMainUsd <= 0) return;
+
+        const mainCostVnd = costVnd - subCardCostVnd;
+        if (mainCostVnd <= 0) return;
+
+        const calculatedRate = Math.round(mainCostVnd / effectiveMainUsd);
+        if (calculatedRate <= 0) return;
+
+        const storedRate = Number(item.rate) || 0;
+        const expectedCostFromRate = storedRate > 0 ? (Math.round(effectiveMainUsd * storedRate) + subCardCostVnd) : 0;
+        const isMismatch = storedRate <= 0 || (calculatedRate !== storedRate && Math.abs(costVnd - expectedCostFromRate) > 1);
+
+        if (isMismatch) {
+          item.rate = calculatedRate;
+          updatedCount++;
+        }
+      });
+      return updatedCount;
+    }
+    window.syncCheckoutManualCostRates = syncCheckoutManualCostRates;
+
     async function initCloudSync() {
       // Đọc thông số URL param nếu có link mời phòng
       const urlParams = new URLSearchParams(window.location.search);
@@ -4597,7 +4636,11 @@
           if (Array.isArray(parsed.availableCapitalHistory)) availableCapitalHistory = parsed.availableCapitalHistory;
           if (parsed.expenses) expenses = parsed.expenses;
           if (parsed.customers) customers = parsed.customers;
-          if (stripAllItemPhotos()) {
+          const localFixedRates = syncCheckoutManualCostRates();
+          if (localFixedRates > 0) {
+            addConsoleLog('INFO', `Đã tự động tính lại tỉ giá chuẩn cho ${localFixedRates} đơn Checkout có Cost tay.`);
+          }
+          if (stripAllItemPhotos() || localFixedRates > 0) {
             try {
               localStorage.setItem('lee_shop_local_cache', JSON.stringify({
                 phoneOrders, phoneStock, phoneSold, freelancerJobs,
@@ -4718,6 +4761,10 @@
             expenses = Array.isArray(data.expenses) ? data.expenses : [];
             customers = Array.isArray(data.customers) ? data.customers : [];
             const hadRemotePhotos = stripAllItemPhotos();
+            const remoteFixedRates = syncCheckoutManualCostRates();
+            if (remoteFixedRates > 0) {
+              addConsoleLog('INFO', `Đã tự động tính lại tỉ giá chuẩn cho ${remoteFixedRates} đơn Checkout có Cost tay.`);
+            }
 
             window.phoneOrders = phoneOrders;
             window.phoneStock = phoneStock;
@@ -4749,8 +4796,11 @@
             lastCommittedData = cloneStateData();
             refreshAllViews();
             isRemoteUpdate = false;
-            if (hadRemotePhotos) {
+            if (hadRemotePhotos || remoteFixedRates > 0) {
               saveAll(false);
+              if (remoteFixedRates > 0) {
+                showToast(`Đã tự tính lại tỉ giá chuẩn cho ${remoteFixedRates} đơn có Cost tay!`);
+              }
             }
           } else {
             // Lần đầu chạy chưa có dữ liệu trên RTDB: đẩy dữ liệu hiện tại lên
@@ -4849,6 +4899,10 @@
           expenses = Array.isArray(data.expenses) ? data.expenses : [];
           customers = Array.isArray(data.customers) ? data.customers : [];
           const hadFirestorePhotos = stripAllItemPhotos();
+          const firestoreFixedRates = syncCheckoutManualCostRates();
+          if (firestoreFixedRates > 0) {
+            addConsoleLog('INFO', `Đã tự động tính lại tỉ giá chuẩn cho ${firestoreFixedRates} đơn Checkout có Cost tay.`);
+          }
 
           window.phoneOrders = phoneOrders;
           window.phoneStock = phoneStock;
@@ -4869,8 +4923,11 @@
           lastCommittedData = cloneStateData();
           refreshAllViews();
           updateCloudBadge('connected', 'Firestore Sync (Dự phòng)');
-          if (hadFirestorePhotos) {
+          if (hadFirestorePhotos || firestoreFixedRates > 0) {
             saveAll(false);
+            if (firestoreFixedRates > 0) {
+              showToast(`Đã tự tính lại tỉ giá chuẩn cho ${firestoreFixedRates} đơn có Cost tay!`);
+            }
           }
         }
       });
@@ -7431,6 +7488,7 @@
       document.getElementById('editCoWarehouse').value = item.warehouse || (checkoutWarehouses[0] || 'Kho Oregon');
       document.getElementById('editCoWebsite').value = item.website || '';
       if (document.getElementById('editCoLink')) document.getElementById('editCoLink').value = item.link || '';
+      editCoCostManual = false;
       document.getElementById('editCoUsd').value = item.usd;
       document.getElementById('editCoRate').value = (item.rate !== undefined && item.rate !== null) ? formatVndNumber(item.rate) : '';
       document.getElementById('editCoCostVnd').value = (item.costVnd !== undefined && item.costVnd !== null) ? formatVndNumber(item.costVnd) : '';
@@ -7539,7 +7597,9 @@
       if (warnEl) warnEl.classList.toggle('hidden', !isOver);
     }
 
+    let editCoCostManual = false;
     function autoRecalcEditCheckout() {
+      editCoCostManual = false;
       const { mainU, subType, subCostVnd } = getEditCoMainCardUsd();
       updateEditCoMainCardPreview();
       const rateRaw = document.getElementById('editCoRate').value.trim();
@@ -7550,10 +7610,31 @@
         document.getElementById('editCoCostVnd').value = totalCost > 0 ? formatVndNumber(totalCost) : '';
       }
     }
+    function autoRecalcEditCheckoutRateFromCost() {
+      editCoCostManual = true;
+      const { mainU, subType, subCostVnd } = getEditCoMainCardUsd();
+      updateEditCoMainCardPreview();
+      const costRaw = (document.getElementById('editCoCostVnd')?.value || '').trim();
+      const rateEl = document.getElementById('editCoRate');
+      if (!rateEl || costRaw === '') return;
+
+      const totalCost = parseVndInput(costRaw);
+      if (totalCost <= 0 || mainU <= 0) return;
+
+      const mainCostVnd = (subType === 'paid' && subCostVnd > 0) ? (totalCost - subCostVnd) : totalCost;
+      if (mainCostVnd <= 0) return;
+
+      const calcRate = Math.round(mainCostVnd / mainU);
+      if (calcRate > 0) {
+        rateEl.value = formatVndNumber(calcRate);
+      }
+    }
     const editCoUsdEl = document.getElementById('editCoUsd');
     if (editCoUsdEl) editCoUsdEl.addEventListener('input', autoRecalcEditCheckout);
     const editCoRateEl = document.getElementById('editCoRate');
     if (editCoRateEl) editCoRateEl.addEventListener('input', autoRecalcEditCheckout);
+    const editCoCostVndEl = document.getElementById('editCoCostVnd');
+    if (editCoCostVndEl) editCoCostVndEl.addEventListener('input', autoRecalcEditCheckoutRateFromCost);
     const editCoSubCardUsdEl = document.getElementById('editCoSubCardUsd');
     if (editCoSubCardUsdEl) editCoSubCardUsdEl.addEventListener('input', autoRecalcEditCheckout);
     const editCoSubCardRateEl = document.getElementById('editCoSubCardRate');
@@ -7616,6 +7697,12 @@
         const costVal = document.getElementById('editCoCostVnd').value.trim();
         if (costVal !== '') {
           item.costVnd = parseVndInput(costVal);
+          if (editCoCostManual && item.costVnd > 0 && effectiveMainUsd > 0) {
+            const mainCostForRate = item.costVnd - subCardCostVndVal;
+            if (mainCostForRate > 0) {
+              item.rate = Math.round(mainCostForRate / effectiveMainUsd);
+            }
+          }
         } else if (item.rate !== null || subCardCostVndVal > 0) {
           const mainCostVnd = item.rate !== null ? Math.round(effectiveMainUsd * item.rate) : 0;
           item.costVnd = mainCostVnd + subCardCostVndVal;
